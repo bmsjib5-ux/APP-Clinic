@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คลินิกง่าย – ระบบหน้าจอคลินิกสำหรับคุณหมอ</title>
+<style>
+:root{
+  --pri:#0b4f8a;--pri-d:#083a66;--pri-l:#e3eef8;
+  --ok:#11652f;--ok-l:#dcf3e3;
+  --bad:#a1211a;--bad-l:#fde4e1;
+  --warn:#6b4500;--warn-l:#fff2c9;
+  --bg:#f1f5f8;--card:#fff;--ink:#14202b;--mute:#44525f;--line:#c3cfda;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sarabun","Leelawadee UI","Leelawadee","Thonburi","Tahoma",system-ui,sans-serif;line-height:1.55}
+h1{font-size:1.7rem;margin:.2rem 0 1rem;line-height:1.3}
+h2{font-size:1.3rem;margin:1.6rem 0 .8rem}
+h3{font-size:1.1rem;margin:.2rem 0 .4rem}
+h1:focus{outline:none}
+a{color:var(--pri)}
+:focus-visible{outline:4px solid #f0a000;outline-offset:3px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:.6rem 1rem;z-index:100}
+.skip:focus{left:.5rem;top:.5rem}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--pri-d);color:#fff;padding:.6rem 1.2rem;position:sticky;top:0;z-index:20}
+.brand{font-size:1.4rem;font-weight:800;letter-spacing:.3px}
+.brand small{display:block;font-size:.75rem;font-weight:400;opacity:.9}
+.topright{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;justify-content:flex-end}
+.today{font-size:.9rem}
+.fontbtns{display:flex;gap:.3rem}
+.fontbtns button{background:#fff;color:var(--pri-d);border:0;border-radius:10px;min-width:2.6rem;min-height:2.4rem;font-weight:800;font-size:.9rem;cursor:pointer}
+
+/* layout */
+.layout{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 70px)}
+nav#nav{background:#fff;border-right:2px solid var(--line);padding:1rem .8rem}
+nav#nav .navlabel{font-size:.85rem;color:var(--mute);margin:1.2rem .4rem .4rem;font-weight:700}
+nav#nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.4rem}
+.navbtn{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;background:#fff;border:2px solid transparent;border-radius:12px;padding:.7rem .8rem;font:inherit;font-size:1rem;color:var(--ink);cursor:pointer;min-height:3rem}
+.navbtn.main{font-size:1.1rem;font-weight:700}
+.navbtn:hover{background:var(--pri-l)}
+.navbtn[aria-current="page"]{background:var(--pri);color:#fff;border-color:var(--pri-d)}
+.navbtn .ic{font-size:1.3rem;width:1.6rem;text-align:center}
+main{padding:1.4rem 1.6rem 4rem;max-width:1200px;width:100%}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:3rem;padding:.55rem 1.1rem;font:inherit;font-size:1rem;font-weight:700;border-radius:12px;border:2px solid var(--pri);background:#fff;color:var(--pri);cursor:pointer;text-decoration:none;line-height:1.2}
+.btn:hover{background:var(--pri-l)}
+.btn.primary{background:var(--pri);color:#fff}
+.btn.primary:hover{background:var(--pri-d)}
+.btn.success{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.success:hover{background:#0b4d23}
+.btn.danger{background:#fff;border-color:var(--bad);color:var(--bad)}
+.btn.danger:hover{background:var(--bad-l)}
+.btn.danger.solid{background:var(--bad);color:#fff}
+.btn.big{min-height:3.6rem;font-size:1.15rem;padding:.7rem 1.5rem}
+.btn.small{min-height:2.5rem;padding:.35rem .8rem;font-size:.9rem}
+.btn[disabled]{opacity:.6;cursor:wait}
+.btnrow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.row-end{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
+
+/* cards */
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem;margin-bottom:1rem}
+.hero{position:relative;border-radius:var(--radius);overflow:hidden;background:#dfeaf3;margin-bottom:1rem}
+.hero img{display:block;width:100%;height:clamp(160px,28vw,300px);object-fit:cover}
+.hero-text{position:absolute;left:0;right:0;bottom:0;padding:1rem 1.3rem;background:linear-gradient(transparent,rgba(5,30,55,.88));color:#fff}
+.hero-text h1{margin:0;color:#fff;font-size:1.8rem}
+.hero-text p{margin:.2rem 0 0;font-size:1.05rem}
+.bigmenu{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.menucard{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;text-align:left;background:#fff;border:3px solid var(--pri);border-radius:18px;padding:1.2rem;font:inherit;color:var(--ink);cursor:pointer;min-height:9rem}
+.menucard:hover{background:var(--pri-l)}
+.menucard .mi{font-size:2.4rem;line-height:1}
+.menucard .mt{font-size:1.35rem;font-weight:800;color:var(--pri-d)}
+.menucard .md{font-size:.95rem;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem}
+.stat{background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:.9rem 1rem}
+.stat .n{font-size:2.1rem;font-weight:800;color:var(--pri-d);line-height:1.1}
+.stat .l{font-size:.95rem;color:var(--mute)}
+.stat.hl{border-color:var(--warn);background:var(--warn-l)}
+.stat.hl .n{color:var(--warn)}
+
+/* search */
+.bigsearch label{display:block;font-weight:700;margin-bottom:.4rem;font-size:1.1rem}
+.bigsearch .row{display:flex;gap:.6rem}
+.bigsearch input{flex:1;min-width:0;font:inherit;font-size:1.3rem;padding:.7rem 1rem;border:3px solid var(--pri);border-radius:14px;min-height:3.6rem}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:.7rem}
+.pcard,.vrow{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:.9rem 1.1rem;font:inherit;color:var(--ink);cursor:pointer}
+.pcard:hover,.vrow:hover{border-color:var(--pri);background:#f7fbff}
+.pname{font-size:1.3rem;font-weight:800;color:var(--pri-d)}
+.pmeta{color:var(--mute)}
+.allergy-tag{display:inline-block;background:var(--bad);color:#fff;border-radius:8px;padding:.1rem .6rem;font-weight:700;font-size:.95rem}
+.allergy-box{background:var(--bad-l);border:3px solid var(--bad);color:#6d120d;border-radius:var(--radius);padding:.7rem 1rem;font-weight:700;font-size:1.1rem;margin:.6rem 0}
+.allergy-box.none{background:var(--ok-l);border-color:var(--ok);color:#0b4d23}
+.infogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.4rem 1.2rem;margin:.4rem 0}
+.infogrid div span{display:block;font-size:.85rem;color:var(--mute)}
+.infogrid div b{font-size:1.05rem}
+.visit{border-left:8px solid var(--pri)}
+.visit .vhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;align-items:center}
+.visit dl{display:grid;grid-template-columns:max-content 1fr;gap:.2rem 1rem;margin:.6rem 0}
+.visit dt{color:var(--mute);font-weight:700}
+.visit dd{margin:0;white-space:pre-wrap}
+
+/* badges */
+.badge{display:inline-block;border-radius:999px;padding:.1rem .8rem;font-weight:700;font-size:.9rem;border:2px solid currentColor;white-space:nowrap}
+.b0{background:var(--warn-l);color:var(--warn)}
+.b1{background:#dbeafe;color:#0b3d77}
+.b2{background:var(--ok-l);color:var(--ok)}
+.bp{background:var(--ok-l);color:var(--ok)}
+.bn{background:#eef1f4;color:#3c4752}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 1rem}
+.chip{font:inherit;font-size:1rem;font-weight:700;border:2px solid var(--pri);background:#fff;color:var(--pri);border-radius:999px;padding:.4rem 1rem;min-height:2.8rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--pri);color:#fff}
+.steps{color:var(--mute);font-size:1.05rem;margin:-.4rem 0 .8rem}
+
+/* toolbar + data table */
+.toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;margin-bottom:1rem}
+.tsearch{display:flex;gap:.5rem;flex:1 1 320px}
+.tsearch input,.toolbar select{font:inherit;font-size:1rem;padding:.5rem .8rem;border:2px solid #7d8b98;border-radius:12px;min-height:3rem}
+.tsearch input{flex:1;min-width:0}
+.sortsel{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);font-weight:700}
+.tablewrap{background:#fff;border:2px solid var(--line);border-radius:var(--radius);overflow:auto}
+table.data{width:100%;border-collapse:collapse;font-size:.95rem}
+table.data th,table.data td{padding:.6rem .7rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.data thead th{background:#e8eff5;position:sticky;top:0}
+.sortbtn{font:inherit;font-weight:800;background:none;border:0;color:var(--pri-d);cursor:pointer;padding:.2rem;text-align:left}
+table.data tbody tr:nth-child(even){background:#f8fafc}
+table.data td.clip{max-width:18rem}
+.actions{white-space:nowrap}
+.actions .btn{margin:.1rem}
+.pager{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* states */
+.loading{display:flex;align-items:center;gap:.8rem;padding:2rem;font-size:1.1rem;color:var(--mute)}
+.spinner{width:2rem;height:2rem;border:4px solid var(--pri-l);border-top-color:var(--pri);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}
+.empty{text-align:center;padding:1.5rem;background:#fff;border:2px dashed var(--line);border-radius:var(--radius)}
+.empty img{width:200px;max-width:60%;height:auto;border-radius:16px}
+.empty p{font-size:1.15rem;color:var(--mute);margin:.6rem 0 0}
+.errorbox{background:var(--bad-l);border:2px solid var(--bad);color:#6d120d;border-radius:var(--radius);padding:1rem;font-weight:700}
+
+/* prescriptions + billing */
+.rxlist{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
+.rx{display:grid;grid-template-columns:auto 1fr auto;gap:.8rem;align-items:start;background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:.8rem 1rem}
+.rx input[type=checkbox]{width:1.8rem;height:1.8rem;margin-top:.3rem}
+.rx .rxname{font-size:1.2rem;font-weight:800}
+.rx .rxuse{font-size:1.1rem;color:#0b3d77;font-weight:700}
+.bill table{width:100%;border-collapse:collapse;font-size:1.05rem}
+.bill th,.bill td{padding:.55rem .5rem;border-bottom:1px solid var(--line);text-align:left}
+.bill .tot td{font-weight:800}
+.grand{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--pri-d);color:#fff;border-radius:var(--radius);padding:1rem 1.3rem;margin:1rem 0;font-size:1.3rem;font-weight:700}
+.grand b{font-size:2.3rem}
+.methods{border:0;padding:0;margin:1rem 0;display:flex;flex-wrap:wrap;gap:.6rem}
+.methods legend{font-weight:800;margin-bottom:.5rem;font-size:1.1rem}
+.methods label{display:flex;align-items:center;gap:.5rem;border:2px solid var(--pri);border-radius:12px;padding:.6rem 1rem;min-height:3.2rem;cursor:pointer;font-weight:700;background:#fff}
+.methods input{width:1.4rem;height:1.4rem}
+.methods label:has(input:checked){background:var(--pri);color:#fff}
+.inline-field{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:.8rem 0}
+.inline-field label{font-weight:800;font-size:1.1rem}
+.inline-field input{font:inherit;font-size:1.2rem;padding:.5rem .8rem;border:2px solid #7d8b98;border-radius:12px;width:12rem;min-height:3rem}
+
+/* sticker preview */
+.stickers{display:flex;flex-wrap:wrap;gap:.8rem}
+.sticker{width:8.5cm;max-width:100%;border:2px dashed #333;background:#fff;padding:.35cm .45cm;font-size:12pt;line-height:1.35;color:#000;break-inside:avoid;page-break-inside:avoid}
+.st-clinic{font-weight:800;border-bottom:1px solid #000;padding-bottom:2px;margin-bottom:3px;display:flex;justify-content:space-between}
+.st-drug{font-size:14pt;font-weight:800;margin-top:3px}
+.st-usage{font-size:15pt;font-weight:800;margin:3px 0}
+.st-meal{display:inline-block;border:2px solid #000;padding:0 6px;font-weight:800}
+.st-warn{margin-top:4px;font-weight:700;border-top:1px dotted #000;padding-top:2px}
+
+/* receipt */
+.receipt{max-width:14cm;background:#fff;color:#000;padding:.6cm;border:1px solid #999;font-size:12pt}
+.receipt h2{text-align:center;margin:0;font-size:16pt}
+.receipt .c{text-align:center;margin:0 0 6px}
+.receipt table{width:100%;border-collapse:collapse;margin:6px 0}
+.receipt th,.receipt td{border-bottom:1px solid #999;padding:3px 4px;text-align:left}
+.receipt .r{text-align:right}
+.receipt .gt td{font-size:14pt;font-weight:800;border-top:2px solid #000}
+
+/* dialogs */
+dialog{border:0;border-radius:18px;padding:0;width:min(720px,96vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,25,40,.55)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.3rem;background:var(--pri-d);color:#fff;position:sticky;top:0;z-index:2}
+.dlg-head h2{margin:0;font-size:1.3rem}
+.dlg-x{background:#fff;color:var(--pri-d);border:0;border-radius:10px;width:2.6rem;height:2.6rem;font-size:1.4rem;font-weight:800;cursor:pointer}
+.dlg-body{padding:1rem 1.3rem}
+.dlg-foot{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap;padding:1rem 1.3rem;border-top:2px solid var(--line);background:#f6f9fb;position:sticky;bottom:0}
+.field{margin-bottom:1rem}
+.field>label,.field .lbl{display:block;font-weight:800;margin-bottom:.3rem}
+.req{color:var(--bad);font-weight:700;font-size:.85rem}
+.field input:not([type=checkbox]),.field select,.field textarea{width:100%;font:inherit;font-size:1.05rem;padding:.55rem .8rem;border:2px solid #7d8b98;border-radius:12px;min-height:3rem;background:#fff;color:var(--ink)}
+.field textarea{min-height:5.5rem;resize:vertical}
+.field input[aria-invalid=true],.field select[aria-invalid=true],.field textarea[aria-invalid=true]{border-color:var(--bad);background:#fff8f7}
+.field .err{color:var(--bad);font-weight:700;margin:.2rem 0 0;font-size:.95rem}
+.field .hint{color:var(--mute);font-size:.9rem;margin:.2rem 0 0}
+.checkline{display:flex;align-items:center;gap:.6rem;font-weight:700;min-height:3rem}
+.checkline input{width:1.7rem;height:1.7rem}
+.formalert{margin-bottom:1rem}
+
+/* toasts */
+#toasts{position:fixed;right:1rem;bottom:1rem;display:flex;flex-direction:column;gap:.5rem;z-index:1000;max-width:min(480px,92vw)}
+.toast{padding:.9rem 1.2rem;border-radius:14px;font-weight:700;font-size:1.05rem;box-shadow:0 8px 24px rgba(0,0,0,.25);color:#fff;background:var(--ok)}
+.toast.err{background:var(--bad)}
+
+#printArea{display:none}
+
+@media (max-width:980px){.bigmenu{grid-template-columns:1fr}}
+@media (max-width:860px){
+  html{font-size:18px}
+  .layout{display:block}
+  nav#nav{border-right:0;border-bottom:2px solid var(--line);padding:.5rem;overflow-x:auto;position:sticky;top:62px;z-index:15}
+  nav#nav .navlabel{display:none}
+  nav#nav ul{flex-direction:row;gap:.4rem;display:inline-flex}
+  nav#nav .navgroup{display:inline-block;vertical-align:top}
+  .navbtn{white-space:nowrap;width:auto;padding:.5rem .8rem}
+  main{padding:1rem .8rem 4rem}
+  .today{display:none}
+  .bigsearch .row{flex-direction:column}
+  table.data thead{display:none}
+  table.data,table.data tbody,table.data tr,table.data td{display:block;width:100%}
+  table.data tr{border-bottom:3px solid var(--line);padding:.4rem 0}
+  table.data td{border:0;display:flex;gap:.6rem;padding:.3rem .8rem}
+  table.data td::before{content:attr(data-label);font-weight:800;color:var(--mute);min-width:7.5rem;flex-shrink:0}
+  table.data td.clip{max-width:none}
+  .rx{grid-template-columns:auto 1fr}
+  .rx .btnrow{grid-column:1/-1}
+}
+
+@media print{
+  @page{margin:8mm}
+  body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  .stickers{gap:.3cm}
+  .sticker{border:1px dashed #000}
+  .receipt{border:0}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
+<header class="topbar">
+  <div class="brand">🏥 คลินิกง่าย<small>ระบบหน้าจอคลินิกสำหรับคุณหมอ</small></div>
+  <div class="topright">
+    <span class="today" id="today"></span>
+    <div class="fontbtns" role="group" aria-label="ปรับขนาดตัวอักษร">
+      <button type="button" id="fsDown" aria-label="ลดขนาดตัวอักษร">ก-</button>
+      <button type="button" id="fsUp" aria-label="เพิ่มขนาดตัวอักษร">ก+</button>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="เมนูหลัก"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<dialog id="fdlg" aria-labelledby="fdlgTitle">
+  <form id="fform" novalidate>
+    <div class="dlg-head"><h2 id="fdlgTitle">แบบฟอร์ม</h2><button type="button" class="dlg-x" data-close aria-label="ปิด">×</button></div>
+    <div class="dlg-body"><div id="falert" class="formalert" role="alert"></div><div id="ffields"></div></div>
+    <div class="dlg-foot"><button type="button" class="btn" data-close>ยกเลิก</button><button type="submit" class="btn success big" id="fsave">💾 บันทึก</button></div>
+  </form>
+</dialog>
+
+<dialog id="cdlg" aria-labelledby="cdlgTitle">
+  <div class="dlg-head"><h2 id="cdlgTitle">ยืนยันการลบ</h2></div>
+  <div class="dlg-body"><p id="cdlgMsg" style="font-size:1.15rem"></p></div>
+  <div class="dlg-foot"><button type="button" class="btn big" id="cNo">ไม่ลบ</button><button type="button" class="btn danger solid big" id="cYes">ลบข้อมูล</button></div>
+</dialog>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+
+<script>
+'use strict';
+const STATUSES=['รอตรวจ','ตรวจแล้ว รอจ่ายยา','ชำระเงินแล้ว'];
+const METHODS=['เงินสด','โอนเงิน / พร้อมเพย์','บัตรเครดิต'];
+const F={
+  patients:[
+    {k:'hn',l:'เลข HN',t:'text',r:1},
+    {k:'full_name',l:'ชื่อ-นามสกุล',t:'text',r:1},
+    {k:'gender',l:'เพศ',t:'select',o:['ชาย','หญิง','อื่นๆ'],r:1},
+    {k:'birth_date',l:'วันเกิด',t:'date'},
+    {k:'phone',l:'เบอร์โทร',t:'text',tel:1},
+    {k:'drug_allergy',l:'ประวัติแพ้ยา',t:'text',hint:'ถ้าไม่มี ให้เว้นว่างไว้'},
+    {k:'chronic_disease',l:'โรคประจำตัว',t:'text'},
+    {k:'address',l:'ที่อยู่',t:'longtext'}],
+  medicines:[
+    {k:'drug_name',l:'ชื่อยา',t:'text',r:1},
+    {k:'strength',l:'ความแรง',t:'text',hint:'เช่น 500 มก.'},
+    {k:'unit',l:'หน่วย',t:'select',o:['เม็ด','แคปซูล','ขวด','หลอด','ซอง'],r:1},
+    {k:'price_per_unit',l:'ราคาต่อหน่วย (บาท)',t:'number',r:1},
+    {k:'default_usage',l:'วิธีใช้มาตรฐาน',t:'text',hint:'เช่น ครั้งละ 1 เม็ด วันละ 3 ครั้ง'},
+    {k:'warning',l:'คำเตือน',t:'text'},
+    {k:'stock_qty',l:'จำนวนคงเหลือ',t:'integer'}],
+  visits:[
+    {k:'patient_id',l:'ผู้ป่วย',t:'ref',ref:'patients',r:1},
+    {k:'visit_date',l:'วันเวลาที่ตรวจ',t:'datetime',r:1},
+    {k:'symptoms',l:'อาการสำคัญ',t:'longtext',r:1},
+    {k:'vital_signs',l:'สัญญาณชีพ',t:'text',hint:'เช่น BP 120/80, T 37.0, P 80'},
+    {k:'diagnosis',l:'การวินิจฉัย',t:'text',r:1},
+    {k:'service_fee',l:'ค่าบริการแพทย์ (บาท)',t:'number',r:1},
+    {k:'status',l:'สถานะ',t:'select',o:STATUSES,r:1},
+    {k:'note',l:'หมายเหตุ / นัดครั้งถัดไป',t:'longtext'}],
+  prescriptions:[
+    {k:'visit_id',l:'การตรวจ',t:'ref',ref:'visits',r:1},
+    {k:'medicine_id',l:'ยา',t:'ref',ref:'medicines',r:1},
+    {k:'quantity',l:'จำนวน',t:'integer',r:1},
+    {k:'usage_instruction',l:'วิธีใช้ (พิมพ์บนสติ๊กเกอร์)',t:'text',r:1,hint:'เลือกยาแล้วระบบจะเติมวิธีใช้มาตรฐานให้'},
+    {k:'meal_timing',l:'เวลาทาน',t:'select',o:['ก่อนอาหาร','หลังอาหาร','ก่อนนอน','เมื่อมีอาการ','ใช้ภายนอก']},
+    {k:'sticker_printed',l:'พิมพ์สติ๊กเกอร์แล้ว',t:'bool'}],
+  payments:[
+    {k:'visit_id',l:'การตรวจ',t:'ref',ref:'visits',r:1},
+    {k:'receipt_no',l:'เลขที่ใบเสร็จ',t:'text',r:1},
+    {k:'medicine_total',l:'ค่ายา (บาท)',t:'number',r:1},
+    {k:'service_total',l:'ค่าบริการ (บาท)',t:'number',r:1},
+    {k:'discount',l:'ส่วนลด (บาท)',t:'number'},
+    {k:'grand_total',l:'ยอดรวมสุทธิ (บาท)',t:'number',r:1},
+    {k:'method',l:'วิธีชำระ',t:'select',o:METHODS,r:1},
+    {k:'paid_at',l:'เวลาชำระ',t:'datetime',r:1}]
+};
+const META={
+  patients:{name:'ผู้ป่วย',icon:'🧑',add:'เพิ่มผู้ป่วย',list:['hn','full_name','gender','phone','drug_allergy','chronic_disease'],sort:'id'},
+  medicines:{name:'รายการยา',icon:'💊',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage'],sort:'drug_name',order:'asc'},
+  visits:{name:'การตรวจ (เวชระเบียน)',icon:'🩺',add:'เพิ่มการตรวจ',list:['visit_date','patient_id','diagnosis','service_fee','status'],sort:'visit_date'},
+  prescriptions:{name:'รายการสั่งยา (สติ๊กเกอร์ยา)',icon:'🏷️',add:'เพิ่มรายการสั่งยา',list:['visit_id','medicine_id','quantity','usage_instruction','meal_timing','sticker_printed'],sort:'id'},
+  payments:{name:'การชำระเงิน',icon:'🧾',add:'เพิ่มการชำระเงิน',list:['receipt_no','visit_id','medicine_total','service_total','discount','grand_total','method','paid_at'],sort:'paid_at'}
+};
+const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+function todaySQL(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function nowSQL(){const d=new Date();return `${todaySQL()} ${pad(d.getHours())}:${pad(d.getMinutes())}:00`}
+function genReceipt(){const d=new Date();return `RC${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`}
+function thDate(s){if(!s)return '-';const [y,m,d]=String(s).slice(0,10).split('-');if(!m)return esc(s);return `${+d} ${TH_M[+m-1]} ${+y+543}`}
+function thDT(s){if(!s)return '-';s=String(s);return thDate(s)+(s.length>10?` เวลา ${s.slice(11,16)} น.`:'')}
+const money=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+function ageOf(bd){if(!bd)return '';const b=new Date(bd+'T00:00:00');if(isNaN(b))return '';const n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a+' ปี'}
+function qs(o){return Object.entries(o).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&')}
+const LOADING='<div class="loading" role="status"><span class="spinner" aria-hidden="true"></span> กำลังโหลดข้อมูล กรุณารอสักครู่...</div>';
+const emptyHTML=msg=>`<div class="empty"><img src="assets/empty-search.png" alt="" width="200" height="200"><p>${msg}</p></div>`;
+const errHTML=msg=>`<div class="errorbox" role="alert">⚠ ${esc(msg)}</div>`;
+function badge(s){const i=STATUSES.indexOf(s);return `<span class="badge b${i<0?'n':i}">${esc(s||'-')}</span>`}
+
+async function api(path,opt={}){
+  const init={method:opt.method||'GET',headers:{'Accept':'application/json'}};
+  if(opt.body!==undefined){init.headers['Content-Type']='application/json';init.body=JSON.stringify(opt.body)}
+  let res;
+  try{res=await fetch(path,init)}catch(e){throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต')}
+  let data=null;try{data=await res.json()}catch(e){}
+  if(!res.ok)throw new Error((data&&data.error)||`เกิดข้อผิดพลาด (รหัส ${res.status})`);
+  return data;
+}
+
+const REF={patients:new Map(),medicines:new Map(),visits:new Map()};
+async function loadRefs(names){
+  const set=new Set(names);if(set.has('visits'))set.add('patients');
+  await Promise.all([...set].map(async t=>{
+    const d=await api(`api/${t}?${qs({limit:500,sort:'id',order:'desc'})}`);
+    REF[t]=new Map((d.rows||[]).map(r=>[Number(r.id),r]));
+  }));
+}
+function refText(t,id){
+  if(id==null||id==='')return '-';
+  const r=REF[t].get(Number(id));if(!r)return '#'+id;
+  if(t==='patients')return `${r.full_name} (HN ${r.hn})`;
+  if(t==='medicines')return `${r.drug_name}${r.strength?' '+r.strength:''} (${r.unit||''})`;
+  const p=REF.patients.get(Number(r.patient_id));
+  return `${thDT(r.visit_date)} · ${p?p.full_name:'ผู้ป่วย #'+r.patient_id} · ${r.diagnosis||''}`;
+}
+function fmtCell(f,v){
+  if(f.t==='bool')return v?'<span class="badge bp">✔ พิมพ์แล้ว</span>':'<span class="badge bn">ยังไม่พิมพ์</span>';
+  if(v==null||v==='')return '-';
+  if(f.t==='date')return thDate(v);
+  if(f.t==='datetime')return thDT(v);
+  if(f.t==='number')return money(v);
+  if(f.t==='ref')return esc(refText(f.ref,v));
+  if(f.k==='status')return badge(v);
+  if(f.k==='drug_allergy')return `<span class="allergy-tag">⚠ ${esc(v)}</span>`;
+  return esc(v);
+}
+
+function toast(msg,type='ok'){
+  const el=document.createElement('div');el.className='toast '+(type==='err'?'err':'');
+  el.textContent=(type==='err'?'⚠ ':'✔ ')+msg;$('#toasts').append(el);setTimeout(()=>el.remove(),5000);
+}
+
+/* ---------- navigation ---------- */
+const NAV_MAIN=[['home','🏠','หน้าแรก'],['search','🔍','ค้นเวชระเบียน'],['sticker','🏷️','พิมพ์สติ๊กเกอร์ยา'],['bill','💵','คิดเงิน']];
+function buildNav(){
+  const li=(key,ic,txt,cls='')=>`<li><button type="button" class="navbtn ${cls}" data-nav="${key}"><span class="ic" aria-hidden="true">${ic}</span>${txt}</button></li>`;
+  $('#nav').innerHTML=`<div class="navgroup"><div class="navlabel">งานหลัก</div><ul>${NAV_MAIN.map(n=>li(n[0],n[1],n[2],'main')).join('')}</ul></div>
+  <div class="navgroup"><div class="navlabel">จัดการข้อมูล</div><ul>${Object.entries(META).map(([t,m])=>li('t:'+t,m.icon,m.name.replace(' (สติ๊กเกอร์ยา)','').replace(' (เวชระเบียน)',''))).join('')}</ul></div>`;
+  $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const k=b.dataset.nav;k.startsWith('t:')?go('table',{t:k.slice(2)}):go(k)});
+}
+let view={name:'home',p:{}};
+function go(name,p={}){view={name,p};render(true);window.scrollTo(0,0)}
+async function render(focus=false){
+  const activeKey=view.name==='table'?'t:'+view.p.t:view.name==='patient'?'search':view.name;
+  document.querySelectorAll('[data-nav]').forEach(b=>b.dataset.nav===activeKey?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  const m=$('#main');
+  try{
+    switch(view.name){
+      case 'home':await renderHome(m);break;
+      case 'search':renderSearch(m);break;
+      case 'patient':await renderPatient(m,view.p.id);break;
+      case 'sticker':view.p.vid?await renderSticker(m,view.p.vid):await renderPicker(m,'sticker');break;
+      case 'bill':view.p.vid?await renderBill(m,view.p.vid):await renderPicker(m,'bill');break;
+      case 'table':renderTableView(m,view.p.t);break;
+    }
+  }catch(e){m.innerHTML=`<h1 tabindex="-1">เกิดข้อผิดพลาด</h1>${errHTML(e.message)}<p><button class="btn" onclick="render()">ลองใหม่อีกครั้ง</button></p>`}
+  if(focus){const h=m.querySelector('h1');if(h)h.focus({preventScroll:true})}
+}
+
+/* ---------- home ---------- */
+async function renderHome(m){
+  m.innerHTML=`<section class="hero"><img src="assets/clinic-header.png" alt="ภาพประกอบคลินิกที่อบอุ่น สะอาด น่าไว้ใจ" width="1600" height="900">
+  <div class="hero-text"><h1 tabindex="-1">ยินดีต้อนรับสู่ คลินิกง่าย</h1><p>วันนี้ ${thDate(todaySQL())} · เลือกงานที่ต้องการได้เลย</p></div></section>
+  <h2>เลือกงานที่ต้องการ</h2>
+  <div class="bigmenu">
+    <button type="button" class="menucard" data-go="search"><span class="mi" aria-hidden="true">🔍</span><span class="mt">ค้นเวชระเบียน</span><span class="md">ค้นด้วยชื่อ เบอร์โทร หรือเลข HN แล้วดูประวัติการตรวจ</span></button>
+    <button type="button" class="menucard" data-go="sticker"><span class="mi" aria-hidden="true">🏷️</span><span class="mt">พิมพ์สติ๊กเกอร์ยา</span><span class="md">สั่งยาและพิมพ์ฉลากพร้อมวิธีใช้</span></button>
+    <button type="button" class="menucard" data-go="bill"><span class="mi" aria-hidden="true">💵</span><span class="mt">คิดเงิน</span><span class="md">รวมค่ายากับค่าบริการ แล้วพิมพ์ใบเสร็จ</span></button>
+  </div>
+  <h2>ภาพรวมของคลินิก</h2><div id="stats">${LOADING}</div>`;
+  m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  try{
+    const c=q=>api('api/'+q).then(d=>d.total??0);
+    const [p,md,w0,w1,pay]=await Promise.all([c('patients?limit=1'),c('medicines?limit=1'),c('visits?'+qs({status:'รอตรวจ',limit:1})),c('visits?'+qs({status:'ตรวจแล้ว รอจ่ายยา',limit:1})),c('payments?limit=1')]);
+    $('#stats').innerHTML=`<div class="stats">
+      <div class="stat hl"><div class="n">${w0}</div><div class="l">ผู้ป่วยรอตรวจ</div></div>
+      <div class="stat hl"><div class="n">${w1}</div><div class="l">รอจ่ายยา / รอคิดเงิน</div></div>
+      <div class="stat"><div class="n">${p}</div><div class="l">ผู้ป่วยทั้งหมด</div></div>
+      <div class="stat"><div class="n">${md}</div><div class="l">รายการยา</div></div>
+      <div class="stat"><div class="n">${pay}</div><div class="l">ใบเสร็จทั้งหมด</div></div></div>`;
+  }catch(e){$('#stats').innerHTML=errHTML(e.message)}
+}
+
+/* ---------- search ---------- */
+let lastQ='';
+function renderSearch(m){
+  m.innerHTML=`<h1 tabindex="-1">🔍 ค้นเวชระเบียน</h1>
+  <form id="sf" class="bigsearch card" role="search">
+    <label for="sq">พิมพ์ ชื่อ-นามสกุล, เบอร์โทร หรือ เลข HN</label>
+    <div class="row"><input id="sq" type="search" autocomplete="off" value="${esc(lastQ)}" placeholder="เช่น สมชาย หรือ 081 หรือ HN0001">
+    <button class="btn primary big" type="submit">ค้นหา</button></div>
+  </form>
+  <div class="row-end"><button type="button" id="newp" class="btn success big">+ ลงทะเบียนผู้ป่วยใหม่</button></div>
+  <div id="sr" aria-live="polite"></div>`;
+  $('#sf').onsubmit=e=>{e.preventDefault();lastQ=$('#sq').value.trim();doSearch()};
+  $('#newp').onclick=()=>openForm('patients',null,{},row=>{if(row&&row.id)go('patient',{id:row.id});else doSearch()});
+  if(lastQ)doSearch();else $('#sr').innerHTML=emptyHTML('พิมพ์คำค้นด้านบน แล้วกดปุ่ม “ค้นหา”');
+  $('#sq').focus();
+}
+async function doSearch(){
+  const sr=$('#sr');if(!sr)return;
+  if(!lastQ){sr.innerHTML=emptyHTML('กรุณาพิมพ์ชื่อ เบอร์โทร หรือเลข HN ก่อนกดค้นหา');return}
+  sr.innerHTML=LOADING;
+  try{
+    const d=await api('api/patients?'+qs({q:lastQ,limit:30,sort:'full_name',order:'asc'}));
+    if(!d.rows.length){sr.innerHTML=emptyHTML(`ไม่พบผู้ป่วยที่ตรงกับ “${esc(lastQ)}”<br>ลองพิมพ์คำอื่น หรือลงทะเบียนผู้ป่วยใหม่`);return}
+    sr.innerHTML=`<p><b>พบ ${d.total} ราย</b>${d.total>d.rows.length?` (แสดง ${d.rows.length} รายแรก)`:''} — กดที่ชื่อเพื่อเปิดเวชระเบียน</p>
+    <ul class="cards">${d.rows.map(p=>`<li><button type="button" class="pcard" data-id="${p.id}">
+      <span class="pname">${esc(p.full_name)}</span>
+      <span class="pmeta">HN ${esc(p.hn)} · ${esc(p.gender||'')}${p.birth_date?' · อายุ '+ageOf(p.birth_date):''}${p.phone?' · โทร '+esc(p.phone):''}</span>
+      ${p.drug_allergy?`<span class="allergy-tag">⚠ แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}
+    </button></li>`).join('')}</ul>`;
+    sr.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>go('patient',{id:b.dataset.id}));
+  }catch(e){sr.innerHTML=errHTML(e.message)}
+}
+
+/* ---------- patient record ---------- */
+function allergyBox(p){return p.drug_allergy?`<div class="allergy-box" role="note">⚠ แพ้ยา: ${esc(p.drug_allergy)}</div>`:`<div class="allergy-box none">✔ ไม่มีประวัติแพ้ยา</div>`}
+function patientBanner(p,v){
+  return `<section class="card" aria-label="ข้อมูลผู้ป่วย">
+    <div class="pname">${esc(p.full_name)}</div>
+    <div class="pmeta">HN ${esc(p.hn)} · ${esc(p.gender||'')}${p.birth_date?' · อายุ '+ageOf(p.birth_date):''}${p.phone?' · โทร '+esc(p.phone):''}</div>
+    ${v?`<div class="pmeta">ตรวจเมื่อ ${thDT(v.visit_date)} · วินิจฉัย: <b>${esc(v.diagnosis)}</b> · ${badge(v.status)}</div>`:''}
+    ${allergyBox(p)}</section>`;
+}
+async function renderPatient(m,id){
+  m.innerHTML=LOADING;
+  const [p,vs]=await Promise.all([api('api/patients/'+encodeURIComponent(id)),api('api/visits?'+qs({patient_id:id,sort:'visit_date',order:'desc',limit:50}))]);
+  m.innerHTML=`<p><button type="button" class="btn" id="back">← กลับไปหน้าค้นหา</button></p>
+  <h1 tabindex="-1">เวชระเบียน: ${esc(p.full_name)}</h1>
+  <section class="card">
+    <div class="infogrid">
+      <div><span>เลข HN</span><b>${esc(p.hn)}</b></div>
+      <div><span>เพศ</span><b>${esc(p.gender||'-')}</b></div>
+      <div><span>วันเกิด</span><b>${thDate(p.birth_date)}${p.birth_date?' ('+ageOf(p.birth_date)+')':''}</b></div>
+      <div><span>เบอร์โทร</span><b>${esc(p.phone||'-')}</b></div>
+      <div><span>โรคประจำตัว</span><b>${esc(p.chronic_disease||'-')}</b></div>
+      <div><span>ที่อยู่</span><b>${esc(p.address||'-')}</b></div>
+    </div>
+    ${allergyBox(p)}
+    <div class="btnrow"><button type="button" class="btn" id="editp">✏️ แก้ไขข้อมูลผู้ป่วย</button><button type="button" class="btn success big" id="newv">+ บันทึกการตรวจครั้งใหม่</button></div>
+  </section>
+  <h2>ประวัติการตรวจ (${vs.total} ครั้ง)</h2>
+  <div id="vlist">${vs.rows.length?vs.rows.map(v=>`<article class="card visit">
+    <div class="vhead"><h3>🩺 ${thDT(v.visit_date)}</h3>${badge(v.status)}</div>
+    <dl><dt>อาการสำคัญ</dt><dd>${esc(v.symptoms)}</dd>
+    <dt>สัญญาณชีพ</dt><dd>${esc(v.vital_signs||'-')}</dd>
+    <dt>การวินิจฉัย</dt><dd><b>${esc(v.diagnosis)}</b></dd>
+    <dt>ค่าบริการแพทย์</dt><dd>${money(v.service_fee)} บาท</dd>
+    ${v.note?`<dt>หมายเหตุ/นัด</dt><dd>${esc(v.note)}</dd>`:''}</dl>
+    <div class="btnrow"><button type="button" class="btn small" data-ev="${v.id}">✏️ แก้ไข</button>
+    <button type="button" class="btn small" data-st="${v.id}">🏷️ สั่งยา / สติ๊กเกอร์</button>
+    <button type="button" class="btn small" data-bill="${v.id}">💵 คิดเงิน</button></div></article>`).join(''):emptyHTML('ยังไม่มีประวัติการตรวจ กดปุ่ม “บันทึกการตรวจครั้งใหม่”')}</div>`;
+  $('#back').onclick=()=>go('search');
+  $('#editp').onclick=()=>openForm('patients',p,{},()=>render());
+  $('#newv').onclick=()=>openForm('visits',null,{patient_id:p.id,visit_date:nowSQL(),status:'รอตรวจ'},()=>render());
+  m.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>openForm('visits',vs.rows.find(v=>v.id==b.dataset.ev),{},()=>render()));
+  m.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>go('sticker',{vid:b.dataset.st}));
+  m.querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>go('bill',{vid:b.dataset.bill}));
+}
+
+/* ---------- visit picker (sticker / bill) ---------- */
+const pickStatus={sticker:'ตรวจแล้ว รอจ่ายยา',bill:'ตรวจแล้ว รอจ่ายยา'};
+async function renderPicker(m,mode){
+  const title=mode==='sticker'?'🏷️ พิมพ์สติ๊กเกอร์ยา':'💵 คิดเงิน';
+  const st=pickStatus[mode];
+  m.innerHTML=`<h1 tabindex="-1">${title}</h1>
+  <p class="steps">ขั้นที่ 1: เลือกผู้ป่วยที่ต้องการ${mode==='sticker'?'จ่ายยา':'คิดเงิน'}</p>
+  <div class="chips" role="group" aria-label="กรองตามสถานะ">${[...STATUSES,'ทั้งหมด'].map(s=>`<button type="button" class="chip" aria-pressed="${s===st}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+  <div id="pl">${LOADING}</div>`;
+  m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{pickStatus[mode]=b.dataset.s;render()});
+  try{
+    const [d]=await Promise.all([api('api/visits?'+qs({status:st==='ทั้งหมด'?'':st,sort:'visit_date',order:'desc',limit:40})),loadRefs(['patients'])]);
+    const pl=$('#pl');
+    if(!d.rows.length){pl.innerHTML=emptyHTML(`ไม่มีผู้ป่วยในสถานะ “${esc(st)}”`);return}
+    pl.innerHTML=`<ul class="cards">${d.rows.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};return `<li><button type="button" class="vrow" data-v="${v.id}">
+      <span class="pname">${esc(p.full_name||'ผู้ป่วย #'+v.patient_id)} ${badge(v.status)}</span>
+      <span class="pmeta">HN ${esc(p.hn||'-')} · ${thDT(v.visit_date)} · วินิจฉัย: ${esc(v.diagnosis)}</span>
+      ${p.drug_allergy?`<span class="allergy-tag">⚠ แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}</button></li>`}).join('')}</ul>
+      ${d.total>d.rows.length?`<p>แสดง ${d.rows.length} จาก ${d.total} รายการล่าสุด</p>`:''}`;
+    pl.querySelectorAll('.vrow').forEach(b=>b.onclick=()=>go(mode,{vid:b.dataset.v}));
+  }catch(e){$('#pl').innerHTML=errHTML(e.message)}
+}
+
+/* ---------- stickers ---------- */
+function stickerHTML(r,p,v){
+  const md=REF.medicines.get(Number(r.medicine_id))||{};
+  return `<div class="sticker"><div class="st-clinic"><span>คลินิกง่าย</span><span>${thDate(v.visit_date)}</span></div>
+  <div>ชื่อ: <b>${esc(p.full_name)}</b> (HN ${esc(p.hn)})</div>
+  <div class="st-drug">${esc(md.drug_name||'ยา')}${md.strength?' '+esc(md.strength):''}</div>
+  <div>จำนวน ${esc(r.quantity)} ${esc(md.unit||'')}</div>
+  <div class="st-usage">${esc(r.usage_instruction)}</div>
+  ${r.meal_timing?`<span class="st-meal">${esc(r.meal_timing)}</span>`:''}
+  ${md.warning?`<div class="st-warn">คำเตือน: ${esc(md.warning)}</div>`:''}</div>`;
+}
+function printHTML(html){$('#printArea').innerHTML=html;window.print()}
+async function renderSticker(m,vid){
+  m.innerHTML=LOADING;
+  const v=await api('api/visits/'+encodeURIComponent(vid));
+  const [p,pr]=await Promise.all([api('api/patients/'+encodeURIComponent(v.patient_id)),api('api/prescriptions?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),loadRefs(['medicines'])]);
+  const rows=pr.rows;
+  m.innerHTML=`<p><button type="button" class="btn" id="back">← เลือกผู้ป่วยคนอื่น</button></p>
+  <h1 tabindex="-1">🏷️ สั่งยาและพิมพ์สติ๊กเกอร์</h1>
+  <p class="steps">ขั้นที่ 2: ตรวจรายการยา เลือกรายการที่จะพิมพ์ แล้วกด “พิมพ์สติ๊กเกอร์”</p>
+  ${patientBanner(p,v)}
+  <div class="btnrow" style="margin-bottom:1rem"><button type="button" class="btn success big" id="addrx">+ เพิ่มยา</button>
+  ${rows.length?`<button type="button" class="btn primary big" id="prt">🖨 พิมพ์สติ๊กเกอร์ที่เลือก</button>`:''}
+  <button type="button" class="btn big" id="tobill">💵 ไปคิดเงิน →</button></div>
+  ${rows.length?`<ul class="rxlist">${rows.map(r=>{const md=REF.medicines.get(Number(r.medicine_id))||{};return `<li class="rx">
+    <input type="checkbox" id="ck${r.id}" data-ck="${r.id}" ${r.sticker_printed?'':'checked'} aria-label="เลือกพิมพ์สติ๊กเกอร์ ${esc(md.drug_name||'')}">
+    <label for="ck${r.id}"><span class="rxname">${esc(md.drug_name||'ยา #'+r.medicine_id)} ${esc(md.strength||'')}</span> · จำนวน <b>${esc(r.quantity)} ${esc(md.unit||'')}</b><br>
+      <span class="rxuse">${esc(r.usage_instruction)}</span>${r.meal_timing?` · ${esc(r.meal_timing)}`:''}<br>
+      ${r.sticker_printed?'<span class="badge bp">✔ พิมพ์สติ๊กเกอร์แล้ว</span>':'<span class="badge bn">ยังไม่พิมพ์</span>'}
+      ${md.warning?` <span class="pmeta">คำเตือน: ${esc(md.warning)}</span>`:''}</label>
+    <div class="btnrow"><button type="button" class="btn small" data-e="${r.id}">✏️ แก้ไข</button><button type="button" class="btn small danger" data-d="${r.id}">🗑 ลบ</button></div></li>`}).join('')}</ul>
+  <h2>ตัวอย่างสติ๊กเกอร์</h2><div class="stickers">${rows.map(r=>stickerHTML(r,p,v)).join('')}</div>`
+  :emptyHTML('ยังไม่มีรายการยาสำหรับการตรวจนี้ กดปุ่ม “+ เพิ่มยา”')}`;
+  $('#back').onclick=()=>go('sticker');
+  $('#tobill').onclick=()=>go('bill',{vid});
+  $('#addrx').onclick=()=>openForm('prescriptions',null,{visit_id:Number(vid),sticker_printed:false,meal_timing:'หลังอาหาร'},()=>render());
+  m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openForm('prescriptions',rows.find(r=>r.id==b.dataset.e),{},()=>render()));
+  m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>x.id==b.dataset.d);delRow('prescriptions',r,refText('medicines',r.medicine_id))});
+  const prt=$('#prt');
+  if(prt)prt.onclick=async()=>{
+    const ids=[...m.querySelectorAll('[data-ck]:checked')].map(c=>Number(c.dataset.ck));
+    if(!ids.length){toast('กรุณาเลือกยาอย่างน้อย 1 รายการ','err');return}
+    printHTML(`<div class="stickers">${rows.filter(r=>ids.includes(r.id)).map(r=>stickerHTML(r,p,v)).join('')}</div>`);
+    try{
+      await Promise.all(ids.map(id=>api('api/prescriptions/'+id,{method:'PUT',body:{sticker_printed:true}})));
+      toast(`พิมพ์สติ๊กเกอร์ ${ids.length} รายการ และบันทึกสถานะแล้ว`);
+    }catch(e){toast(e.message,'err')}
+    render();
+  };
+}
+
+/* ---------- billing ---------- */
+function receiptHTML(pay,p,v,lines){
+  return `<div class="receipt"><h2>คลินิกง่าย</h2><p class="c">ใบเสร็จรับเงิน</p>
+  <p>เลขที่: <b>${esc(pay.receipt_no)}</b><br>วันที่: ${thDT(pay.paid_at)}<br>ผู้ป่วย: <b>${esc(p.full_name)}</b> (HN ${esc(p.hn)})</p>
+  <table><thead><tr><th>รายการ</th><th class="r">จำนวน</th><th class="r">บาท</th></tr></thead><tbody>
+  ${lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="r">${esc(l.qty)} ${esc(l.unit)}</td><td class="r">${money(l.sub)}</td></tr>`).join('')}
+  <tr><td>ค่าบริการแพทย์</td><td class="r">1</td><td class="r">${money(pay.service_total)}</td></tr>
+  <tr><td colspan="2">รวมค่ายา</td><td class="r">${money(pay.medicine_total)}</td></tr>
+  ${Number(pay.discount)?`<tr><td colspan="2">ส่วนลด</td><td class="r">-${money(pay.discount)}</td></tr>`:''}
+  <tr class="gt"><td colspan="2">ยอดรวมสุทธิ</td><td class="r">${money(pay.grand_total)}</td></tr></tbody></table>
+  <p>ชำระโดย: ${esc(pay.method)}</p><p class="c">ขอบคุณที่ใช้บริการ ขอให้หายป่วยไว ๆ</p></div>`;
+}
+async function renderBill(m,vid){
+  m.innerHTML=LOADING;
+  const v=await api('api/visits/'+encodeURIComponent(vid));
+  const [p,pr,pays]=await Promise.all([api('api/patients/'+encodeURIComponent(v.patient_id)),api('api/prescriptions?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),api('api/payments?'+qs({visit_id:vid,limit:5,sort:'paid_at',order:'desc'})),loadRefs(['medicines'])]);
+  const lines=pr.rows.map(r=>{const md=REF.medicines.get(Number(r.medicine_id))||{};const price=Number(md.price_per_unit||0);return {name:`${md.drug_name||'ยา'}${md.strength?' '+md.strength:''}`,qty:r.quantity,unit:md.unit||'',price,sub:price*Number(r.quantity||0)}});
+  const medTotal=lines.reduce((a,l)=>a+l.sub,0);const svc=Number(v.service_fee||0);
+  const paid=pays.rows[0];
+  const itemTable=`<div class="card bill"><h2 style="margin-top:0">รายการค่าใช้จ่าย</h2><table>
+    <thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">ราคา/หน่วย</th><th class="num">รวม (บาท)</th></tr></thead><tbody>
+    ${lines.length?lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="num">${esc(l.qty)} ${esc(l.unit)}</td><td class="num">${money(l.price)}</td><td class="num">${money(l.sub)}</td></tr>`).join(''):'<tr><td colspan="4">ไม่มีรายการยา</td></tr>'}
+    <tr class="tot"><td colspan="3">รวมค่ายา</td><td class="num">${money(medTotal)}</td></tr>
+    <tr class="tot"><td colspan="3">ค่าบริการแพทย์</td><td class="num">${money(svc)}</td></tr></tbody></table></div>`;
+  m.innerHTML=`<p><button type="button" class="btn" id="back">← เลือกผู้ป่วยคนอื่น</button></p>
+  <h1 tabindex="-1">💵 คิดเงิน</h1>
+  <p class="steps">ขั้นที่ 2: ตรวจยอด ใส่ส่วนลด (ถ้ามี) เลือกวิธีชำระ แล้วกด “รับเงินและพิมพ์ใบเสร็จ”</p>
+  ${patientBanner(p,v)}${itemTable}
+  <div class="btnrow" style="margin-bottom:1rem"><button type="button" class="btn" id="edv">✏️ แก้ไขค่าบริการแพทย์</button><button type="button" class="btn" id="tost">🏷️ แก้ไขรายการยา</button></div>
+  ${paid?`<section class="card" style="border-color:var(--ok)"><h2 style="margin-top:0">✔ ชำระเงินเรียบร้อยแล้ว</h2>
+    <p>ใบเสร็จเลขที่ <b>${esc(paid.receipt_no)}</b> · ${thDT(paid.paid_at)} · ${esc(paid.method)}</p>
+    <div class="grand"><span>ยอดที่ชำระ</span><b>${money(paid.grand_total)} บาท</b></div>
+    <button type="button" class="btn primary big" id="reprint">🖨 พิมพ์ใบเสร็จอีกครั้ง</button></section>`
+  :`<form id="payf" class="card" novalidate>
+    <div class="inline-field"><label for="disc">ส่วนลด (บาท)</label><input id="disc" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
+    <fieldset class="methods"><legend>วิธีชำระเงิน</legend>${METHODS.map((x,i)=>`<label><input type="radio" name="method" value="${esc(x)}" ${i===0?'checked':''}> ${esc(x)}</label>`).join('')}</fieldset>
+    <div class="grand" aria-live="polite"><span>ยอดรวมสุทธิ</span><b><span id="gt">${money(medTotal+svc)}</span> บาท</b></div>
+    <div id="payerr" role="alert"></div>
+    <button type="submit" class="btn success big" id="paybtn">✔ รับเงินและพิมพ์ใบเสร็จ</button></form>`}`;
+  $('#back').onclick=()=>go('bill');
+  $('#tost').onclick=()=>go('sticker',{vid});
+  $('#edv').onclick=()=>openForm('visits',v,{},()=>render());
+  if(paid){$('#reprint').onclick=()=>printHTML(receiptHTML(paid,p,v,lines));return}
+  const disc=$('#disc');
+  const calc=()=>Math.max(0,parseFloat(disc.value)||0);
+  disc.oninput=()=>{$('#gt').textContent=money(Math.max(0,medTotal+svc-calc()))};
+  $('#payf').onsubmit=async e=>{
+    e.preventDefault();$('#payerr').innerHTML='';
+    const d=calc();
+    if(d>medTotal+svc){$('#payerr').innerHTML=errHTML('ส่วนลดมากกว่ายอดรวม กรุณาตรวจสอบอีกครั้ง');disc.focus();return}
+    const body={visit_id:Number(vid),receipt_no:genReceipt(),medicine_total:+medTotal.toFixed(2),service_total:+svc.toFixed(2),discount:+d.toFixed(2),grand_total:+(medTotal+svc-d).toFixed(2),method:$('#payf').elements.method.value,paid_at:nowSQL()};
+    const btn=$('#paybtn');btn.disabled=true;btn.textContent='กำลังบันทึก...';
+    try{
+      const pay=await api('api/payments',{method:'POST',body});
+      await api('api/visits/'+encodeURIComponent(vid),{method:'PUT',body:{status:'ชำระเงินแล้ว'}});
+      toast('บันทึกการชำระเงินเรียบร้อยแล้ว');
+      printHTML(receiptHTML(pay||body,p,v,lines));
+      render();
+    }catch(err){$('#payerr').innerHTML=errHTML(err.message);toast(err.message,'err');btn.disabled=false;btn.textContent='✔ รับเงินและพิมพ์ใบเสร็จ'}
+  };
+}
+
+/* ---------- generic table screens ---------- */
+const LS={};
+function rowTitle(t,r){
+  if(t==='patients')return r.full_name;if(t==='medicines')return r.drug_name;
+  if(t==='visits')return refText('visits',r.id);if(t==='prescriptions')return refText('medicines',r.medicine_id);return 'ใบเสร็จ '+r.receipt_no;
+}
+function addDefaults(t){
+  if(t==='visits')return {visit_date:nowSQL(),status:'รอตรวจ'};
+  if(t==='payments')return {receipt_no:genReceipt(),paid_at:nowSQL(),discount:0,method:'เงินสด'};
+  if(t==='prescriptions')return {sticker_printed:false};
+  return {};
+}
+function renderTableView(m,t){
+  const M=META[t];
+  const st=LS[t]||(LS[t]={q:'',sort:M.sort,order:M.order||'desc',offset:0,limit:15});
+  const cols=M.list.map(k=>F[t].find(f=>f.k===k));
+  m.innerHTML=`<h1 tabindex="-1">${M.icon} ${M.name}</h1>
+  <div class="toolbar">
+    <form id="tf" class="tsearch" role="search"><label for="tq" class="sr-only">ค้นหา${M.name}</label>
+      <input id="tq" type="search" placeholder="พิมพ์คำค้นหา..." value="${esc(st.q)}"><button class="btn primary" type="submit">ค้นหา</button></form>
+    <label class="sortsel">เรียงตาม<select id="ts">${[{k:'id',l:'ลำดับที่บันทึก'},...cols].map(c=>`<option value="${c.k}" ${c.k===st.sort?'selected':''}>${esc(c.l)}</option>`).join('')}</select></label>
+    <button type="button" class="btn" id="to">${st.order==='asc'?'⬆ น้อยไปมาก':'⬇ มากไปน้อย'}</button>
+    <button type="button" class="btn success" id="tadd">+ ${M.add}</button>
+  </div><div id="tl" aria-live="polite"></div>`;
+  $('#tf').onsubmit=e=>{e.preventDefault();st.q=$('#tq').value.trim();st.offset=0;loadTable(t)};
+  $('#ts').onchange=e=>{st.sort=e.target.value;st.offset=0;loadTable(t)};
+  $('#to').onclick=()=>{st.order=st.order==='asc'?'desc':'asc';$('#to').textContent=st.order==='asc'?'⬆ น้อยไปมาก':'⬇ มากไปน้อย';loadTable(t)};
+  $('#tadd').onclick=()=>openForm(t,null,addDefaults(t),()=>loadTable(t));
+  loadTable(t);
+}
+async function loadTable(t){
+  const tl=$('#tl');if(!tl)return;
+  const M=META[t],st=LS[t];const cols=M.list.map(k=>F[t].find(f=>f.k===k));
+  tl.innerHTML=LOADING;
+  try{
+    const needs=[...new Set(cols.filter(c=>c.t==='ref').map(c=>c.ref))];
+    const [d]=await Promise.all([api(`api/${t}?`+qs({q:st.q,sort:st.sort,order:st.order,limit:st.limit,offset:st.offset})),needs.length?loadRefs(needs):null]);
+    if(!d.rows.length&&st.offset>0){st.offset=0;return loadTable(t)}
+    if(!d.rows.length){tl.innerHTML=emptyHTML(st.q?`ไม่พบข้อมูลที่ตรงกับ “${esc(st.q)}”`:`ยังไม่มีข้อมูล${M.name} กดปุ่ม “+ ${M.add}” เพื่อเริ่มต้น`);return}
+    const page=Math.floor(st.offset/st.limit)+1,pages=Math.max(1,Math.ceil(d.total/st.limit));
+    const aria=k=>st.sort===k?(st.order==='asc'?'ascending':'descending'):'none';
+    const arrow=k=>st.sort===k?(st.order==='asc'?' ▲':' ▼'):'';
+    tl.innerHTML=`<div class="tablewrap"><table class="data"><caption class="sr-only">ตาราง${M.name}</caption>
+    <thead><tr>${cols.map(c=>`<th scope="col" aria-sort="${aria(c.k)}"><button type="button" class="sortbtn" data-sort="${c.k}">${esc(c.l)}${arrow(c.k)}</button></th>`).join('')}<th scope="col">จัดการ</th></tr></thead>
+    <tbody>${d.rows.map(r=>`<tr>${cols.map(c=>`<td data-label="${esc(c.l)}" class="${c.t==='number'?'num':'clip'}">${fmtCell(c,r[c.k])}</td>`).join('')}
+      <td data-label="จัดการ" class="actions"><button type="button" class="btn small" data-e="${r.id}">✏️ แก้ไข</button><button type="button" class="btn small danger" data-d="${r.id}">🗑 ลบ</button></td></tr>`).join('')}</tbody></table></div>
+    <div class="pager"><span>หน้า ${page} จาก ${pages} · ทั้งหมด ${d.total} รายการ</span>
+    <span class="btnrow"><button type="button" class="btn" id="pp" ${page<=1?'disabled':''}>← ก่อนหน้า</button><button type="button" class="btn" id="pn" ${page>=pages?'disabled':''}>ถัดไป →</button></span></div>`;
+    tl.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;if(st.sort===k)st.order=st.order==='asc'?'desc':'asc';else{st.sort=k;st.order='asc'}st.offset=0;$('#ts').value=k;$('#to').textContent=st.order==='asc'?'⬆ น้อยไปมาก':'⬇ มากไปน้อย';loadTable(t)});
+    tl.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openForm(t,d.rows.find(r=>r.id==b.dataset.e),{},()=>loadTable(t)));
+    tl.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const r=d.rows.find(x=>x.id==b.dataset.d);delRow(t,r,rowTitle(t,r),()=>loadTable(t))});
+    $('#pp').onclick=()=>{st.offset=Math.max(0,st.offset-st.limit);loadTable(t)};
+    $('#pn').onclick=()=>{st.offset+=st.limit;loadTable(t)};
+  }catch(e){tl.innerHTML=errHTML(e.message)+'<p><button type="button" class="btn" id="retry">ลองใหม่อีกครั้ง</button></p>';$('#retry').onclick=()=>loadTable(t)}
+}
+
+/* ---------- delete ---------- */
+function confirmBox(msg){
+  return new Promise(res=>{
+    const d=$('#cdlg');$('#cdlgMsg').textContent=msg;
+    const done=v=>{d.close();$('#cYes').onclick=$('#cNo').onclick=null;d.oncancel=null;res(v)};
+    $('#cYes').onclick=()=>done(true);$('#cNo').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};
+    d.showModal();$('#cNo').focus();
+  });
+}
+async function delRow(t,r,title,after){
+  if(!r)return;
+  if(!await confirmBox(`ต้องการลบ “${title}” ออกจาก${META[t].name} ใช่หรือไม่? ลบแล้วจะกู้คืนไม่ได้`))return;
+  try{await api(`api/${t}/${encodeURIComponent(r.id)}`,{method:'DELETE'});toast('ลบข้อมูลเรียบร้อยแล้ว');(after||(()=>render()))()}
+  catch(e){toast(e.message,'err')}
+}
+
+/* ---------- form dialog ---------- */
+let formCtx=null;
+function fieldHTML(f,v){
+  const id='f_'+f.k,req=f.r?' <span class="req">(จำเป็น)</span>':'';
+  const ra=f.r?' aria-required="true"':'';const hint=f.hint?`<p class="hint" id="h_${f.k}">${esc(f.hint)}</p>`:'';
+  const db=`aria-describedby="e_${f.k}${f.hint?' h_'+f.k:''}"`;
+  let inp;
+  switch(f.t){
+    case 'longtext':inp=`<textarea id="${id}" name="${f.k}"${ra} ${db} rows="3">${esc(v??'')}</textarea>`;break;
+    case 'select':inp=`<select id="${id}" name="${f.k}"${ra} ${db}><option value="">— เลือก${esc(f.l)} —</option>${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;break;
+    case 'ref':inp=`<select id="${id}" name="${f.k}"${ra} ${db}><option value="">— เลือก${esc(f.l)} —</option>${[...REF[f.ref].values()].map(r=>`<option value="${r.id}" ${Number(v)===Number(r.id)?'selected':''}>${esc(refText(f.ref,r.id))}</option>`).join('')}</select>`;break;
+    case 'date':inp=`<input id="${id}" name="${f.k}" type="date" value="${esc(v?String(v).slice(0,10):'')}"${ra} ${db}>`;break;
+    case 'datetime':inp=`<input id="${id}" name="${f.k}" type="datetime-local" step="60" value="${esc(v?String(v).replace(' ','T').slice(0,16):'')}"${ra} ${db}>`;break;
+    case 'number':inp=`<input id="${id}" name="${f.k}" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(v??'')}"${ra} ${db}>`;break;
+    case 'integer':inp=`<input id="${id}" name="${f.k}" type="number" step="1" min="0" inputmode="numeric" value="${esc(v??'')}"${ra} ${db}>`;break;
+    case 'bool':return `<div class="field"><label class="checkline"><input id="${id}" name="${f.k}" type="checkbox" ${v?'checked':''}> ${esc(f.l)}</label></div>`;
+    default:inp=`<input id="${id}" name="${f.k}" type="${f.tel?'tel':'text'}" ${f.tel?'inputmode="tel"':''} value="${esc(v??'')}"${ra} ${db} autocomplete="off">`;
+  }
+  return `<div class="field"><label for="${id}">${esc(f.l)}${req}</label>${inp}${hint}<p class="err" id="e_${f.k}"></p></div>`;
+}
+async function openForm(t,row,defs={},after){
+  const fields=F[t];
+  const needs=[...new Set(fields.filter(f=>f.t==='ref').map(f=>f.ref))];
+  try{if(needs.length)await loadRefs(needs)}catch(e){toast(e.message,'err');return}
+  const vals=row||defs;
+  formCtx={t,row,after};
+  $('#fdlgTitle').textContent=(row?'แก้ไข':'เพิ่ม')+META[t].name;
+  $('#falert').innerHTML='';
+  $('#ffields').innerHTML=fields.map(f=>fieldHTML(f,vals[f.k])).join('');
+  const form=$('#fform');
+  if(t==='prescriptions'){
+    const sel=form.elements.medicine_id,use=form.elements.usage_instruction;
+    sel.addEventListener('change',()=>{const md=REF.medicines.get(Number(sel.value));if(md&&md.default_usage&&!use.value.trim())use.value=md.default_usage});
+  }
+  if(t==='payments'){
+    const E=form.elements;const rc=()=>{const g=(parseFloat(E.medicine_total.value)||0)+(parseFloat(E.service_total.value)||0)-(parseFloat(E.discount.value)||0);E.grand_total.value=Math.max(0,g).toFixed(2)};
+    ['medicine_total','service_total','discount'].forEach(k=>E[k].addEventListener('input',rc));
+  }
+  const btn=$('#fsave');btn.disabled=false;btn.textContent='💾 บันทึก';
+  $('#fdlg').showModal();
+  const first=form.querySelector('.dlg-body input,.dlg-body select,.dlg-body textarea');if(first)first.focus();
+}
+$('#fform').addEventListener('submit',async e=>{
+  e.preventDefault();if(!formCtx)return;
+  const {t,row,after}=formCtx;const form=e.target;const data={};const bad=[];
+  for(const f of F[t]){
+    const el=form.elements[f.k];el.removeAttribute('aria-invalid');$('#e_'+f.k)&&($('#e_'+f.k).textContent='');
+    let v;
+    if(f.t==='bool')v=el.checked;
+    else{
+      const s=el.value.trim();
+      if(s==='')v=null;
+      else if(f.t==='number')v=parseFloat(s);
+      else if(f.t==='integer')v=parseInt(s,10);
+      else if(f.t==='ref')v=Number(s);
+      else if(f.t==='datetime')v=s.replace('T',' ')+(s.length===16?':00':'');
+      else v=s;
+      let msg='';
+      if(f.r&&v===null)msg=`กรุณากรอก “${f.l}”`;
+      else if((f.t==='number'||f.t==='integer')&&v!==null&&(isNaN(v)||v<0))msg=`“${f.l}” ต้องเป็นตัวเลขที่ไม่ติดลบ`;
+      if(msg){el.setAttribute('aria-invalid','true');$('#e_'+f.k).textContent=msg;bad.push(el)}
+    }
+    data[f.k]=v;
+  }
+  if(bad.length){$('#falert').innerHTML=errHTML(`กรุณาตรวจสอบข้อมูล ${bad.length} ช่องที่มีเครื่องหมายสีแดง`);bad[0].focus();return}
+  const btn=$('#fsave');btn.disabled=true;btn.textContent='กำลังบันทึก...';
+  try{
+    const saved=row?await api(`api/${t}/${encodeURIComponent(row.id)}`,{method:'PUT',body:data}):await api(`api/${t}`,{method:'POST',body:data});
+    $('#fdlg').close();formCtx=null;
+    toast(row?'แก้ไขข้อมูลเรียบร้อยแล้ว':'บันทึกข้อมูลใหม่เรียบร้อยแล้ว');
+    if(after)after(saved);
+  }catch(err){$('#falert').innerHTML=errHTML(err.message);toast(err.message,'err');btn.disabled=false;btn.textContent='💾 บันทึก';$('#falert').scrollIntoView({block:'nearest'})}
+});
+document.querySelectorAll('#fdlg [data-close]').forEach(b=>b.onclick=()=>{$('#fdlg').close();formCtx=null});
+
+/* ---------- font size + init ---------- */
+let fs=20;
+function setFs(n){fs=Math.min(28,Math.max(16,n));document.documentElement.style.fontSize=fs+'px'}
+$('#fsUp').onclick=()=>setFs(fs+2);$('#fsDown').onclick=()=>setFs(fs-2);
+$('#today').textContent='วันที่ '+thDate(todaySQL());
+buildNav();
+render();
+</script>
+</body>
+</html>

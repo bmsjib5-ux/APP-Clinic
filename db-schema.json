@@ -1,0 +1,291 @@
+{
+  "engine": "sqlite",
+  "tables": [
+    {
+      "table": "patients",
+      "name": "patients",
+      "pk": "id",
+      "label": "ผู้ป่วย",
+      "columns": [
+        {
+          "name": "hn",
+          "label": "เลข HN",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "full_name",
+          "label": "ชื่อ-นามสกุล",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "gender",
+          "label": "เพศ",
+          "type": "select",
+          "required": true,
+          "options": [
+            "ชาย",
+            "หญิง",
+            "อื่นๆ"
+          ]
+        },
+        {
+          "name": "birth_date",
+          "label": "วันเกิด",
+          "type": "date"
+        },
+        {
+          "name": "phone",
+          "label": "เบอร์โทร",
+          "type": "text"
+        },
+        {
+          "name": "drug_allergy",
+          "label": "ประวัติแพ้ยา",
+          "type": "text"
+        },
+        {
+          "name": "chronic_disease",
+          "label": "โรคประจำตัว",
+          "type": "text"
+        },
+        {
+          "name": "address",
+          "label": "ที่อยู่",
+          "type": "longtext"
+        }
+      ],
+      "managed": true
+    },
+    {
+      "table": "medicines",
+      "name": "medicines",
+      "pk": "id",
+      "label": "รายการยา",
+      "columns": [
+        {
+          "name": "drug_name",
+          "label": "ชื่อยา",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "strength",
+          "label": "ความแรง",
+          "type": "text"
+        },
+        {
+          "name": "unit",
+          "label": "หน่วย",
+          "type": "select",
+          "required": true,
+          "options": [
+            "เม็ด",
+            "แคปซูล",
+            "ขวด",
+            "หลอด",
+            "ซอง"
+          ]
+        },
+        {
+          "name": "price_per_unit",
+          "label": "ราคาต่อหน่วย (บาท)",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "default_usage",
+          "label": "วิธีใช้มาตรฐาน",
+          "type": "text"
+        },
+        {
+          "name": "warning",
+          "label": "คำเตือน",
+          "type": "text"
+        },
+        {
+          "name": "stock_qty",
+          "label": "จำนวนคงเหลือ",
+          "type": "integer"
+        }
+      ],
+      "managed": true
+    },
+    {
+      "table": "visits",
+      "name": "visits",
+      "pk": "id",
+      "label": "การตรวจ (เวชระเบียน)",
+      "columns": [
+        {
+          "name": "patient_id",
+          "label": "ผู้ป่วย",
+          "type": "integer",
+          "required": true,
+          "ref": "patients"
+        },
+        {
+          "name": "visit_date",
+          "label": "วันเวลาที่ตรวจ",
+          "type": "datetime",
+          "required": true
+        },
+        {
+          "name": "symptoms",
+          "label": "อาการสำคัญ",
+          "type": "longtext",
+          "required": true
+        },
+        {
+          "name": "vital_signs",
+          "label": "สัญญาณชีพ",
+          "type": "text"
+        },
+        {
+          "name": "diagnosis",
+          "label": "การวินิจฉัย",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "service_fee",
+          "label": "ค่าบริการแพทย์ (บาท)",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "status",
+          "label": "สถานะ",
+          "type": "select",
+          "required": true,
+          "options": [
+            "รอตรวจ",
+            "ตรวจแล้ว รอจ่ายยา",
+            "ชำระเงินแล้ว"
+          ]
+        },
+        {
+          "name": "note",
+          "label": "หมายเหตุ / นัดครั้งถัดไป",
+          "type": "longtext"
+        }
+      ],
+      "managed": true
+    },
+    {
+      "table": "prescriptions",
+      "name": "prescriptions",
+      "pk": "id",
+      "label": "รายการสั่งยา (สติ๊กเกอร์ยา)",
+      "columns": [
+        {
+          "name": "visit_id",
+          "label": "การตรวจ",
+          "type": "integer",
+          "required": true,
+          "ref": "visits"
+        },
+        {
+          "name": "medicine_id",
+          "label": "ยา",
+          "type": "integer",
+          "required": true,
+          "ref": "medicines"
+        },
+        {
+          "name": "quantity",
+          "label": "จำนวน",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "usage_instruction",
+          "label": "วิธีใช้ (พิมพ์บนสติ๊กเกอร์)",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "meal_timing",
+          "label": "เวลาทาน",
+          "type": "select",
+          "options": [
+            "ก่อนอาหาร",
+            "หลังอาหาร",
+            "ก่อนนอน",
+            "เมื่อมีอาการ",
+            "ใช้ภายนอก"
+          ]
+        },
+        {
+          "name": "sticker_printed",
+          "label": "พิมพ์สติ๊กเกอร์แล้ว",
+          "type": "boolean"
+        }
+      ],
+      "managed": true
+    },
+    {
+      "table": "payments",
+      "name": "payments",
+      "pk": "id",
+      "label": "การชำระเงิน",
+      "columns": [
+        {
+          "name": "visit_id",
+          "label": "การตรวจ",
+          "type": "integer",
+          "required": true,
+          "ref": "visits"
+        },
+        {
+          "name": "receipt_no",
+          "label": "เลขที่ใบเสร็จ",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "medicine_total",
+          "label": "ค่ายา (บาท)",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "service_total",
+          "label": "ค่าบริการ (บาท)",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "discount",
+          "label": "ส่วนลด (บาท)",
+          "type": "number"
+        },
+        {
+          "name": "grand_total",
+          "label": "ยอดรวมสุทธิ (บาท)",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "method",
+          "label": "วิธีชำระ",
+          "type": "select",
+          "required": true,
+          "options": [
+            "เงินสด",
+            "โอนเงิน / พร้อมเพย์",
+            "บัตรเครดิต"
+          ]
+        },
+        {
+          "name": "paid_at",
+          "label": "เวลาชำระ",
+          "type": "datetime",
+          "required": true
+        }
+      ],
+      "managed": true
+    }
+  ]
+}
