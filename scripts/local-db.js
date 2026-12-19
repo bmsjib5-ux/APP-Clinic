@@ -1,9 +1,11 @@
 'use strict';
-// Runs a PostgreSQL server for this project on 127.0.0.1 (no system install).
-//   npm run db    -> start the database only
-//   npm run dev   -> start the database, then the clinic server
-// Data lives in .pgdata/. A password is generated on first run and saved,
-// with DATABASE_URL, in .env (both are git-ignored).
+// Optional: a PostgreSQL server bundled with the project, on 127.0.0.1
+// (no system install). Use it when no other database is set up.
+//   npm run db:embedded        -> start this database only
+//   npm run dev:embedded       -> start it, then the clinic server on it
+// Data lives in .pgdata/. Its password is generated on first run and kept
+// in .env as LOCAL_DB_PASSWORD (git-ignored). DATABASE_URL in .env is left
+// alone, so it can keep pointing at another server (e.g. PostgreSQL 17).
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -56,8 +58,8 @@ async function main() {
   if (fresh) await pg.createDatabase(DB_NAME);
 
   const url = `postgres://${USER}:${encodeURIComponent(password)}@127.0.0.1:${PORT}/${DB_NAME}`;
-  writeEnv({ ...env, LOCAL_DB_PASSWORD: password, DATABASE_URL: url });
-  console.log(`PostgreSQL ทำงานที่ 127.0.0.1:${PORT} ฐานข้อมูล "${DB_NAME}" (ค่าเชื่อมต่ออยู่ใน .env)`);
+  writeEnv({ ...env, LOCAL_DB_PASSWORD: password });
+  console.log(`PostgreSQL (ในโปรเจกต์) ทำงานที่ 127.0.0.1:${PORT} ฐานข้อมูล "${DB_NAME}"`);
 
   let app = null;
   if (process.argv.includes('--serve')) {

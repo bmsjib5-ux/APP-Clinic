@@ -27,12 +27,30 @@ async function connect(url, { ssl } = {}) {
     const useSsl = ssl ?? !isLocal;
     const pool = new Pool({ connectionString: url, ssl: useSsl ? { rejectUnauthorized: false } : false, max: 10 });
     await pool.query('SELECT 1');
-    return {
+    const wrap = runner => ({
       dialect,
       quote: id => `"${id}"`,
       async query(sql, params = []) {
-        const r = await pool.query(toPgPlaceholders(sql), params);
+        const r = await runner.query(toPgPlaceholders(sql), params);
         return { rows: r.rows, insertId: null, affected: r.rowCount };
+      }
+    });
+    return {
+      ...wrap(pool),
+      // Runs fn(tx) inside BEGIN/COMMIT on one connection; rolls back on error.
+      async transaction(fn) {
+        const client = await pool.connect();
+        try {
+          await client.query('BEGIN');
+          const out = await fn(wrap(client));
+          await client.query('COMMIT');
+          return out;
+        } catch (e) {
+          await client.query('ROLLBACK').catch(() => {});
+          throw e;
+        } finally {
+          client.release();
+        }
       },
       close: () => pool.end()
     };
@@ -41,13 +59,30 @@ async function connect(url, { ssl } = {}) {
   const mysql = require('mysql2/promise');
   const pool = mysql.createPool({ uri: url, charset: 'utf8mb4', dateStrings: true, decimalNumbers: true, connectionLimit: 10 });
   await pool.query('SELECT 1');
-  return {
+  const wrap = runner => ({
     dialect,
     quote: id => '`' + id + '`',
     async query(sql, params = []) {
-      const [res] = await pool.query(sql, params);
+      const [res] = await runner.query(sql, params);
       if (Array.isArray(res)) return { rows: res, insertId: null, affected: res.length };
       return { rows: [], insertId: res.insertId, affected: res.affectedRows };
+    }
+  });
+  return {
+    ...wrap(pool),
+    async transaction(fn) {
+      const conn = await pool.getConnection();
+      try {
+        await conn.beginTransaction();
+        const out = await fn(wrap(conn));
+        await conn.commit();
+        return out;
+      } catch (e) {
+        await conn.rollback().catch(() => {});
+        throw e;
+      } finally {
+        conn.release();
+      }
     },
     close: () => pool.end()
   };

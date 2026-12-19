@@ -52,6 +52,7 @@ async function start({ url = process.env.DATABASE_URL, port = Number(process.env
   const db = await connect(url);
   const schema = loadSchema();
   await repo.ensureTables(db, schema);
+  await repo.syncIdCounters(db, schema);
   if (process.env.SEED_SAMPLE !== 'false' && await repo.seedIfEmpty(db, schema, buildSampleData())) {
     console.log('ใส่ข้อมูลตัวอย่างลงฐานข้อมูลแล้ว');
   }

@@ -44,24 +44,39 @@ async function ensureTables(db, schema) {
   for (const name of tableOrder(schema)) await db.query(createTableSql(db, schema.get(name)));
 }
 
+// Puts the sample data in only when every table is empty, all in one
+// transaction, so an interrupted start never leaves half the data behind.
 async function seedIfEmpty(db, schema, data) {
   const order = tableOrder(schema);
   for (const name of order) {
     const { rows } = await db.query(`SELECT COUNT(*) AS n FROM ${db.quote(name)}`);
     if (Number(rows[0].n) > 0) return false;
   }
-  for (const name of order) {
-    const t = schema.get(name);
-    for (const row of data[name] || []) {
-      const cols = ['id', ...[...t.columns.keys()].filter(k => k in row)];
-      const vals = cols.map(k => (k === 'id' ? row.id : toDb(db, t.columns.get(k), row[k])));
-      await db.query(`INSERT INTO ${db.quote(name)} (${cols.map(db.quote).join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`, vals);
+  await db.transaction(async tx => {
+    for (const name of order) {
+      const t = schema.get(name);
+      for (const row of data[name] || []) {
+        const cols = ['id', ...[...t.columns.keys()].filter(k => k in row)];
+        const vals = cols.map(k => (k === 'id' ? row.id : toDb(tx, t.columns.get(k), row[k])));
+        await tx.query(`INSERT INTO ${tx.quote(name)} (${cols.map(tx.quote).join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`, vals);
+      }
     }
-    if (db.dialect === 'pg') {
-      await db.query(`SELECT setval(pg_get_serial_sequence(?, 'id'), COALESCE((SELECT MAX(${db.quote('id')}) FROM ${db.quote(name)}), 1))`, [db.quote(name)]);
-    }
-  }
+  });
+  await syncIdCounters(db, schema);
   return true;
+}
+
+// PostgreSQL identity counters do not move when rows are inserted with an
+// explicit id; set each one past the highest id so new rows never collide.
+// (MySQL AUTO_INCREMENT already follows explicit ids.)
+async function syncIdCounters(db, schema) {
+  if (db.dialect !== 'pg') return;
+  for (const name of schema.keys()) {
+    await db.query(
+      `SELECT setval(pg_get_serial_sequence(?, 'id'), COALESCE((SELECT MAX(${db.quote('id')}) FROM ${db.quote(name)}), 0) + 1, false)`,
+      [db.quote(name)]
+    );
+  }
 }
 
 // ---------- value conversion ----------
@@ -228,4 +243,4 @@ async function run(db, sql, vals) {
   }
 }
 
-module.exports = { ApiError, ensureTables, seedIfEmpty, createTableSql, list, get, create, update, remove, toDb, fromDb };
+module.exports = { ApiError, ensureTables, seedIfEmpty, syncIdCounters, createTableSql, list, get, create, update, remove, toDb, fromDb };
