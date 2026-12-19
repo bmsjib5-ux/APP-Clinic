@@ -245,6 +245,16 @@ main:has(.fit .tablewrap){padding-bottom:.8rem}
 .bill th,.bill td{padding:.55rem .5rem;border-bottom:1px solid var(--line);text-align:left}
 .bill .num,.bill th.num{text-align:right;white-space:nowrap}
 .bill .tot td{font-weight:700}
+.feerow td{vertical-align:middle}
+.feerow input{font:inherit;font-weight:700;text-align:right;width:8.5rem;max-width:100%;min-height:2.6rem;padding:.2rem .6rem;border:1px solid var(--line-strong);border-radius:var(--radius)}
+.feerow input[aria-invalid="true"]{border:2px solid var(--danger,#b42318)}
+.feewarn{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:0 0 .5rem;padding:.4rem .6rem;border:1px solid var(--danger,#b42318);border-left-width:4px;border-radius:var(--radius);background:#fdf1f0;color:var(--danger,#b42318);font-weight:700;font-size:.92rem}
+.feewarn span{flex:1;min-width:10rem}
+.feewarn svg.i{width:1.1em;height:1.1em;flex:none}
+.feewarn .btn.small{min-height:2rem;padding:.1rem .7rem}
+.feenote{display:block;font-size:.85rem;font-weight:600;color:var(--mute)}
+.feenote.warn{color:var(--danger,#b42318)}
+.feenote svg.i{width:1em;height:1em;vertical-align:-.15em}
 .bill tr.sub th{background:var(--bg);font-size:1rem;padding-top:.8rem}
 .grand{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--pri-d);color:#fff;border-radius:var(--radius);padding:1rem 1.3rem;margin:1rem 0;font-size:1.3rem;font-weight:700}
 .grand b{font-size:2.1rem;font-variant-numeric:tabular-nums}
@@ -946,20 +956,30 @@ async function renderBill(m,vid){
   const v=await api('api/visits/'+encodeURIComponent(vid));
   const [p,pr,pays,vc]=await Promise.all([api('api/patients/'+encodeURIComponent(v.patient_id)),api('api/prescriptions?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),api('api/payments?'+qs({visit_id:vid,limit:5,sort:'paid_at',order:'desc'})),api('api/visit_charges?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),loadRefs(['medicines','charge_items'])]);
   const lines=pr.rows.map(r=>{const md=REF.medicines.get(Number(r.medicine_id))||{};const price=Number(md.price_per_unit||0);return {name:`${md.drug_name||'ยา'}${md.strength?' '+md.strength:''}`,qty:r.quantity,unit:md.unit||'',price,sub:price*Number(r.quantity||0)}});
-  const medTotal=lines.reduce((a,l)=>a+l.sub,0);const svc=Number(v.service_fee||0);
+  const medTotal=lines.reduce((a,l)=>a+l.sub,0);
+  // Doctor's fee comes from the visit; when the visit has none, start from the clinic's default fee.
+  const has=x=>x!=null&&x!=='';
+  const feeSrc=has(v.service_fee)?'visit':has(SET.default_service_fee)?'default':'none';
+  const fee0=feeSrc==='visit'?Number(v.service_fee):feeSrc==='default'?Number(SET.default_service_fee):null;
   const extras=vc.rows.map(r=>{const it=REF.charge_items.get(Number(r.charge_item_id))||{};const price=Number(r.unit_price||0);return {id:r.id,name:it.item_name||'ค่าใช้จ่าย',qty:r.quantity,unit:it.unit||'',price,sub:price*Number(r.quantity||0)}});
   const otherTotal=extras.reduce((a,l)=>a+l.sub,0);
-  const total=medTotal+otherTotal+svc;
   const paid=pays.rows[0];
+  const svc=paid?Number(paid.service_total||0):Number(fee0||0);
+  const total=medTotal+otherTotal+svc;
+  const feeNote={visit:`จากการตรวจ${v.diagnosis?' · '+esc(v.diagnosis):''}`,
+    default:'การตรวจยังไม่มีค่าแพทย์ จึงใช้ค่าเริ่มต้นจากตั้งค่า ตรวจสอบก่อนรับเงิน',
+    none:'การตรวจยังไม่มีค่าแพทย์ กรุณากรอก (ใส่ 0 ถ้าไม่เก็บ)'}[feeSrc];
   const row=(l,del)=>`<tr><td>${esc(l.name)}</td><td class="num">${esc(l.qty)} ${esc(l.unit)}</td><td class="num">${money(l.price)}</td><td class="num">${money(l.sub)}</td>${paid?'':`<td>${del?`<button type="button" class="btn small danger" data-delvc="${esc(l.id)}" aria-label="ลบ ${esc(l.name)}">ลบ</button>`:''}</td>`}</tr>`;
   const head=t=>`<tr class="sub"><th colspan="${paid?4:5}">${t}</th></tr>`;
-  const itemTable=`<div class="card bill fitcol"><div class="billhead"><h2>รายการค่าใช้จ่าย</h2><span class="btnrow"><button type="button" class="btn small" id="edv">แก้ไขค่าบริการแพทย์</button><button type="button" class="btn small" id="tost">แก้ไขรายการยา</button></span></div><table>
+  const itemTable=`<div class="card bill fitcol"><div class="billhead"><h2>รายการค่าใช้จ่าย</h2><span class="btnrow"><button type="button" class="btn small" id="edv">แก้ไขการตรวจ</button><button type="button" class="btn small" id="tost">แก้ไขรายการยา</button></span></div><table>
     <thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">ราคา/หน่วย</th><th class="num">รวม (บาท)</th>${paid?'':'<th><span class="sr-only">ลบ</span></th>'}</tr></thead><tbody>
     ${head('ค่ายา')}${lines.length?lines.map(l=>row(l,false)).join(''):`<tr><td colspan="${paid?4:5}">ไม่มีรายการยา</td></tr>`}
     <tr class="tot"><td colspan="3">รวมค่ายา</td><td class="num">${money(medTotal)}</td>${paid?'':'<td></td>'}</tr>
     <tr class="sub"><th colspan="${paid?4:5}"><span class="subrow">ค่าใช้จ่ายอื่น${paid?'':'<button type="button" class="btn small" id="addvc">+ เพิ่มค่าใช้จ่าย</button>'}</span></th></tr>${extras.length?extras.map(l=>row(l,true)).join(''):`<tr><td colspan="${paid?4:5}">ไม่มีค่าใช้จ่ายอื่น</td></tr>`}
     <tr class="tot"><td colspan="3">รวมค่าใช้จ่ายอื่น</td><td class="num">${money(otherTotal)}</td>${paid?'':'<td></td>'}</tr>
-    <tr class="tot"><td colspan="3">ค่าบริการแพทย์</td><td class="num">${money(svc)}</td>${paid?'':'<td></td>'}</tr></tbody></table></div>`;
+    ${paid?`<tr class="tot"><td colspan="3">ค่าบริการแพทย์</td><td class="num">${money(svc)}</td></tr>`
+    :`<tr class="tot feerow"><td colspan="3"><label for="svcfee">ค่าบริการแพทย์</label> <span id="feenote" class="feenote ${feeSrc==='visit'?'':'warn'}">${feeSrc==='visit'?'':ico('alert')} ${feeNote}</span></td>
+      <td class="num"><input id="svcfee" type="number" min="0" step="0.01" inputmode="decimal" value="${fee0==null?'':esc(fee0)}" aria-describedby="feenote"${feeSrc==='none'?' aria-invalid="true"':''}></td><td></td></tr>`}</tbody></table></div>`;
   m.innerHTML=`<div class="tablehead"><h1 tabindex="-1">คิดเงิน</h1><button type="button" class="btn" id="back">← เลือกผู้ป่วยคนอื่น</button></div>
   <p class="steps">ขั้นที่ 2: ตรวจยอด ใส่ส่วนลด (ถ้ามี) เลือกวิธีชำระ แล้วกด “รับเงินและพิมพ์ใบเสร็จ”</p>
   <div class="billgrid"><div class="billmain">${itemTable}</div>
@@ -969,6 +989,7 @@ async function renderBill(m,vid){
     <div class="paysticky"><div class="grand"><span>ยอดที่ชำระ</span><b>${money(paid.grand_total)} บาท</b></div>
     <button type="button" class="btn primary big" id="reprint">พิมพ์ใบเสร็จอีกครั้ง</button></div></section>`
   :`<form id="payf" class="card" novalidate>
+    ${feeSrc==='visit'?'':`<div class="feewarn" id="feewarn" role="note">${ico('alert')}<span>${feeSrc==='default'?`ค่าแพทย์ใช้ค่าเริ่มต้น ${money(fee0)} บาท เพราะการตรวจยังไม่ได้กรอก`:'การตรวจยังไม่ได้กรอกค่าแพทย์'}</span><button type="button" class="btn small" id="gofee">ไปที่ค่าแพทย์</button></div>`}
     <div class="inline-field"><label for="disc">ส่วนลด (บาท)</label><input id="disc" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
     <fieldset class="methods"><legend>วิธีชำระเงิน</legend>${METHODS.map((x,i)=>`<label><input type="radio" name="method" value="${esc(x)}" ${i===0?'checked':''}> ${esc(x)}</label>`).join('')}</fieldset>
     <div class="paysticky"><div class="grand" aria-live="polite"><span>ยอดรวมสุทธิ</span><b><span id="gt">${money(total)}</span> บาท</b></div>
@@ -991,18 +1012,33 @@ async function renderBill(m,vid){
     b.disabled=true;
     try{await api('api/visit_charges/'+encodeURIComponent(l.id),{method:'DELETE'});toast('ลบรายการแล้ว');render()}catch(e){toast(e.message,'err');b.disabled=false}
   });
-  const disc=$('#disc');
+  const disc=$('#disc'),feeIn=$('#svcfee');
   const calc=()=>Math.max(0,parseFloat(disc.value)||0);
-  disc.oninput=()=>{$('#gt').textContent=money(Math.max(0,total-calc()))};
+  const fee=()=>feeIn.value.trim()===''?null:Number(feeIn.value);
+  const sum=()=>medTotal+otherTotal+(fee()||0);
+  const upd=()=>{$('#gt').textContent=money(Math.max(0,sum()-calc()))};
+  disc.oninput=upd;feeIn.oninput=()=>{upd();if(fee()!=null){feeIn.removeAttribute('aria-invalid');$('#payerr').innerHTML=''}};
+  // A fee typed here is saved back to the visit, so the visit record and the receipt agree.
+  let saved=feeSrc==='visit'?Number(v.service_fee):null;
+  const saveFee=async()=>{
+    const f=fee();if(f==null||!(f>=0)||f===saved)return true;
+    try{await api('api/visits/'+encodeURIComponent(vid),{method:'PUT',body:{service_fee:f}});saved=f;v.service_fee=f;
+      feeIn.removeAttribute('aria-invalid');const n=$('#feenote');n.className='feenote';n.textContent='บันทึกค่าแพทย์ลงการตรวจแล้ว';return true}
+    catch(err){$('#payerr').innerHTML=errHTML(err.message);return false}
+  };
+  feeIn.onchange=async()=>{if(await saveFee()&&saved!=null)$('#feewarn')?.remove()};
+  if($('#gofee'))$('#gofee').onclick=()=>{feeIn.scrollIntoView({block:'center',behavior:'smooth'});feeIn.focus();feeIn.select()};
   $('#payf').onsubmit=async e=>{
     e.preventDefault();$('#payerr').innerHTML='';
-    const d=calc();
+    const f=fee();
+    if(f==null||!(f>=0)){$('#payerr').innerHTML=errHTML('กรุณากรอกค่าบริการแพทย์ (ใส่ 0 ถ้าไม่เก็บ)');feeIn.setAttribute('aria-invalid','true');feeIn.focus();return}
+    const total=sum(),d=calc();
     if(d>total){$('#payerr').innerHTML=errHTML('ส่วนลดมากกว่ายอดรวม กรุณาตรวจสอบอีกครั้ง');disc.focus();return}
-    const body={visit_id:Number(vid),receipt_no:genReceipt(),medicine_total:+medTotal.toFixed(2),service_total:+svc.toFixed(2),other_total:+otherTotal.toFixed(2),discount:+d.toFixed(2),grand_total:+(total-d).toFixed(2),method:$('#payf').elements.method.value,paid_at:nowSQL()};
+    const body={visit_id:Number(vid),receipt_no:genReceipt(),medicine_total:+medTotal.toFixed(2),service_total:+f.toFixed(2),other_total:+otherTotal.toFixed(2),discount:+d.toFixed(2),grand_total:+(total-d).toFixed(2),method:$('#payf').elements.method.value,paid_at:nowSQL()};
     const btn=$('#paybtn');btn.disabled=true;btn.textContent='กำลังบันทึก...';
     try{
       const pay=await api('api/payments',{method:'POST',body});
-      await api('api/visits/'+encodeURIComponent(vid),{method:'PUT',body:{status:'ชำระเงินแล้ว'}});
+      await api('api/visits/'+encodeURIComponent(vid),{method:'PUT',body:f===saved?{status:'ชำระเงินแล้ว'}:{status:'ชำระเงินแล้ว',service_fee:f}});
       toast('บันทึกการชำระเงินเรียบร้อยแล้ว');
       printHTML(receiptHTML(pay||body,p,v,allLines));
       render();
