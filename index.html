@@ -175,7 +175,20 @@ main:has(.fit .tablewrap){padding-bottom:.8rem}
 .bill tr.sub .btn.small{min-height:2.1rem;padding:.15rem .75rem;font-weight:600}
 @media (min-width:1101px) and (max-height:860px){main:has(.billgrid) .steps{display:none}}
 @media (min-width:1101px) and (max-width:1500px){.billside .grand b{font-size:1.45rem}.billside .grand{font-size:1rem}}
+@media (min-width:1101px) and (max-height:860px){main:has(.twocol) .steps{display:none}}
 @media (min-width:1101px){
+  .fitcol{overflow:auto}
+  main:has(.twocol){padding-bottom:.8rem}
+  .twocol{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(370px,1fr);gap:1rem;align-items:start}
+  .twocol .colmain .pmeta{font-size:.95rem}
+  .twocol .colmain>.card{padding:.8rem 1rem;margin-bottom:.7rem}
+  .twocol .colmain .allergy-box{margin:.5rem 0 0;padding:.45rem .7rem}
+  .twocol .rxlist{gap:.5rem;padding-right:.2rem}
+  .twocol .rx{padding:.5rem .8rem;gap:.6rem}
+  .twocol .rx .rxname{font-size:1.1rem}
+  .twocol .rx .rxuse{font-size:1rem}
+  .stprev{margin:0;padding:.7rem 1rem}
+  .stprev h2{margin:0 0 .5rem;font-size:1.1rem}
   main:has(.billgrid){padding-bottom:.8rem}
   .billgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:1rem;align-items:start}
   .billmain .bill{overflow:auto;margin-bottom:0;padding-top:.6rem}
@@ -703,22 +716,21 @@ async function renderSticker(m,vid){
   const v=await api('api/visits/'+encodeURIComponent(vid));
   const [p,pr]=await Promise.all([api('api/patients/'+encodeURIComponent(v.patient_id)),api('api/prescriptions?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),loadRefs(['medicines'])]);
   const rows=pr.rows;
-  m.innerHTML=`<p><button type="button" class="btn" id="back">← เลือกผู้ป่วยคนอื่น</button></p>
-  <h1 tabindex="-1">สั่งยาและพิมพ์ฉลากยา</h1>
+  m.innerHTML=`<div class="tablehead"><h1 tabindex="-1">สั่งยาและพิมพ์ฉลากยา</h1><div class="btnrow rxbtns"><button type="button" class="btn success" id="addrx">+ เพิ่มยา</button>
+  ${rows.length?`<button type="button" class="btn primary" id="prt">พิมพ์ฉลากที่เลือก</button>`:''}
+  <button type="button" class="btn" id="tobill">ไปคิดเงิน →</button><button type="button" class="btn" id="back">← เลือกผู้ป่วยคนอื่น</button></div></div>
   <p class="steps">ขั้นที่ 2: ตรวจรายการยา เลือกรายการที่จะพิมพ์ แล้วกด “พิมพ์ฉลาก”</p>
-  ${patientBanner(p,v)}
-  <div class="btnrow" style="margin-bottom:1rem"><button type="button" class="btn success big" id="addrx">+ เพิ่มยา</button>
-  ${rows.length?`<button type="button" class="btn primary big" id="prt">พิมพ์ฉลากที่เลือก</button>`:''}
-  <button type="button" class="btn big" id="tobill">ไปคิดเงิน →</button></div>
-  ${rows.length?`<ul class="rxlist">${rows.map(r=>{const md=REF.medicines.get(Number(r.medicine_id))||{};return `<li class="rx">
+  <div class="twocol"><div class="colmain">${patientBanner(p,v)}
+  ${rows.length?`<ul class="rxlist fitcol">${rows.map(r=>{const md=REF.medicines.get(Number(r.medicine_id))||{};return `<li class="rx">
     <input type="checkbox" id="ck${r.id}" data-ck="${r.id}" ${r.sticker_printed?'':'checked'} aria-label="เลือกพิมพ์ฉลาก ${esc(md.drug_name||'')}">
     <label for="ck${r.id}"><span class="rxname">${esc(md.drug_name||'ยา #'+r.medicine_id)} ${esc(md.strength||'')}</span> · จำนวน <b>${esc(r.quantity)} ${esc(md.unit||'')}</b><br>
       <span class="rxuse">${esc(r.usage_instruction)}</span>${r.meal_timing?` · ${esc(r.meal_timing)}`:''}<br>
       ${r.sticker_printed?'<span class="badge bp">พิมพ์ฉลากแล้ว</span>':'<span class="badge bn">ยังไม่พิมพ์</span>'}
       ${md.warning?` <span class="pmeta">คำเตือน: ${esc(md.warning)}</span>`:''}</label>
-    <div class="btnrow"><button type="button" class="btn small" data-e="${r.id}">แก้ไข</button><button type="button" class="btn small danger" data-d="${r.id}">ลบ</button></div></li>`}).join('')}</ul>
-  <h2>ตัวอย่างฉลากยา</h2><div class="stickers">${rows.map(r=>stickerHTML(r,p,v)).join('')}</div>`
-  :emptyHTML('ยังไม่มีรายการยาสำหรับการตรวจนี้ กดปุ่ม “+ เพิ่มยา”')}`;
+    <div class="btnrow"><button type="button" class="btn small" data-e="${r.id}">แก้ไข</button><button type="button" class="btn small danger" data-d="${r.id}">ลบ</button></div></li>`}).join('')}</ul></div>
+  <section class="card stprev fitcol" aria-labelledby="stph"><h2 id="stph">ตัวอย่างฉลากยา</h2><div class="stickers">${rows.map(r=>stickerHTML(r,p,v)).join('')}</div></section></div>`
+  :emptyHTML('ยังไม่มีรายการยาสำหรับการตรวจนี้ กดปุ่ม “+ เพิ่มยา”')+'</div></div>'}`;
+  fitCols();
   $('#back').onclick=()=>go('sticker');
   $('#tobill').onclick=()=>go('bill',{vid});
   $('#addrx').onclick=()=>openForm('prescriptions',null,{visit_id:Number(vid),sticker_printed:false,meal_timing:'หลังอาหาร'},()=>render());
@@ -760,14 +772,14 @@ function receiptHTML(pay,p,v,lines,s=SET){
   <div class="rc-sign"><span class="line"></span><span>ผู้รับเงิน</span></div>
   ${s.receipt_footer?`<p class="rc-foot">${esc(s.receipt_footer)}</p>`:''}</div>`;
 }
-function fitBill(){
-  const card=$('.billmain .bill');if(!card)return;card.style.maxHeight='';$('.billside').style.maxHeight='';
-  if(innerWidth<=1100)return;
-  const mainPad=parseFloat(getComputedStyle($('main')).paddingBottom),side=$('.billside');
-  const avail=innerHeight-(card.getBoundingClientRect().top+scrollY)-mainPad-2;
-  card.style.maxHeight=Math.max(200,avail)+'px';side.style.maxHeight=Math.max(200,avail)+'px';
+function fitCols(){
+  document.querySelectorAll('.fitcol').forEach(el=>{
+    el.style.maxHeight='';if(innerWidth<=1100)return;
+    const avail=innerHeight-(el.getBoundingClientRect().top+scrollY)-parseFloat(getComputedStyle($('main')).paddingBottom)-2;
+    el.style.maxHeight=Math.max(200,avail)+'px';
+  });
 }
-addEventListener('resize',()=>{clearTimeout(fitBill.t);fitBill.t=setTimeout(fitBill,150)});
+addEventListener('resize',()=>{clearTimeout(fitCols.t);fitCols.t=setTimeout(fitCols,150)});
 async function renderBill(m,vid){
   m.innerHTML=LOADING;
   const v=await api('api/visits/'+encodeURIComponent(vid));
@@ -780,7 +792,7 @@ async function renderBill(m,vid){
   const paid=pays.rows[0];
   const row=(l,del)=>`<tr><td>${esc(l.name)}</td><td class="num">${esc(l.qty)} ${esc(l.unit)}</td><td class="num">${money(l.price)}</td><td class="num">${money(l.sub)}</td>${paid?'':`<td>${del?`<button type="button" class="btn small danger" data-delvc="${esc(l.id)}" aria-label="ลบ ${esc(l.name)}">ลบ</button>`:''}</td>`}</tr>`;
   const head=t=>`<tr class="sub"><th colspan="${paid?4:5}">${t}</th></tr>`;
-  const itemTable=`<div class="card bill"><div class="billhead"><h2>รายการค่าใช้จ่าย</h2><span class="btnrow"><button type="button" class="btn small" id="edv">แก้ไขค่าบริการแพทย์</button><button type="button" class="btn small" id="tost">แก้ไขรายการยา</button></span></div><table>
+  const itemTable=`<div class="card bill fitcol"><div class="billhead"><h2>รายการค่าใช้จ่าย</h2><span class="btnrow"><button type="button" class="btn small" id="edv">แก้ไขค่าบริการแพทย์</button><button type="button" class="btn small" id="tost">แก้ไขรายการยา</button></span></div><table>
     <thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">ราคา/หน่วย</th><th class="num">รวม (บาท)</th>${paid?'':'<th><span class="sr-only">ลบ</span></th>'}</tr></thead><tbody>
     ${head('ค่ายา')}${lines.length?lines.map(l=>row(l,false)).join(''):`<tr><td colspan="${paid?4:5}">ไม่มีรายการยา</td></tr>`}
     <tr class="tot"><td colspan="3">รวมค่ายา</td><td class="num">${money(medTotal)}</td>${paid?'':'<td></td>'}</tr>
@@ -790,7 +802,7 @@ async function renderBill(m,vid){
   m.innerHTML=`<div class="tablehead"><h1 tabindex="-1">คิดเงิน</h1><button type="button" class="btn" id="back">← เลือกผู้ป่วยคนอื่น</button></div>
   <p class="steps">ขั้นที่ 2: ตรวจยอด ใส่ส่วนลด (ถ้ามี) เลือกวิธีชำระ แล้วกด “รับเงินและพิมพ์ใบเสร็จ”</p>
   <div class="billgrid"><div class="billmain">${itemTable}</div>
-  <aside class="billside">${patientBanner(p,v)}
+  <aside class="billside fitcol">${patientBanner(p,v)}
   ${paid?`<section class="card" style="border-color:var(--ok)"><h2 style="margin-top:0">ชำระเงินเรียบร้อยแล้ว</h2>
     <p>ใบเสร็จเลขที่ <b>${esc(paid.receipt_no)}</b> · ${thDT(paid.paid_at)} · ${esc(paid.method)}</p>
     <div class="paysticky"><div class="grand"><span>ยอดที่ชำระ</span><b>${money(paid.grand_total)} บาท</b></div>
@@ -801,7 +813,7 @@ async function renderBill(m,vid){
     <div class="paysticky"><div class="grand" aria-live="polite"><span>ยอดรวมสุทธิ</span><b><span id="gt">${money(total)}</span> บาท</b></div>
     <div id="payerr" role="alert"></div>
     <button type="submit" class="btn success big" id="paybtn">รับเงินและพิมพ์ใบเสร็จ</button></div></form>`}</aside></div>`;
-  fitBill();
+  fitCols();
   $('#back').onclick=()=>go('bill');
   $('#tost').onclick=()=>go('sticker',{vid});
   $('#edv').onclick=()=>openForm('visits',v,{},()=>render());
@@ -1187,7 +1199,7 @@ function wireDbForm(st){
 
 /* ---------- font size + init ---------- */
 let fs=20;
-function setFs(n){fs=Math.min(28,Math.max(16,n));document.documentElement.style.fontSize=fs+'px';if(typeof refitTable==='function')refitTable();if(typeof fitBill==='function')fitBill()}
+function setFs(n){fs=Math.min(28,Math.max(16,n));document.documentElement.style.fontSize=fs+'px';if(typeof refitTable==='function')refitTable();if(typeof fitCols==='function')fitCols()}
 $('#fsUp').onclick=()=>setFs(fs+2);$('#fsDown').onclick=()=>setFs(fs-2);
 $('#today').textContent='วันที่ '+thDate(todaySQL());
 buildNav();
