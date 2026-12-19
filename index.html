@@ -414,6 +414,17 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 .sgbox li[aria-selected="true"],.sgbox li:hover{background:var(--pri-l)}
 .sgbox .tag{font-size:.78rem;color:var(--mute);white-space:nowrap}
 .sgbox .tag.mine{color:var(--pri-d);font-weight:700}
+/* the visit form fills the whole screen; the text boxes take the spare height */
+#fdlg:has(#ffields.vform){width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:0}
+#fdlg:has(#ffields.vform) #fform{display:flex;flex-direction:column;height:100%}
+#fdlg:has(#ffields.vform) .dlg-body{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column}
+#fdlg:has(#ffields.vform) #ffields{flex:1 1 auto;min-height:0}
+@media (min-width:1101px){
+  .vright .vsec1{flex:1 1 auto;display:flex;flex-direction:column}
+  .vsec1 .vgrid{flex:1 1 auto;grid-template-rows:auto auto auto minmax(3.5rem,1fr) minmax(3.5rem,1fr)}
+  .vsec1 .vgrid>.field.wide{display:flex;flex-direction:column}
+  .vsec1 .vgrid>.field.wide textarea{flex:1 1 0;height:0!important;min-height:2.7rem}
+}
 @media (max-width:1100px){#ffields.vform{grid-template-columns:1fr}.vright{order:-1}.vcol{margin-bottom:.6rem}.vnote,.vnote .field,.vnote textarea{flex:none}.vnote textarea{height:7rem}}
 @media (min-width:1101px) and (max-height:860px){
   #fdlg{max-height:98vh}
@@ -428,7 +439,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   .vsec{padding:.1rem .9rem 0}
   .vcol{gap:.4rem}
   /* short screens: vitals in one row; CC, HPI and PMH side by side */
-  .vsec1 .vgrid{grid-template-columns:repeat(21,minmax(0,1fr));gap:0 .6rem}
+  .vsec1 .vgrid{grid-template-columns:repeat(21,minmax(0,1fr));grid-template-rows:auto auto minmax(3rem,1fr);gap:0 .6rem}
   .vsec1 .vgrid>.field{grid-column:span 3}
   .vsec1 .vgrid>.field.w2{grid-column:span 7}
   .vsec1 .vgrid>.field:nth-child(1){grid-column:span 10}
