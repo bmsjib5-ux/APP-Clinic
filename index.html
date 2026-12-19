@@ -185,6 +185,14 @@ table.data td.clip{max-width:18rem}
 .receipt th,.receipt td{border-bottom:1px solid #999;padding:3px 4px;text-align:left}
 .receipt .r{text-align:right}
 .receipt .gt td{font-size:14pt;font-weight:800;border-top:2px solid #000}
+.receipt .addr{text-align:center;margin:0;font-size:10.5pt;line-height:1.35;white-space:pre-line}
+.receipt .doc{margin:8px 0 0}
+.setgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
+.setgrid .preview{position:sticky;top:1rem}
+.setgrid .preview .receipt{max-width:100%}
+.fieldgroup{border:0;padding:0;margin:0 0 .4rem}
+.fieldgroup legend{font-weight:800;font-size:1.1rem;color:var(--pri-d);margin-bottom:.6rem;padding:0}
+@media (max-width:900px){.setgrid{grid-template-columns:1fr}.setgrid .preview{position:static}}
 
 /* dialogs */
 dialog{border:0;border-radius:18px;padding:0;width:min(720px,96vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -250,7 +258,7 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
 <body>
 <a class="skip" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
 <header class="topbar">
-  <div class="brand">🏥 คลินิกง่าย<small>ระบบหน้าจอคลินิกสำหรับคุณหมอ</small></div>
+  <div class="brand" id="brand">🏥 คลินิกง่าย<small>ระบบหน้าจอคลินิกสำหรับคุณหมอ</small></div>
   <div class="topright">
     <span class="today" id="today"></span>
     <div class="fontbtns" role="group" aria-label="ปรับขนาดตัวอักษร">
@@ -403,7 +411,8 @@ const NAV_MAIN=[['home','🏠','หน้าแรก'],['search','🔍','ค้
 function buildNav(){
   const li=(key,ic,txt,cls='')=>`<li><button type="button" class="navbtn ${cls}" data-nav="${key}"><span class="ic" aria-hidden="true">${ic}</span>${txt}</button></li>`;
   $('#nav').innerHTML=`<div class="navgroup"><div class="navlabel">งานหลัก</div><ul>${NAV_MAIN.map(n=>li(n[0],n[1],n[2],'main')).join('')}</ul></div>
-  <div class="navgroup"><div class="navlabel">จัดการข้อมูล</div><ul>${Object.entries(META).map(([t,m])=>li('t:'+t,m.icon,m.name.replace(' (สติ๊กเกอร์ยา)','').replace(' (เวชระเบียน)',''))).join('')}</ul></div>`;
+  <div class="navgroup"><div class="navlabel">จัดการข้อมูล</div><ul>${Object.entries(META).map(([t,m])=>li('t:'+t,m.icon,m.name.replace(' (สติ๊กเกอร์ยา)','').replace(' (เวชระเบียน)',''))).join('')}</ul></div>
+  <div class="navgroup"><div class="navlabel">ระบบ</div><ul>${li('settings','⚙️','ตั้งค่า')}</ul></div>`;
   $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const k=b.dataset.nav;k.startsWith('t:')?go('table',{t:k.slice(2)}):go(k)});
 }
 let view={name:'home',p:{}};
@@ -420,6 +429,7 @@ async function render(focus=false){
       case 'sticker':view.p.vid?await renderSticker(m,view.p.vid):await renderPicker(m,'sticker');break;
       case 'bill':view.p.vid?await renderBill(m,view.p.vid):await renderPicker(m,'bill');break;
       case 'table':renderTableView(m,view.p.t);break;
+      case 'settings':renderSettings(m);break;
     }
   }catch(e){m.innerHTML=`<h1 tabindex="-1">เกิดข้อผิดพลาด</h1>${errHTML(e.message)}<p><button class="btn" onclick="render()">ลองใหม่อีกครั้ง</button></p>`}
   if(focus){const h=m.querySelector('h1');if(h)h.focus({preventScroll:true})}
@@ -428,7 +438,7 @@ async function render(focus=false){
 /* ---------- home ---------- */
 async function renderHome(m){
   m.innerHTML=`<section class="hero"><img src="assets/clinic-header.png" alt="ภาพประกอบคลินิกที่อบอุ่น สะอาด น่าไว้ใจ" width="1600" height="900">
-  <div class="hero-text"><h1 tabindex="-1">ยินดีต้อนรับสู่ คลินิกง่าย</h1><p>วันนี้ ${thDate(todaySQL())} · เลือกงานที่ต้องการได้เลย</p></div></section>
+  <div class="hero-text"><h1 tabindex="-1">ยินดีต้อนรับสู่ ${esc(SET.clinic_name)}</h1><p>วันนี้ ${thDate(todaySQL())} · เลือกงานที่ต้องการได้เลย</p></div></section>
   <h2>เลือกงานที่ต้องการ</h2>
   <div class="bigmenu">
     <button type="button" class="menucard" data-go="search"><span class="mi" aria-hidden="true">🔍</span><span class="mt">ค้นเวชระเบียน</span><span class="md">ค้นด้วยชื่อ เบอร์โทร หรือเลข HN แล้วดูประวัติการตรวจ</span></button>
@@ -521,7 +531,7 @@ async function renderPatient(m,id){
     <button type="button" class="btn small" data-bill="${v.id}">💵 คิดเงิน</button></div></article>`).join(''):emptyHTML('ยังไม่มีประวัติการตรวจ กดปุ่ม “บันทึกการตรวจครั้งใหม่”')}</div>`;
   $('#back').onclick=()=>go('search');
   $('#editp').onclick=()=>openForm('patients',p,{},()=>render());
-  $('#newv').onclick=()=>openForm('visits',null,{patient_id:p.id,visit_date:nowSQL(),status:'รอตรวจ'},()=>render());
+  $('#newv').onclick=()=>openForm('visits',null,newVisitDefaults({patient_id:p.id}),()=>render());
   m.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>openForm('visits',vs.rows.find(v=>v.id==b.dataset.ev),{},()=>render()));
   m.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>go('sticker',{vid:b.dataset.st}));
   m.querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>go('bill',{vid:b.dataset.bill}));
@@ -553,7 +563,7 @@ async function renderPicker(m,mode){
 /* ---------- stickers ---------- */
 function stickerHTML(r,p,v){
   const md=REF.medicines.get(Number(r.medicine_id))||{};
-  return `<div class="sticker"><div class="st-clinic"><span>คลินิกง่าย</span><span>${thDate(v.visit_date)}</span></div>
+  return `<div class="sticker"><div class="st-clinic"><span>${esc(SET.clinic_name)}</span><span>${thDate(v.visit_date)}</span></div>
   <div>ชื่อ: <b>${esc(p.full_name)}</b> (HN ${esc(p.hn)})</div>
   <div class="st-drug">${esc(md.drug_name||'ยา')}${md.strength?' '+esc(md.strength):''}</div>
   <div>จำนวน ${esc(r.quantity)} ${esc(md.unit||'')}</div>
@@ -602,8 +612,10 @@ async function renderSticker(m,vid){
 }
 
 /* ---------- billing ---------- */
-function receiptHTML(pay,p,v,lines){
-  return `<div class="receipt"><h2>คลินิกง่าย</h2><p class="c">ใบเสร็จรับเงิน</p>
+function receiptHTML(pay,p,v,lines,s=SET){
+  const contact=[s.clinic_phone&&'โทร '+s.clinic_phone,s.clinic_tax_id&&'เลขประจำตัวผู้เสียภาษี '+s.clinic_tax_id].filter(Boolean).join(' · ');
+  const doc=s.doctor_name?`<p class="doc">แพทย์ผู้ตรวจ: ${esc(s.doctor_name)}${s.doctor_license?' (ใบอนุญาตเลขที่ '+esc(s.doctor_license)+')':''}</p>`:'';
+  return `<div class="receipt"><h2>${esc(s.clinic_name)}</h2>${s.clinic_address?`<p class="addr">${esc(s.clinic_address)}</p>`:''}${contact?`<p class="addr">${esc(contact)}</p>`:''}<p class="c">ใบเสร็จรับเงิน</p>
   <p>เลขที่: <b>${esc(pay.receipt_no)}</b><br>วันที่: ${thDT(pay.paid_at)}<br>ผู้ป่วย: <b>${esc(p.full_name)}</b> (HN ${esc(p.hn)})</p>
   <table><thead><tr><th>รายการ</th><th class="r">จำนวน</th><th class="r">บาท</th></tr></thead><tbody>
   ${lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="r">${esc(l.qty)} ${esc(l.unit)}</td><td class="r">${money(l.sub)}</td></tr>`).join('')}
@@ -611,7 +623,7 @@ function receiptHTML(pay,p,v,lines){
   <tr><td colspan="2">รวมค่ายา</td><td class="r">${money(pay.medicine_total)}</td></tr>
   ${Number(pay.discount)?`<tr><td colspan="2">ส่วนลด</td><td class="r">-${money(pay.discount)}</td></tr>`:''}
   <tr class="gt"><td colspan="2">ยอดรวมสุทธิ</td><td class="r">${money(pay.grand_total)}</td></tr></tbody></table>
-  <p>ชำระโดย: ${esc(pay.method)}</p><p class="c">ขอบคุณที่ใช้บริการ ขอให้หายป่วยไว ๆ</p></div>`;
+  <p>ชำระโดย: ${esc(pay.method)}</p>${doc}${s.receipt_footer?`<p class="c">${esc(s.receipt_footer)}</p>`:''}</div>`;
 }
 async function renderBill(m,vid){
   m.innerHTML=LOADING;
@@ -669,8 +681,13 @@ function rowTitle(t,r){
   if(t==='patients')return r.full_name;if(t==='medicines')return r.drug_name;
   if(t==='visits')return refText('visits',r.id);if(t==='prescriptions')return refText('medicines',r.medicine_id);return 'ใบเสร็จ '+r.receipt_no;
 }
+function newVisitDefaults(extra={}){
+  const d={visit_date:nowSQL(),status:'รอตรวจ',...extra};
+  if(SET.default_service_fee!=null&&SET.default_service_fee!=='')d.service_fee=SET.default_service_fee;
+  return d;
+}
 function addDefaults(t){
-  if(t==='visits')return {visit_date:nowSQL(),status:'รอตรวจ'};
+  if(t==='visits')return newVisitDefaults();
   if(t==='payments')return {receipt_no:genReceipt(),paid_at:nowSQL(),discount:0,method:'เงินสด'};
   if(t==='prescriptions')return {sticker_printed:false};
   return {};
@@ -810,13 +827,80 @@ $('#fform').addEventListener('submit',async e=>{
 });
 document.querySelectorAll('#fdlg [data-close]').forEach(b=>b.onclick=()=>{$('#fdlg').close();formCtx=null});
 
+/* ---------- settings ---------- */
+const SET={...window.ClinicSampleData.SETTINGS_DEFAULTS};
+const SET_FIELDS=[
+  {g:'ข้อมูลคลินิก',k:'clinic_name',l:'ชื่อคลินิก',t:'text',r:1,hint:'แสดงที่หัวเว็บ สติ๊กเกอร์ยา และใบเสร็จ'},
+  {g:'ข้อมูลคลินิก',k:'clinic_address',l:'ที่อยู่คลินิก',t:'longtext',hint:'แสดงบนใบเสร็จ เว้นว่างได้'},
+  {g:'ข้อมูลคลินิก',k:'clinic_phone',l:'เบอร์โทรคลินิก',t:'text',tel:1},
+  {g:'ข้อมูลคลินิก',k:'clinic_tax_id',l:'เลขประจำตัวผู้เสียภาษี',t:'text',hint:'เว้นว่างได้ ถ้าไม่ต้องการให้แสดงบนใบเสร็จ'},
+  {g:'แพทย์ผู้ตรวจ',k:'doctor_name',l:'ชื่อแพทย์',t:'text',hint:'เช่น นพ.สมศักดิ์ ใจดี'},
+  {g:'แพทย์ผู้ตรวจ',k:'doctor_license',l:'เลขใบอนุญาตประกอบวิชาชีพ',t:'text',hint:'เช่น ว.12345'},
+  {g:'การคิดเงินและใบเสร็จ',k:'default_service_fee',l:'ค่าบริการแพทย์เริ่มต้น (บาท)',t:'number',hint:'กรอกให้อัตโนมัติเมื่อเพิ่มการตรวจใหม่ เว้นว่างได้'},
+  {g:'การคิดเงินและใบเสร็จ',k:'receipt_footer',l:'ข้อความท้ายใบเสร็จ',t:'text'}
+];
+const SET_MAX={clinic_name:120,clinic_address:500,clinic_phone:60,clinic_tax_id:30,doctor_name:120,doctor_license:60,receipt_footer:300};
+function applyBrand(){
+  $('#brand').innerHTML=`🏥 ${esc(SET.clinic_name)}<small>ระบบหน้าจอคลินิกสำหรับคุณหมอ</small>`;
+  document.title=`${SET.clinic_name} – ระบบหน้าจอคลินิกสำหรับคุณหมอ`;
+}
+async function loadSettings(){
+  try{Object.assign(SET,await api('api/settings'))}catch(e){/* keep defaults; pages still work */}
+  applyBrand();
+}
+function settingsFromForm(f){
+  const out={};
+  for(const d of SET_FIELDS){const v=f.elements[d.k].value;out[d.k]=d.t==='number'?(v.trim()===''?null:Number(v)):v.trim()}
+  return out;
+}
+function previewReceipt(s){
+  const pay={receipt_no:'RC-ตัวอย่าง',paid_at:nowSQL(),medicine_total:30,service_total:Number(s.default_service_fee)||200,discount:0,method:'เงินสด'};
+  pay.grand_total=pay.medicine_total+pay.service_total;
+  return receiptHTML(pay,{full_name:'ชื่อผู้ป่วย ตัวอย่าง',hn:'HN-0000'},{},[{name:'พาราเซตามอล 500 มก.',qty:10,unit:'เม็ด',sub:10},{name:'คลอร์เฟนิรามีน 4 มก.',qty:10,unit:'เม็ด',sub:5}],s);
+}
+function renderSettings(m){
+  const groups=[...new Set(SET_FIELDS.map(f=>f.g))];
+  m.innerHTML=`<h1 tabindex="-1">⚙️ ตั้งค่า</h1>
+  <p class="steps">ข้อมูลในหน้านี้ใช้กับทุกเครื่องในคลินิก กด “บันทึกการตั้งค่า” แล้วจะมีผลทันที</p>
+  <div class="setgrid">
+    <form id="setf" class="card" novalidate>
+      ${groups.map(g=>`<fieldset class="fieldgroup"><legend>${esc(g)}</legend>${SET_FIELDS.filter(f=>f.g===g).map(f=>fieldHTML(f,SET[f.k])).join('')}</fieldset>`).join('')}
+      <div id="setalert"></div>
+      <div class="btnrow"><button type="submit" class="btn primary big" id="setsave">💾 บันทึกการตั้งค่า</button></div>
+    </form>
+    <section class="preview" aria-labelledby="prevh"><h2 id="prevh" style="margin-top:0">ตัวอย่างใบเสร็จ</h2><div id="setprev">${previewReceipt(SET)}</div></section>
+  </div>`;
+  const f=$('#setf');
+  f.addEventListener('input',()=>{$('#setprev').innerHTML=previewReceipt({...SET,...settingsFromForm(f)})});
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const data=settingsFromForm(f);const bad=[];
+    for(const d of SET_FIELDS){
+      const el=f.elements[d.k];let msg='';
+      if(d.r&&!data[d.k])msg='กรุณากรอกช่องนี้';
+      else if(d.t==='number'&&data[d.k]!==null&&!(Number.isFinite(data[d.k])&&data[d.k]>=0))msg='กรุณากรอกตัวเลขตั้งแต่ 0 ขึ้นไป';
+      else if(SET_MAX[d.k]&&String(data[d.k]).length>SET_MAX[d.k])msg=`ยาวได้ไม่เกิน ${SET_MAX[d.k]} ตัวอักษร`;
+      $('#e_'+d.k).textContent=msg;
+      if(msg){el.setAttribute('aria-invalid','true');bad.push(el)}else el.removeAttribute('aria-invalid');
+    }
+    if(bad.length){$('#setalert').innerHTML=errHTML(`กรุณาตรวจสอบข้อมูล ${bad.length} ช่องที่มีเครื่องหมายสีแดง`);bad[0].focus();return}
+    $('#setalert').innerHTML='';
+    const btn=$('#setsave');btn.disabled=true;btn.textContent='กำลังบันทึก...';
+    try{
+      Object.assign(SET,await api('api/settings',{method:'PUT',body:data}));
+      applyBrand();toast('บันทึกการตั้งค่าเรียบร้อยแล้ว');
+    }catch(err){$('#setalert').innerHTML=errHTML(err.message);toast(err.message,'err')}
+    btn.disabled=false;btn.textContent='💾 บันทึกการตั้งค่า';
+  });
+}
+
 /* ---------- font size + init ---------- */
 let fs=20;
 function setFs(n){fs=Math.min(28,Math.max(16,n));document.documentElement.style.fontSize=fs+'px'}
 $('#fsUp').onclick=()=>setFs(fs+2);$('#fsDown').onclick=()=>setFs(fs-2);
 $('#today').textContent='วันที่ '+thDate(todaySQL());
 buildNav();
-render();
+loadSettings().finally(()=>render());
 </script>
 </body>
 </html>

@@ -103,5 +103,17 @@
     return { patients, medicines, visits, prescriptions, payments };
   }
 
-  return { buildSampleData, TABLE_ORDER: ['patients', 'medicines', 'visits', 'prescriptions', 'payments'] };
+  // Clinic settings shown before anything is saved in the settings menu.
+  const SETTINGS_DEFAULTS = {
+    clinic_name: 'คลินิกง่าย',
+    clinic_address: '',
+    clinic_phone: '',
+    clinic_tax_id: '',
+    doctor_name: '',
+    doctor_license: '',
+    default_service_fee: null,
+    receipt_footer: 'ขอบคุณที่ใช้บริการ ขอให้หายป่วยไว ๆ'
+  };
+
+  return { buildSampleData, SETTINGS_DEFAULTS, TABLE_ORDER: ['patients', 'medicines', 'visits', 'prescriptions', 'payments'] };
 });

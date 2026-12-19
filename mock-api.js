@@ -37,7 +37,18 @@
   function handle(method, path, params, body) {
     const data = load();
     const [table, rawId] = path.split('/');
-    const rows = data[table];
+    if (table === 'settings' && !rawId) {
+      const defaults = window.ClinicSampleData.SETTINGS_DEFAULTS;
+      if (method === 'PUT' && body && typeof body === 'object') {
+        const next = {};
+        for (const k of Object.keys(defaults)) if (k in body) next[k] = typeof body[k] === 'string' ? body[k].trim() : body[k];
+        if ('clinic_name' in next && !next.clinic_name) return json(400, { error: 'กรุณากรอก "ชื่อคลินิก"' });
+        data.settings = Object.assign({}, data.settings, next);
+        save();
+      } else if (method !== 'GET') return json(405, { error: 'ไม่รองรับคำสั่งนี้' });
+      return json(200, Object.assign({}, defaults, data.settings));
+    }
+    const rows = Array.isArray(data[table]) ? data[table] : null;
     if (!rows) return json(404, { error: `ไม่พบตาราง ${table}` });
     const id = rawId != null && rawId !== '' ? Number(decodeURIComponent(rawId)) : null;
 

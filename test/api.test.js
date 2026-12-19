@@ -28,6 +28,7 @@ before(async () => {
   db = await connect(process.env.DATABASE_URL);
   const schema = loadSchema();
   await repo.ensureTables(db, schema);
+  await require('../server/settings').ensureSettingsTable(db);
   server = createApp(db, schema).listen(0);
   base = `http://127.0.0.1:${server.address().port}/`;
 });
@@ -112,4 +113,31 @@ test('private files are not served', async () => {
   }
   assert.equal((await fetch(base)).status, 200);
   assert.equal((await fetch(base + 'assets/clinic-header.png')).status, 200);
+});
+
+test('settings: defaults, save, validation; restores what was there', async () => {
+  const before = (await call('GET', 'api/settings')).data;
+  assert.ok(before.clinic_name, 'clinic_name always has a value');
+  try {
+    const saved = await call('PUT', 'api/settings', {
+      clinic_name: '  คลินิกทดสอบ  ', clinic_phone: '043-000000', default_service_fee: '250', not_a_setting: 'x'
+    });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.data.clinic_name, 'คลินิกทดสอบ', 'trimmed');
+    assert.equal(saved.data.default_service_fee, 250);
+    assert.equal('not_a_setting' in saved.data, false, 'unknown keys ignored');
+    assert.equal(saved.data.receipt_footer, before.receipt_footer, 'keys not sent stay as they were');
+
+    assert.equal((await call('GET', 'api/settings')).data.clinic_phone, '043-000000');
+    assert.equal((await call('PUT', 'api/settings', { default_service_fee: '' })).data.default_service_fee, null);
+
+    assert.equal((await call('PUT', 'api/settings', { clinic_name: '   ' })).status, 400);
+    assert.equal((await call('PUT', 'api/settings', { default_service_fee: 'abc' })).status, 400);
+    assert.equal((await call('PUT', 'api/settings', { default_service_fee: -5 })).status, 400);
+    assert.equal((await call('PUT', 'api/settings', { clinic_tax_id: '1'.repeat(31) })).status, 400);
+    assert.equal((await call('PUT', 'api/settings', [1, 2])).status, 400);
+  } finally {
+    await call('PUT', 'api/settings', before);
+  }
+  assert.deepEqual((await call('GET', 'api/settings')).data, before);
 });
