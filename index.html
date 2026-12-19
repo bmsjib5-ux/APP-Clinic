@@ -219,13 +219,17 @@ table.data td.clip{max-width:18rem}
 @media (max-width:900px){.setgrid{grid-template-columns:1fr}.setgrid .preview{position:static}}
 
 /* dialogs */
-dialog{border:0;border-radius:8px;padding:0;width:min(720px,96vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog{border:0;border-radius:8px;padding:0;width:min(1280px,96vw);max-height:94vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(10,25,40,.55)}
-.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.3rem;background:var(--pri-d);color:#fff;position:sticky;top:0;z-index:2}
-.dlg-head h2{margin:0;font-size:1.3rem}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:.6rem 1.3rem;background:var(--pri-d);color:#fff;position:sticky;top:0;z-index:2}
+.dlg-head h2{margin:0;font-size:1.3rem;color:#fff}
 .dlg-x{background:#fff;color:var(--pri-d);border:0;border-radius:var(--radius);width:2.6rem;height:2.6rem;font-size:1.4rem;font-weight:800;cursor:pointer}
-.dlg-body{padding:1rem 1.3rem}
-.dlg-foot{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap;padding:1rem 1.3rem;border-top:2px solid var(--line);background:#f6f9fb;position:sticky;bottom:0}
+.dlg-body{padding:.9rem 1.3rem .3rem}
+#ffields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 1.3rem;align-items:start}
+#ffields .field{margin-bottom:.7rem}
+#ffields textarea{min-height:3.8rem}
+.formalert:empty{display:none}
+.dlg-foot{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap;padding:.7rem 1.3rem;border-top:1px solid var(--line);background:#f6f9fb;position:sticky;bottom:0}
 .field{margin-bottom:1rem}
 .field>label,.field .lbl{display:block;font-weight:800;margin-bottom:.3rem}
 .req{color:var(--bad);font-weight:700;font-size:.85rem}
@@ -233,6 +237,7 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
 .field textarea{min-height:5.5rem;resize:vertical}
 .field input[aria-invalid=true],.field select[aria-invalid=true],.field textarea[aria-invalid=true]{border-color:var(--bad);background:#fff8f7}
 .field .err{color:var(--bad);font-weight:700;margin:.2rem 0 0;font-size:.95rem}
+.field .err:empty{display:none}
 .field .hint{color:var(--mute);font-size:.9rem;margin:.2rem 0 0}
 .checkline{display:flex;align-items:center;gap:.6rem;font-weight:700;min-height:3rem}
 .checkline input{width:1.7rem;height:1.7rem}
@@ -847,7 +852,7 @@ function fieldHTML(f,v){
   const db=`aria-describedby="e_${f.k}${f.hint?' h_'+f.k:''}"`;
   let inp;
   switch(f.t){
-    case 'longtext':inp=`<textarea id="${id}" name="${f.k}"${ra} ${db} rows="3">${esc(v??'')}</textarea>`;break;
+    case 'longtext':inp=`<textarea id="${id}" name="${f.k}"${ra} ${db} rows="2">${esc(v??'')}</textarea>`;break;
     case 'select':inp=`<select id="${id}" name="${f.k}"${ra} ${db}><option value="">— เลือก${esc(f.l)} —</option>${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;break;
     case 'ref':inp=`<select id="${id}" name="${f.k}"${ra} ${db}><option value="">— เลือก${esc(f.l)} —</option>${[...REF[f.ref].values()].filter(r=>r.active!==false||Number(v)===Number(r.id)).map(r=>`<option value="${r.id}" ${Number(v)===Number(r.id)?'selected':''}>${esc(refText(f.ref,r.id))}</option>`).join('')}</select>`;break;
     case 'date':inp=`<input id="${id}" name="${f.k}" type="date" value="${esc(v?String(v).slice(0,10):'')}"${ra} ${db}>`;break;
@@ -857,7 +862,7 @@ function fieldHTML(f,v){
     case 'bool':return `<div class="field"><label class="checkline"><input id="${id}" name="${f.k}" type="checkbox" ${v?'checked':''}> ${esc(f.l)}</label></div>`;
     default:inp=`<input id="${id}" name="${f.k}" type="${f.tel?'tel':'text'}" ${f.tel?'inputmode="tel"':''} value="${esc(v??'')}"${ra} ${db} autocomplete="off">`;
   }
-  return `<div class="field"><label for="${id}">${esc(f.l)}${req}</label>${inp}${hint}<p class="err" id="e_${f.k}"></p></div>`;
+  return `<div class="field${f.t==='longtext'?' wide':''}"><label for="${id}">${esc(f.l)}${req}</label>${inp}${hint}<p class="err" id="e_${f.k}"></p></div>`;
 }
 async function openForm(t,row,defs={},after){
   const fields=F[t];
