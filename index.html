@@ -295,6 +295,13 @@ main:has(.fit .tablewrap){padding-bottom:.8rem}
 @media (min-width:861px){.setcards{grid-template-columns:repeat(2,minmax(0,1fr))}.setcard{padding:1rem 1.2rem}}
 .setcard{display:flex;align-items:center;gap:1rem;width:100%;height:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem;font:inherit;color:var(--ink);cursor:pointer}
 .setcard:hover{border-color:var(--pri);background:var(--pri-l)}
+#phf{margin:0;padding:.8rem 1.1rem 0;display:flex;flex-direction:column}
+.phgrid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:.2rem 1rem}
+.phgrid .field{display:flex;flex-direction:column;min-height:0;margin-bottom:.4rem}
+.phgrid textarea{flex:1 1 auto;height:14rem;min-height:4rem!important;resize:none}
+@media (max-width:900px){.phgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}.phgrid textarea{height:9rem}}
+@media (max-width:600px){.phgrid{grid-template-columns:1fr}}
+#phf .setsavebar{position:sticky;bottom:0;background:#fff;padding:.6rem 0 .8rem;border-top:1px solid var(--line)}
 .setcard:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
 .setcard svg.ic{width:2.2rem;height:2.2rem;color:var(--pri);stroke-width:1.5;vertical-align:0}
 .setcard .tx{flex:1;display:flex;flex-direction:column;gap:.25rem;min-width:0}
@@ -355,21 +362,49 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
 #ffields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 1.3rem;align-items:start}
 #ffields .field{margin-bottom:.7rem}
 #ffields textarea{min-height:3.8rem}
-#ffields.vform{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 1.4rem}
-.vsec{border:1px solid var(--line);border-radius:var(--radius);padding:.4rem 1rem .1rem;margin:0;min-width:0}
-.vsec legend{font-weight:800;color:var(--pri-d);font-size:1.05rem;padding:0 .4rem}
-.vsec1{background:#f7fafc}
+#ffields.vform{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:0 1.2rem;align-items:stretch}
+.vcol{display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.vsec{border:1px solid var(--line);border-radius:var(--radius);padding:.35rem 1rem .25rem;margin:0;min-width:0}
+.vsec legend{font-weight:800;color:var(--pri-d);font-size:1.05rem;padding:0 .4rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.vsec1,.vnurse{background:#f7fafc}
+.vnote{flex:1 1 0;display:flex;flex-direction:column;min-height:0}
+.vnote legend{font-size:1.25rem}
+.vdoc{border-color:#8fbf8c}
+.vdoc legend{color:#2f6a2c}
+.vnote .field{flex:1;display:flex;flex-direction:column;margin-bottom:.3rem!important}
+.vnote textarea{flex:1;min-height:6rem!important}
 .mute{color:var(--mute)}
 .vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 .9rem}
-.vsec2 .vgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.vsec2 .vgrid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1.15fr);align-items:end}
+.lgnote{font-size:.8rem;font-weight:600;color:var(--mute)}
 .vgrid .w2{grid-column:span 2}
 .vsec2 .vgrid .w2{grid-column:1/-1}
-#ffields.vform .field{margin-bottom:.45rem}
+#fdlg:has(#ffields.vform){max-height:98vh}
+#fdlg:has(#ffields.vform) .dlg-body{padding-top:.5rem}
+#fdlg:has(#ffields.vform) .dlg-foot{padding:.45rem 1.3rem}
+#fdlg:has(#ffields.vform) .dlg-foot .btn.big{min-height:2.8rem}
+#ffields.vform .field{margin-bottom:.2rem}
+#ffields.vform .field>label,#ffields.vform .field .lbl{margin-bottom:.1rem;font-size:.92rem}
+#ffields.vform .vright textarea{height:3.2rem}
+#ffields.vform .err:empty{display:none}
 #ffields.vform .hint{font-size:.82rem;margin-top:.1rem}
-#ffields.vform textarea{min-height:3.2rem}
-#ffields.vform .vsec2 #f_physical_exam{min-height:7rem}
+#ffields.vform textarea{min-height:2.7rem}
+#ffields.vform input,#ffields.vform select,#ffields.vform output.calc{min-height:2.5rem;padding-top:.2rem;padding-bottom:.2rem}
 output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;border:1px dashed var(--line);border-radius:var(--radius);background:#fff;font-weight:700;color:var(--pri-d)}
-@media (max-width:1100px){#ffields.vform{grid-template-columns:1fr}.vsec{margin-bottom:.8rem}}
+.vprevbtn[hidden]{display:none!important}
+.vprevbtn{font-size:.8rem;min-height:1.7rem!important;padding:0 .6rem!important;font-weight:700;line-height:1.2}
+.qp{display:flex;flex-wrap:wrap;gap:.35rem;margin:.1rem 0 .35rem}
+.qp button{font:inherit;font-size:.85rem;line-height:1.2;padding:.25rem .7rem;min-height:2rem;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--pri-d);cursor:pointer}
+.qp button:hover{border-color:var(--pri);background:var(--pri-l)}
+.qp button:focus-visible{outline:3px solid var(--pri);outline-offset:1px}
+.field.sg{position:relative}
+.sgbox{position:absolute;left:0;right:0;top:100%;z-index:30;margin:.15rem 0 0;padding:.25rem 0;list-style:none;background:#fff;border:1px solid var(--pri);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:14rem;overflow:auto}
+.sgbox.up{top:auto;bottom:100%;margin:0 0 .15rem}
+.sgbox li{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;padding:.35rem .75rem;cursor:pointer}
+.sgbox li[aria-selected="true"],.sgbox li:hover{background:var(--pri-l)}
+.sgbox .tag{font-size:.78rem;color:var(--mute);white-space:nowrap}
+.sgbox .tag.mine{color:var(--pri-d);font-weight:700}
+@media (max-width:1100px){#ffields.vform{grid-template-columns:1fr}.vright{order:-1}.vcol{margin-bottom:.6rem}.vnote,.vnote .field,.vnote textarea{flex:none}.vnote textarea{height:7rem}}
 @media (min-width:1101px) and (max-height:860px){
   #fdlg{max-height:98vh}
   #fdlg .dlg-body{padding-top:.5rem}
@@ -379,11 +414,24 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   #ffields.vform .field{margin-bottom:.25rem}
   #ffields.vform .field>label,#ffields.vform .field .lbl{margin-bottom:.15rem}
   #ffields.vform textarea{min-height:2.5rem}
-  #ffields.vform .vsec2 #f_physical_exam{min-height:5rem}
   #ffields.vform input,#ffields.vform select,#ffields.vform output.calc{min-height:2.5rem;padding-top:.2rem;padding-bottom:.2rem}
   .vsec{padding:.1rem .9rem 0}
+  .vcol{gap:.4rem}
+  /* short screens: vitals in one row; CC, HPI and PMH side by side */
+  .vsec1 .vgrid{grid-template-columns:repeat(21,minmax(0,1fr));gap:0 .6rem}
+  .vsec1 .vgrid>.field{grid-column:span 3}
+  .vsec1 .vgrid>.field.w2{grid-column:span 7}
+  .vsec1 .vgrid>.field:nth-child(1){grid-column:span 10}
+  .vsec1 .vgrid>.field:nth-child(2){grid-column:span 11}
+  .vsec1 .vgrid>.field:has(#f_bmi){grid-column:span 2}
+  .vsec1 .vgrid>.field:has(#f_bp){grid-column:span 4}
+  .vsec1 .vgrid>.field:not(.w2) input,.vsec1 #f_bmi{padding-left:.4rem;padding-right:.3rem;font-size:.92rem}
+  .vsec1 #f_bmi{font-size:.8rem;line-height:1.15}
+  .vsec1 .vgrid>.field:not(.w2)>label,.vsec1 .vgrid>.field:not(.w2) .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}
+  #ffields.vform .vright textarea{height:3rem}
+  .setcard .d{display:none}
 }
-@media (max-width:600px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.vgrid,.vsec2 .vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.vsec2 .vgrid>.field:first-child{grid-column:1/-1}.vsec legend{font-size:1rem}}
 .formalert:empty{display:none}
 .dlg-foot{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap;padding:.7rem 1.3rem;border-top:1px solid var(--line);background:#f6f9fb;position:sticky;bottom:0}
 .field{margin-bottom:1rem}
@@ -461,7 +509,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 <dialog id="fdlg" aria-labelledby="fdlgTitle">
   <form id="fform" novalidate>
     <div class="dlg-head"><h2 id="fdlgTitle">แบบฟอร์ม</h2><button type="button" class="dlg-x" data-close aria-label="ปิด">×</button></div>
-    <div class="dlg-body"><div id="falert" class="formalert" role="alert"></div><div id="ffields"></div></div>
+    <div class="dlg-body"><div id="falert" class="formalert" role="alert"></div><div id="ffields"></div><div id="sglive" class="sr-only" aria-live="polite"></div></div>
     <div class="dlg-foot"><button type="button" class="btn" data-close>ยกเลิก</button><button type="submit" class="btn success big" id="fsave">บันทึก</button></div>
   </form>
 </dialog>
@@ -499,25 +547,26 @@ const F={
     {k:'default_usage',l:'วิธีใช้มาตรฐาน',t:'text',hint:'เช่น ครั้งละ 1 เม็ด วันละ 3 ครั้ง'},
     {k:'warning',l:'คำเตือน',t:'text'},
     {k:'stock_qty',l:'จำนวนคงเหลือ',t:'integer'}],
-  // g:1 = ซักประวัติ / บันทึกการพยาบาล (nurse), g:2 = ตรวจร่างกายและวินิจฉัย (doctor)
+  // Visit form groups: nurse = บันทึกการพยาบาล, doc = บันทึกแพทย์ (left column);
+  // s1 = ซักประวัติ, s2 = การวินิจฉัยของแพทย์ (right column).
   visits:[
-    {k:'patient_id',l:'ผู้ป่วย',t:'ref',ref:'patients',r:1,g:1,w:2},
-    {k:'visit_date',l:'วันเวลาที่ตรวจ',t:'datetime',r:1,g:1,w:2},
-    {k:'weight',l:'น้ำหนัก (กก.)',t:'number',g:1},
-    {k:'height',l:'ส่วนสูง (ซม.)',t:'number',g:1},
-    {k:'temperature',l:'อุณหภูมิ (°C)',t:'number',g:1},
-    {k:'bp',l:'ความดัน (BP)',t:'text',g:1,ph:'120/80'},
-    {k:'pulse',l:'ชีพจร (/นาที)',t:'integer',g:1},
-    {k:'resp_rate',l:'หายใจ (/นาที)',t:'integer',g:1},
-    {k:'symptoms',l:'อาการสำคัญ (CC)',t:'longtext',r:1,g:1,w:2},
-    {k:'hpi',l:'ประวัติปัจจุบัน (HPI)',t:'longtext',g:1,w:2},
-    {k:'pmh',l:'ประวัติอดีต (PMH)',t:'longtext',g:1,w:2},
-    {k:'nursing_note',l:'บันทึกการพยาบาล',t:'longtext',g:1,w:2},
-    {k:'physical_exam',l:'การตรวจร่างกาย (PE)',t:'longtext',g:2,w:2},
-    {k:'diagnosis',l:'การวินิจฉัย',t:'text',g:2,w:2,dr:1},
-    {k:'service_fee',l:'ค่าบริการแพทย์ (บาท)',t:'number',g:2,dr:1},
-    {k:'status',l:'สถานะ',t:'select',o:STATUSES,r:1,g:2},
-    {k:'note',l:'หมายเหตุ / นัดครั้งถัดไป',t:'longtext',g:2,w:2}],
+    {k:'patient_id',l:'ผู้ป่วย',t:'ref',ref:'patients',r:1,g:'s1',w:2},
+    {k:'visit_date',l:'วันเวลาที่ตรวจ',t:'datetime',r:1,g:'s1',w:2},
+    {k:'weight',l:'น้ำหนัก (กก.)',t:'number',g:'s1'},
+    {k:'height',l:'ส่วนสูง (ซม.)',t:'number',g:'s1'},
+    {k:'temperature',l:'อุณหภูมิ (°C)',t:'number',g:'s1'},
+    {k:'bp',l:'ความดัน (BP)',t:'text',g:'s1',ph:'120/80'},
+    {k:'pulse',l:'ชีพจร (/นาที)',t:'integer',g:'s1'},
+    {k:'resp_rate',l:'หายใจ (/นาที)',t:'integer',g:'s1'},
+    {k:'symptoms',l:'อาการสำคัญ (CC)',t:'longtext',r:1,g:'s1',w:2},
+    {k:'hpi',l:'ประวัติปัจจุบัน (HPI)',t:'longtext',g:'s1',w:2},
+    {k:'pmh',l:'ประวัติอดีต (PMH)',t:'longtext',g:'s1',w:2},
+    {k:'nursing_note',l:'บันทึกการพยาบาล',t:'longtext',g:'nurse',hl:1},
+    {k:'physical_exam',l:'การตรวจร่างกาย (PE)',t:'longtext',g:'doc'},
+    {k:'diagnosis',l:'การวินิจฉัย',t:'text',g:'s2',dr:1},
+    {k:'service_fee',l:'ค่าบริการแพทย์ (บาท)',fl:'ค่าแพทย์ (บาท)',t:'number',g:'s2',dr:1},
+    {k:'status',l:'สถานะ',t:'select',o:STATUSES,r:1,g:'s2'},
+    {k:'note',l:'หมายเหตุ / นัดครั้งถัดไป',t:'longtext',g:'s2',w:2}],
   prescriptions:[
     {k:'visit_id',l:'การตรวจ',t:'ref',ref:'visits',r:1},
     {k:'medicine_id',l:'ยา',t:'ref',ref:'medicines',r:1},
@@ -649,6 +698,7 @@ async function render(focus=false){
       case 'settings':renderSettingsHub(m);break;
       case 'setclinic':renderSettings(m);break;
       case 'dbsettings':renderDbSettings(m);break;
+      case 'setphrases':renderPhrases(m);break;
     }
   }catch(e){m.innerHTML=`<h1 tabindex="-1">เกิดข้อผิดพลาด</h1>${errHTML(e.message)}<p><button class="btn" onclick="render()">ลองใหม่อีกครั้ง</button></p>`}
   if(focus){const h=m.querySelector('h1');if(h)h.focus({preventScroll:true})}
@@ -1063,7 +1113,7 @@ async function delRow(t,r,title,after){
 /* ---------- form dialog ---------- */
 let formCtx=null;
 function fieldHTML(f,v){
-  const id='f_'+f.k,req=f.r?' <span class="req">(จำเป็น)</span>':f.dr?' <span class="req">(จำเป็นเมื่อตรวจแล้ว)</span>':'';
+  const id='f_'+f.k,req=f.r?' <span class="req">(จำเป็น)</span>':f.dr?' <span class="req" title="จำเป็นเมื่อเปลี่ยนสถานะเป็นตรวจแล้ว">*</span>':'';
   const ra=f.r?' aria-required="true"':'';const hint=f.hint?`<p class="hint" id="h_${f.k}">${esc(f.hint)}</p>`:'';
   const db=`aria-describedby="e_${f.k}${f.hint?' h_'+f.k:''}"`;
   let inp;
@@ -1078,24 +1128,135 @@ function fieldHTML(f,v){
     case 'bool':return `<div class="field"><label class="checkline"><input id="${id}" name="${f.k}" type="checkbox" ${v?'checked':''}> ${esc(f.l)}</label></div>`;
     default:inp=`<input id="${id}" name="${f.k}" type="${f.tel?'tel':'text'}" ${f.tel?'inputmode="tel"':''}${f.ph?` placeholder="${esc(f.ph)}"`:''} value="${esc(v??'')}"${ra} ${db} autocomplete="off">`;
   }
-  return `<div class="field${f.t==='longtext'?' wide':''}${f.w?' w'+f.w:''}"><label for="${id}">${esc(f.l)}${req}</label>${inp}${hint}<p class="err" id="e_${f.k}"></p></div>`;
+  return `<div class="field${f.t==='longtext'?' wide':''}${f.w?' w'+f.w:''}"><label for="${id}"${f.hl?' class="sr-only"':''}>${esc(f.fl||f.l)}${req}</label>${inp}${hint}<p class="err" id="e_${f.k}"></p></div>`;
 }
-// Visit form: nurse screening on the left, the doctor's part on the right.
+// Visit form (layout from the clinic's mock-up): free-text notes on the left,
+// screening fields and the doctor's decision on the right.
 function visitFormHTML(vals){
-  const sec=(g,title)=>`<fieldset class="vsec vsec${g}"><legend>${title}</legend><div class="vgrid">${F.visits.filter(f=>f.g===g).map(f=>
-    fieldHTML(f,vals[f.k])+(f.k==='height'?`<div class="field"><span class="lbl">BMI</span><output id="f_bmi" class="calc" for="f_weight f_height" aria-live="polite">-</output><p class="err"></p></div>`:'')).join('')}</div></fieldset>`;
-  return sec(1,'1. ซักประวัติ / บันทึกการพยาบาล')+sec(2,'2. ตรวจร่างกายและวินิจฉัย');
+  const fs=g=>F.visits.filter(f=>f.g===g).map(f=>fieldHTML(f,vals[f.k])+(f.k==='height'?`<div class="field"><span class="lbl">BMI</span><output id="f_bmi" class="calc" for="f_weight f_height" aria-live="polite">-</output><p class="err"></p></div>`:'')).join('');
+  const note=(g,title,k)=>`<fieldset class="vsec vnote v${g}"><legend>${title}</legend>${fs(g)}${chipsHTML(k)}</fieldset>`;
+  return `<div class="vcol vleft">${note('nurse','บันทึกการพยาบาล','nursing_note')}${note('doc','บันทึกแพทย์','physical_exam')}</div>
+  <div class="vcol vright">
+    <fieldset class="vsec vsec1"><legend>1. ซักประวัติ / บันทึกการพยาบาล <button type="button" class="btn small vprevbtn" id="vprev" hidden></button><span id="vprevmsg" class="sr-only" role="status"></span></legend><div class="vgrid">${fs('s1')}</div></fieldset>
+    <fieldset class="vsec vsec2"><legend>2. การวินิจฉัยของแพทย์ <span class="lgnote"><span class="req">*</span> จำเป็นเมื่อเปลี่ยนสถานะเป็น “ตรวจแล้ว”</span></legend><div class="vgrid">${fs('s2')}</div></fieldset>
+  </div>`;
 }
 function bmiOf(w,h){w=parseFloat(w);h=parseFloat(h)/100;return w>0&&h>0?(w/(h*h)).toFixed(1):''}
 function bmiLabel(b){b=parseFloat(b);return !b?'':b<18.5?'ผอม':b<23?'ปกติ':b<25?'ท้วม':b<30?'อ้วน':'อ้วนมาก'}
-function wireVisitForm(form,isNew){
+function wireVisitForm(form,row){
   const E=form.elements;
   const bmi=()=>{const b=bmiOf(E.weight.value,E.height.value);$('#f_bmi').textContent=b?`${b} (${bmiLabel(b)})`:'-'};
   E.weight.addEventListener('input',bmi);E.height.addEventListener('input',bmi);bmi();
   // PMH starts from the patient's chronic diseases; it follows a change of patient until someone types in it.
-  let auto=isNew&&!E.pmh.value.trim();
+  let auto=!row&&!E.pmh.value.trim();
   const fill=()=>{if(!auto)return;const p=REF.patients.get(Number(E.patient_id.value));E.pmh.value=p&&p.chronic_disease?p.chronic_disease:''};
   E.pmh.addEventListener('input',()=>{auto=false});E.patient_id.addEventListener('change',fill);fill();
+  form.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>{
+    const el=E[b.dataset.qp],v=el.value.replace(/[\s,]+$/,'');el.value=v?v+', '+b.textContent:b.textContent;
+    el.focus();el.setSelectionRange(el.value.length,el.value.length);
+  });
+  wireSuggest(form,row);
+  wirePrevVisit(form,row);
+}
+
+/* ---------- visit form: auto fill ---------- */
+// Text boxes that suggest what was written before, plus the ready-made phrases.
+const SG_KEYS=['symptoms','hpi','pmh','nursing_note','physical_exam','diagnosis','note'];
+function quickPhrases(){try{const o=JSON.parse(SET.quick_phrases||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+function chipsHTML(k){const l=quickPhrases()[k]||[];return l.length?`<div class="qp" role="group" aria-label="ข้อความสำเร็จรูป: กดเพื่อเติมต่อท้าย">${l.map(p=>`<button type="button" data-qp="${k}">${esc(p)}</button>`).join('')}</div>`:''}
+let SGDATA=null; // recent visits, kept for a minute
+async function suggestRows(){
+  if(SGDATA&&Date.now()-SGDATA.at<60000)return SGDATA.rows;
+  const d=await api('api/visits?'+qs({limit:500,sort:'visit_date',order:'desc'}));
+  SGDATA={rows:d.rows||[],at:Date.now()};return SGDATA.rows;
+}
+const splitSeg=s=>String(s||'').split(/[\n,]/).map(x=>x.trim()).filter(x=>x.length>1);
+// The part being typed: text after the last comma or line break before the caret.
+function curSeg(el){
+  const v=el.value,c=el.selectionEnd??v.length;
+  let st=Math.max(v.lastIndexOf('\n',c-1),v.lastIndexOf(',',c-1))+1;while(st<c&&v[st]===' ')st++;
+  return {st,en:c,q:v.slice(st,c)};
+}
+// This patient's own entries first, then ready-made phrases, then what others used most.
+function suggestFor(k,q,pid,rows,selfId){
+  const ql=q.trim().toLowerCase(),m=new Map();
+  for(const r of rows){
+    if(selfId&&r.id==selfId)continue;
+    for(const t of splitSeg(r[k])){const e=m.get(t)||{text:t,n:0,mine:false};e.n++;if(pid&&Number(r.patient_id)===pid)e.mine=true;m.set(t,e)}
+  }
+  const hit=t=>!ql||(t.toLowerCase().includes(ql)&&t.toLowerCase()!==ql);
+  const hist=[...m.values()].filter(e=>hit(e.text)&&(ql||e.mine)).sort((a,b)=>b.mine-a.mine||b.n-a.n);
+  const qp=(quickPhrases()[k]||[]).filter(hit).map(t=>({text:t,phrase:true}));
+  const out=[],seen=new Set();
+  for(const e of [...hist.filter(e=>e.mine),...qp,...hist.filter(e=>!e.mine)]){if(seen.has(e.text))continue;seen.add(e.text);out.push(e);if(out.length>=8)break}
+  return out;
+}
+function wireSuggest(form,row){
+  let rows=[];suggestRows().then(r=>{rows=r}).catch(()=>{});
+  for(const k of SG_KEYS){
+    const el=form.elements[k];if(!el)continue;
+    const fld=el.closest('.field');fld.classList.add('sg');
+    const box=document.createElement('ul');box.className='sgbox';box.id='sg_'+k;box.hidden=true;
+    box.setAttribute('role','listbox');box.setAttribute('aria-label','คำแนะนำ '+F.visits.find(f=>f.k===k).l);
+    fld.appendChild(box);
+    const isInput=el.tagName==='INPUT';
+    if(isInput){el.setAttribute('role','combobox');el.setAttribute('aria-autocomplete','list');el.setAttribute('aria-expanded','false');el.setAttribute('aria-controls',box.id)}
+    let items=[],act=-1,picking=false;
+    const close=()=>{box.hidden=true;items=[];act=-1;el.removeAttribute('aria-activedescendant');if(isInput)el.setAttribute('aria-expanded','false')};
+    const paint=()=>{[...box.children].forEach((li,i)=>li.setAttribute('aria-selected',String(i===act)));
+      if(act>=0){el.setAttribute('aria-activedescendant',box.id+'_'+act);box.children[act].scrollIntoView({block:'nearest'})}else el.removeAttribute('aria-activedescendant')};
+    const open=()=>{
+      items=suggestFor(k,curSeg(el).q,Number(form.elements.patient_id.value)||0,rows,row&&row.id);
+      if(!items.length){close();return}
+      box.innerHTML=items.map((e,i)=>`<li role="option" id="${box.id}_${i}" aria-selected="false"><span>${esc(e.text)}</span><span class="tag${e.mine?' mine':''}">${e.mine?'ผู้ป่วยรายนี้':e.phrase?'สำเร็จรูป':'ใช้ '+e.n+' ครั้ง'}</span></li>`).join('');
+      act=-1;box.hidden=false;box.classList.remove('up');
+      const dr=$('#fdlg').getBoundingClientRect(),br=box.getBoundingClientRect(),fr=el.getBoundingClientRect();
+      if(br.bottom>dr.bottom-60&&fr.top-br.height>dr.top+50)box.classList.add('up');
+      if(isInput)el.setAttribute('aria-expanded','true');
+      $('#sglive').textContent=`มีคำแนะนำ ${items.length} รายการ กดลูกศรลงเพื่อเลือก`;
+    };
+    const pick=i=>{
+      const e=items[i];if(!e)return;const {st,en}=curSeg(el),v=el.value;
+      el.value=v.slice(0,st)+e.text+v.slice(en);const c=st+e.text.length;el.setSelectionRange(c,c);
+      close();picking=true;el.dispatchEvent(new Event('input',{bubbles:true}));picking=false;
+    };
+    el.addEventListener('input',()=>{if(!picking)open()});
+    el.addEventListener('focus',()=>{if(!el.value.trim())open()});
+    el.addEventListener('blur',()=>setTimeout(close,150));
+    el.addEventListener('keydown',e=>{
+      if(box.hidden){if(e.key==='ArrowDown'&&(isInput||e.altKey)){open();e.preventDefault()}return}
+      if(e.key==='ArrowDown'){act=(act+1)%items.length;paint();e.preventDefault()}
+      else if(e.key==='ArrowUp'){act=act<=0?items.length-1:act-1;paint();e.preventDefault()}
+      else if(e.key==='Enter'&&act>=0){pick(act);e.preventDefault()}
+      else if(e.key==='Escape'){close();e.preventDefault();e.stopPropagation()}
+      else if(e.key==='Tab')close();
+    });
+    box.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(!li)return;e.preventDefault();pick([...box.children].indexOf(li))});
+  }
+}
+// "ใช้ข้อมูลครั้งก่อน": weight, height and PMH from this patient's latest earlier visit, into empty boxes only.
+function wirePrevVisit(form,row){
+  const E=form.elements,btn=$('#vprev'),msg=$('#vprevmsg');let prev=null;
+  const load=async()=>{
+    prev=null;btn.hidden=true;msg.textContent='';const pid=Number(E.patient_id.value);if(!pid)return;
+    let found=null;
+    try{
+      const d=await api('api/visits?'+qs({patient_id:pid,sort:'visit_date',order:'desc',limit:20}));
+      const cur=(E.visit_date.value||'').replace('T',' ').slice(0,16);
+      found=(d.rows||[]).find(v=>(!row||v.id!=row.id)&&(!cur||String(v.visit_date).slice(0,16)<cur))||null;
+    }catch(e){found=null}
+    if(Number(E.patient_id.value)!==pid||!found)return;
+    prev=found;btn.hidden=false;btn.textContent=`↺ ใช้ข้อมูลครั้งก่อน (${thDate(prev.visit_date)})`;
+  };
+  E.patient_id.addEventListener('change',load);load();
+  btn.onclick=()=>{
+    if(!prev)return;const done=[];
+    for(const [k,l] of [['weight','น้ำหนัก'],['height','ส่วนสูง'],['pmh','PMH']])
+      if(!E[k].value.trim()&&prev[k]!=null&&prev[k]!==''){E[k].value=prev[k];done.push(l)}
+    E.weight.dispatchEvent(new Event('input'));
+    const t=done.length?`เติม${done.join(', ')}แล้ว`:'ช่องเหล่านี้มีข้อมูลอยู่แล้ว';
+    btn.textContent='✓ '+t;msg.textContent=t+` จากการตรวจวันที่ ${thDate(prev.visit_date)}`;
+  };
 }
 async function openForm(t,row,defs={},after){
   const fields=F[t];
@@ -1108,7 +1269,7 @@ async function openForm(t,row,defs={},after){
   const ff=$('#ffields');ff.classList.toggle('vform',t==='visits');
   ff.innerHTML=t==='visits'?visitFormHTML(vals):fields.map(f=>fieldHTML(f,vals[f.k])).join('');
   const form=$('#fform');
-  if(t==='visits')wireVisitForm(form,!row);
+  if(t==='visits')wireVisitForm(form,row);
   if(t==='prescriptions'){
     const sel=form.elements.medicine_id,use=form.elements.usage_instruction;
     sel.addEventListener('change',()=>{const md=REF.medicines.get(Number(sel.value));if(md&&md.default_usage&&!use.value.trim())use.value=md.default_usage});
@@ -1156,7 +1317,7 @@ $('#fform').addEventListener('submit',async e=>{
   const btn=$('#fsave');btn.disabled=true;btn.textContent='กำลังบันทึก...';
   try{
     const saved=row?await api(`api/${t}/${encodeURIComponent(row.id)}`,{method:'PUT',body:data}):await api(`api/${t}`,{method:'POST',body:data});
-    $('#fdlg').close();formCtx=null;
+    $('#fdlg').close();formCtx=null;if(t==='visits')SGDATA=null;
     toast(row?'แก้ไขข้อมูลเรียบร้อยแล้ว':'บันทึกข้อมูลใหม่เรียบร้อยแล้ว');
     if(after)after(saved);
   }catch(err){$('#falert').innerHTML=errHTML(err.message);toast(err.message,'err');btn.disabled=false;btn.textContent='บันทึก';$('#falert').scrollIntoView({block:'nearest'})}
@@ -1202,6 +1363,8 @@ const SET_PAGES=[
     sum:async()=>`มียา ${(await api('api/medicines?limit=1')).total.toLocaleString('th-TH')} รายการ`},
   {ic:'calc',title:'รายการค่าใช้จ่าย',desc:'ค่าบริการอื่นที่เก็บจากผู้ป่วย เช่น ค่าทำแผล ค่าฉีดยา ค่าใบรับรองแพทย์',go:['table',{t:'charge_items'}],
     sum:async()=>{const [a,on]=await Promise.all([api('api/charge_items?limit=1'),api('api/charge_items?limit=1&active=true')]);return `มี ${a.total} รายการ · เปิดใช้ ${on.total} รายการ`}},
+  {ic:'list',title:'ข้อความสำเร็จรูป',desc:'ข้อความที่ใช้บ่อยในบันทึกการตรวจ เช่น บันทึกการพยาบาล การตรวจร่างกาย การวินิจฉัย',go:['setphrases',{}],
+    sum:async()=>`มี ${Object.values(quickPhrases()).reduce((a,l)=>a+(Array.isArray(l)?l.length:0),0)} ข้อความ`},
   {ic:'db',title:'ฐานข้อมูล',desc:'ดูว่าระบบใช้ฐานข้อมูลไหนอยู่ และเปลี่ยนการเชื่อมต่อ (เฉพาะเครื่องที่รันเซิร์ฟเวอร์)',go:['dbsettings',{}],
     sum:async()=>{try{const d=await api('api/system/db');return d.connected?`${d.version} · ${d.host}:${d.port}/${d.database}`:'เชื่อมต่อไม่ได้'}catch(e){return 'โหมดตัวอย่าง: ข้อมูลเก็บในเบราว์เซอร์นี้'}}}
 ];
@@ -1253,6 +1416,29 @@ function renderSettings(m){
       applyBrand();toast('บันทึกการตั้งค่าเรียบร้อยแล้ว');
     }catch(err){$('#setalert').innerHTML=errHTML(err.message);toast(err.message,'err')}
     btn.disabled=false;btn.textContent='บันทึกการตั้งค่า';
+  });
+}
+
+/* ---------- settings: ready-made phrases ---------- */
+const QP_FIELDS=[['symptoms','อาการสำคัญ (CC)'],['hpi','ประวัติปัจจุบัน (HPI)'],['pmh','ประวัติอดีต (PMH)'],['nursing_note','บันทึกการพยาบาล'],
+  ['physical_exam','การตรวจร่างกาย (PE)'],['diagnosis','การวินิจฉัย'],['note','หมายเหตุ / นัดครั้งถัดไป']];
+function renderPhrases(m){
+  const qp=quickPhrases();
+  m.innerHTML=`${setHead('ข้อความสำเร็จรูป')}
+  <p class="steps">ข้อความที่ใช้บ่อยในฟอร์มการตรวจ พิมพ์หนึ่งบรรทัดต่อหนึ่งข้อความ ตอนบันทึกการตรวจจะกดเลือกได้ทันที</p>
+  <form id="phf" class="card fitcol" novalidate>
+    <div class="phgrid">${QP_FIELDS.map(([k,l])=>`<div class="field"><label for="qp_${k}">${esc(l)}</label><textarea id="qp_${k}" name="${k}" rows="8">${esc((qp[k]||[]).join('\n'))}</textarea></div>`).join('')}</div>
+    <div id="phalert"></div>
+    <div class="btnrow setsavebar"><button type="submit" class="btn primary big" id="phsave">บันทึกข้อความสำเร็จรูป</button></div>
+  </form>`;
+  wireBackSettings(m);fitCols();
+  $('#phf').addEventListener('submit',async e=>{
+    e.preventDefault();const f=e.target,out={...quickPhrases()};
+    for(const [k] of QP_FIELDS)out[k]=f.elements[k].value.split('\n').map(x=>x.trim()).filter(Boolean);
+    const btn=$('#phsave');btn.disabled=true;btn.textContent='กำลังบันทึก...';
+    try{Object.assign(SET,await api('api/settings',{method:'PUT',body:{quick_phrases:JSON.stringify(out)}}));$('#phalert').innerHTML='';toast('บันทึกข้อความสำเร็จรูปเรียบร้อยแล้ว')}
+    catch(err){$('#phalert').innerHTML=errHTML(err.message);toast(err.message,'err')}
+    btn.disabled=false;btn.textContent='บันทึกข้อความสำเร็จรูป';
   });
 }
 

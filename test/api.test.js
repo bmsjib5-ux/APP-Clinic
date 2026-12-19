@@ -338,3 +338,19 @@ test('ensureTables drops NOT NULL from a column the schema no longer requires', 
     await db.query(`DROP TABLE IF EXISTS ${db.quote(name)}`);
   }
 });
+
+test('settings: quick phrases are a JSON object of string lists', async () => {
+  const before = (await call('GET', 'api/settings')).data;
+  const defaults = JSON.parse(before.quick_phrases);
+  assert.ok(Array.isArray(defaults.physical_exam) && defaults.physical_exam.length, 'defaults have PE phrases');
+  try {
+    const ok = await call('PUT', 'api/settings', { quick_phrases: JSON.stringify({ physical_exam: ['คอแดง', ' ทอนซิลโต '] }) });
+    assert.equal(ok.status, 200);
+    assert.deepEqual(JSON.parse(ok.data.quick_phrases), { physical_exam: ['คอแดง', 'ทอนซิลโต'] }, 'trimmed');
+    assert.equal((await call('PUT', 'api/settings', { quick_phrases: 'not json' })).status, 400);
+    assert.equal((await call('PUT', 'api/settings', { quick_phrases: '[1,2]' })).status, 400);
+    assert.equal((await call('PUT', 'api/settings', { quick_phrases: '{"pe":[1]}' })).status, 400);
+  } finally {
+    await call('PUT', 'api/settings', { quick_phrases: before.quick_phrases });
+  }
+});

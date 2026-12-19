@@ -13,13 +13,30 @@ const RULES = {
   doctor_name: { max: 120 },
   doctor_license: { max: 60 },
   default_service_fee: { number: true },
-  receipt_footer: { max: 300 }
+  receipt_footer: { max: 300 },
+  // {field: [phrase, ...]} as JSON text: ready-made phrases for the visit form.
+  quick_phrases: { max: 20000, json: true }
 };
 const LABELS = {
   clinic_name: 'ชื่อคลินิก', clinic_address: 'ที่อยู่คลินิก', clinic_phone: 'เบอร์โทรคลินิก',
   clinic_tax_id: 'เลขประจำตัวผู้เสียภาษี', doctor_name: 'ชื่อแพทย์ผู้ตรวจ', doctor_license: 'เลขใบอนุญาต',
-  default_service_fee: 'ค่าบริการแพทย์เริ่มต้น', receipt_footer: 'ข้อความท้ายใบเสร็จ'
+  default_service_fee: 'ค่าบริการแพทย์เริ่มต้น', receipt_footer: 'ข้อความท้ายใบเสร็จ',
+  quick_phrases: 'ข้อความสำเร็จรูป'
 };
+
+// Parses quick phrases and returns them tidy: trimmed, no blanks, no repeats.
+function phraseJson(text, label) {
+  let o;
+  try { o = JSON.parse(text); } catch (e) { o = null; }
+  const bad = () => new ApiError(400, `"${label}" ต้องเป็นรายการข้อความ`, 'BAD_VALUE');
+  if (!o || typeof o !== 'object' || Array.isArray(o)) throw bad();
+  const out = {};
+  for (const [k, list] of Object.entries(o)) {
+    if (!Array.isArray(list) || list.some(x => typeof x !== 'string')) throw bad();
+    out[k] = [...new Set(list.map(x => x.trim()).filter(Boolean))];
+  }
+  return JSON.stringify(out);
+}
 
 async function ensureSettingsTable(db) {
   const q = db.quote;
@@ -59,7 +76,7 @@ function validate(body) {
     const text = v == null ? '' : String(v).trim();
     if (rule.required && !text) throw new ApiError(400, `กรุณากรอก "${LABELS[key]}"`, 'REQUIRED');
     if (text.length > rule.max) throw new ApiError(400, `"${LABELS[key]}" ยาวเกิน ${rule.max} ตัวอักษร`, 'TOO_LONG');
-    pairs.push([key, text]);
+    pairs.push([key, rule.json ? phraseJson(text, LABELS[key]) : text]);
   }
   return pairs;
 }
