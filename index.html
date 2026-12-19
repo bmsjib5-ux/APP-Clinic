@@ -82,6 +82,19 @@ main:has(#queue) .pagehead{display:flex;justify-content:space-between;align-item
 main:has(#queue) .pagehead h1{font-size:1.45rem;border:0;margin:0;padding:0}
 main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
 .fit table.data th{white-space:nowrap}
+@media (min-width:861px){
+  nav#nav{height:0;min-height:100%;overflow-y:auto}
+  #tl table.data{table-layout:fixed}
+  #tl table.data th{white-space:nowrap;overflow:hidden}
+  #tl table.data th .sortbtn{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+  #tl table.data td.clip{max-width:none}
+  #tl table.data th.c-act{width:8.6rem}
+  #tl table.data th.c-number,#tl table.data th.c-integer{width:7%}
+  #tl table.data th.c-datetime{width:11rem}
+  #tl table.data th.c-date{width:8rem}
+  #tl table.data th.c-select,#tl table.data th.c-bool{width:11.2rem}
+  #tl table.data td{overflow:hidden;text-overflow:ellipsis}
+}
 @media (min-width:861px){#queue td.nm{white-space:nowrap}#queue td.clip{max-width:0;width:100%}}
 
 .stat{background:#fff;border:1px solid var(--line);border-top:3px solid var(--pri);border-radius:var(--radius);padding:.7rem 1rem}
@@ -173,6 +186,7 @@ main:has(.fit .tablewrap){padding-bottom:.8rem}
 .billhead h2{margin:0}
 .subrow{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
 .bill tr.sub .btn.small{min-height:2.1rem;padding:.15rem .75rem;font-weight:600}
+@media (min-width:861px) and (max-height:800px){main .steps{display:none}}
 @media (min-width:1101px) and (max-height:860px){main:has(.billgrid) .steps{display:none}}
 @media (min-width:1101px) and (max-width:1500px){.billside .grand b{font-size:1.45rem}.billside .grand{font-size:1rem}}
 @media (min-width:1101px) and (max-height:860px){main:has(.twocol) .steps{display:none}}
@@ -278,6 +292,7 @@ main:has(.fit .tablewrap){padding-bottom:.8rem}
 .setgrid .preview .receipt{max-width:100%}
 .fieldgroup{border:0;padding:0;margin:0 0 .4rem}
 .setcards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:1rem}
+@media (min-width:861px){.setcards{grid-template-columns:repeat(2,minmax(0,1fr))}.setcard{padding:1rem 1.2rem}}
 .setcard{display:flex;align-items:center;gap:1rem;width:100%;height:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem;font:inherit;color:var(--ink);cursor:pointer}
 .setcard:hover{border-color:var(--pri);background:var(--pri-l)}
 .setcard:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
@@ -555,7 +570,7 @@ function fmtCell(f,v){
   if(f.t==='bool')return v?`<span class="badge bp">${esc(f.yes||'ใช่')}</span>`:`<span class="badge bn">${esc(f.no||'ไม่ใช่')}</span>`;
   if(v==null||v==='')return '-';
   if(f.t==='date')return thDate(v);
-  if(f.t==='datetime')return thDT(v);
+  if(f.t==='datetime'){const t=String(v);return thDate(t)+(t.length>10?' '+t.slice(11,16)+' น.':'')}
   if(f.t==='number')return money(v);
   if(f.t==='ref')return esc(refText(f.ref,v));
   if(f.k==='status')return badge(v);
@@ -960,7 +975,7 @@ async function loadTable(t,fitted){
     const aria=k=>st.sort===k?(st.order==='asc'?'ascending':'descending'):'none';
     const arrow=k=>st.sort===k?(st.order==='asc'?' ▲':' ▼'):'';
     tl.innerHTML=`<div class="tablewrap"><table class="data"><caption class="sr-only">ตาราง${M.name}</caption>
-    <thead><tr>${cols.map(c=>`<th scope="col" aria-sort="${aria(c.k)}"><button type="button" class="sortbtn" data-sort="${c.k}">${esc(c.l)}${arrow(c.k)}</button></th>`).join('')}<th scope="col">จัดการ</th></tr></thead>
+    <thead><tr>${cols.map(c=>`<th scope="col" class="c-${c.t}" aria-sort="${aria(c.k)}"><button type="button" class="sortbtn" data-sort="${c.k}" title="${esc(c.l)}">${esc(c.l)}${arrow(c.k)}</button></th>`).join('')}<th scope="col" class="c-act">จัดการ</th></tr></thead>
     <tbody>${d.rows.map(r=>`<tr>${cols.map(c=>`<td data-label="${esc(c.l)}" class="${c.t==='number'?'num':'clip'}">${fmtCell(c,r[c.k])}</td>`).join('')}
       <td data-label="จัดการ" class="actions"><button type="button" class="btn small" data-e="${r.id}">แก้ไข</button><button type="button" class="btn small danger" data-d="${r.id}">ลบ</button></td></tr>`).join('')}</tbody></table></div>
     <div class="pager"><span>หน้า ${page} จาก ${pages} · ทั้งหมด ${d.total} รายการ</span>
