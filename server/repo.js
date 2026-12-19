@@ -41,17 +41,28 @@ function createTableSql(db, t) {
 }
 
 // Creates missing tables, then adds columns that the schema gained after a
-// table was created (always nullable, so existing rows stay valid).
+// table was created (always nullable, so existing rows stay valid), and
+// drops NOT NULL from columns the schema no longer requires.
 async function ensureTables(db, schema) {
   for (const name of tableOrder(schema)) {
     const t = schema.get(name);
     await db.query(createTableSql(db, t));
-    const have = new Set((await db.query(
+    const existing = (await db.query(
       db.dialect === 'pg'
-        ? 'SELECT column_name AS c FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ?'
-        : 'SELECT COLUMN_NAME AS c FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ?',
+        ? 'SELECT column_name AS c, is_nullable AS n FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ?'
+        : 'SELECT COLUMN_NAME AS c, IS_NULLABLE AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ?',
       [name]
-    )).rows.map(r => r.c));
+    )).rows;
+    const have = new Set(existing.map(r => r.c));
+    // A column the schema no longer requires loses its NOT NULL, so rows
+    // saved in steps (e.g. a visit before the doctor's diagnosis) are allowed.
+    for (const r of existing) {
+      const c = t.columns.get(r.c);
+      if (!c || c.required || r.n !== 'NO') continue;
+      await db.query(db.dialect === 'pg'
+        ? `ALTER TABLE ${db.quote(name)} ALTER COLUMN ${db.quote(c.name)} DROP NOT NULL`
+        : `ALTER TABLE ${db.quote(name)} MODIFY ${db.quote(c.name)} ${columnType(db.dialect, c.type)} NULL`);
+    }
     for (const c of t.columns.values()) {
       if (have.has(c.name)) continue;
       await db.query(`ALTER TABLE ${db.quote(name)} ADD COLUMN ${db.quote(c.name)} ${columnType(db.dialect, c.type)}`);

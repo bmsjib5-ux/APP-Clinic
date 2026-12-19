@@ -133,7 +133,7 @@
         },
         {
           "name": "symptoms",
-          "label": "อาการสำคัญ",
+          "label": "อาการสำคัญ (CC)",
           "type": "longtext",
           "required": true
         },
@@ -145,14 +145,12 @@
         {
           "name": "diagnosis",
           "label": "การวินิจฉัย",
-          "type": "text",
-          "required": true
+          "type": "text"
         },
         {
           "name": "service_fee",
           "label": "ค่าบริการแพทย์ (บาท)",
-          "type": "number",
-          "required": true
+          "type": "number"
         },
         {
           "name": "status",
@@ -168,6 +166,56 @@
         {
           "name": "note",
           "label": "หมายเหตุ / นัดครั้งถัดไป",
+          "type": "longtext"
+        },
+        {
+          "name": "weight",
+          "label": "น้ำหนัก (กก.)",
+          "type": "number"
+        },
+        {
+          "name": "height",
+          "label": "ส่วนสูง (ซม.)",
+          "type": "number"
+        },
+        {
+          "name": "temperature",
+          "label": "อุณหภูมิ (°C)",
+          "type": "number"
+        },
+        {
+          "name": "bp",
+          "label": "ความดันโลหิต (BP)",
+          "type": "text"
+        },
+        {
+          "name": "pulse",
+          "label": "ชีพจร (ครั้ง/นาที)",
+          "type": "integer"
+        },
+        {
+          "name": "resp_rate",
+          "label": "อัตราการหายใจ (ครั้ง/นาที)",
+          "type": "integer"
+        },
+        {
+          "name": "hpi",
+          "label": "ประวัติการเจ็บป่วยปัจจุบัน (HPI)",
+          "type": "longtext"
+        },
+        {
+          "name": "pmh",
+          "label": "ประวัติการเจ็บป่วยในอดีต (PMH)",
+          "type": "longtext"
+        },
+        {
+          "name": "nursing_note",
+          "label": "บันทึกการพยาบาล",
+          "type": "longtext"
+        },
+        {
+          "name": "physical_exam",
+          "label": "การตรวจร่างกาย (PE)",
           "type": "longtext"
         }
       ],

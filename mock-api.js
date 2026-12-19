@@ -9,7 +9,7 @@
  */
 (function () {
   'use strict';
-  const STORE_KEY = 'clinic-demo-v1';
+  const STORE_KEY = 'clinic-demo-v2'; // v2: visits gained screening fields
   const realFetch = window.fetch.bind(window);
 
   const seed = () => window.ClinicSampleData.buildSampleData();

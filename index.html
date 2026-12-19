@@ -355,6 +355,35 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
 #ffields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 1.3rem;align-items:start}
 #ffields .field{margin-bottom:.7rem}
 #ffields textarea{min-height:3.8rem}
+#ffields.vform{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 1.4rem}
+.vsec{border:1px solid var(--line);border-radius:var(--radius);padding:.4rem 1rem .1rem;margin:0;min-width:0}
+.vsec legend{font-weight:800;color:var(--pri-d);font-size:1.05rem;padding:0 .4rem}
+.vsec1{background:#f7fafc}
+.mute{color:var(--mute)}
+.vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 .9rem}
+.vsec2 .vgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.vgrid .w2{grid-column:span 2}
+.vsec2 .vgrid .w2{grid-column:1/-1}
+#ffields.vform .field{margin-bottom:.45rem}
+#ffields.vform .hint{font-size:.82rem;margin-top:.1rem}
+#ffields.vform textarea{min-height:3.2rem}
+#ffields.vform .vsec2 #f_physical_exam{min-height:7rem}
+output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;border:1px dashed var(--line);border-radius:var(--radius);background:#fff;font-weight:700;color:var(--pri-d)}
+@media (max-width:1100px){#ffields.vform{grid-template-columns:1fr}.vsec{margin-bottom:.8rem}}
+@media (min-width:1101px) and (max-height:860px){
+  #fdlg{max-height:98vh}
+  #fdlg .dlg-body{padding-top:.5rem}
+  #ffields.vform .err:empty{display:none}
+  #fdlg .dlg-foot{padding:.45rem 1.3rem}
+  #fdlg .dlg-foot .btn.big{min-height:2.8rem}
+  #ffields.vform .field{margin-bottom:.25rem}
+  #ffields.vform .field>label,#ffields.vform .field .lbl{margin-bottom:.15rem}
+  #ffields.vform textarea{min-height:2.5rem}
+  #ffields.vform .vsec2 #f_physical_exam{min-height:5rem}
+  #ffields.vform input,#ffields.vform select,#ffields.vform output.calc{min-height:2.5rem;padding-top:.2rem;padding-bottom:.2rem}
+  .vsec{padding:.1rem .9rem 0}
+}
+@media (max-width:600px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .formalert:empty{display:none}
 .dlg-foot{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap;padding:.7rem 1.3rem;border-top:1px solid var(--line);background:#f6f9fb;position:sticky;bottom:0}
 .field{margin-bottom:1rem}
@@ -470,15 +499,25 @@ const F={
     {k:'default_usage',l:'วิธีใช้มาตรฐาน',t:'text',hint:'เช่น ครั้งละ 1 เม็ด วันละ 3 ครั้ง'},
     {k:'warning',l:'คำเตือน',t:'text'},
     {k:'stock_qty',l:'จำนวนคงเหลือ',t:'integer'}],
+  // g:1 = ซักประวัติ / บันทึกการพยาบาล (nurse), g:2 = ตรวจร่างกายและวินิจฉัย (doctor)
   visits:[
-    {k:'patient_id',l:'ผู้ป่วย',t:'ref',ref:'patients',r:1},
-    {k:'visit_date',l:'วันเวลาที่ตรวจ',t:'datetime',r:1},
-    {k:'symptoms',l:'อาการสำคัญ',t:'longtext',r:1},
-    {k:'vital_signs',l:'สัญญาณชีพ',t:'text',hint:'เช่น BP 120/80, T 37.0, P 80'},
-    {k:'diagnosis',l:'การวินิจฉัย',t:'text',r:1},
-    {k:'service_fee',l:'ค่าบริการแพทย์ (บาท)',t:'number',r:1},
-    {k:'status',l:'สถานะ',t:'select',o:STATUSES,r:1},
-    {k:'note',l:'หมายเหตุ / นัดครั้งถัดไป',t:'longtext'}],
+    {k:'patient_id',l:'ผู้ป่วย',t:'ref',ref:'patients',r:1,g:1,w:2},
+    {k:'visit_date',l:'วันเวลาที่ตรวจ',t:'datetime',r:1,g:1,w:2},
+    {k:'weight',l:'น้ำหนัก (กก.)',t:'number',g:1},
+    {k:'height',l:'ส่วนสูง (ซม.)',t:'number',g:1},
+    {k:'temperature',l:'อุณหภูมิ (°C)',t:'number',g:1},
+    {k:'bp',l:'ความดัน (BP)',t:'text',g:1,ph:'120/80'},
+    {k:'pulse',l:'ชีพจร (/นาที)',t:'integer',g:1},
+    {k:'resp_rate',l:'หายใจ (/นาที)',t:'integer',g:1},
+    {k:'symptoms',l:'อาการสำคัญ (CC)',t:'longtext',r:1,g:1,w:2},
+    {k:'hpi',l:'ประวัติปัจจุบัน (HPI)',t:'longtext',g:1,w:2},
+    {k:'pmh',l:'ประวัติอดีต (PMH)',t:'longtext',g:1,w:2},
+    {k:'nursing_note',l:'บันทึกการพยาบาล',t:'longtext',g:1,w:2},
+    {k:'physical_exam',l:'การตรวจร่างกาย (PE)',t:'longtext',g:2,w:2},
+    {k:'diagnosis',l:'การวินิจฉัย',t:'text',g:2,w:2,dr:1},
+    {k:'service_fee',l:'ค่าบริการแพทย์ (บาท)',t:'number',g:2,dr:1},
+    {k:'status',l:'สถานะ',t:'select',o:STATUSES,r:1,g:2},
+    {k:'note',l:'หมายเหตุ / นัดครั้งถัดไป',t:'longtext',g:2,w:2}],
   prescriptions:[
     {k:'visit_id',l:'การตรวจ',t:'ref',ref:'visits',r:1},
     {k:'medicine_id',l:'ยา',t:'ref',ref:'medicines',r:1},
@@ -700,8 +739,16 @@ function patientBanner(p,v){
   return `<section class="card" aria-label="ข้อมูลผู้ป่วย">
     <div class="pname">${esc(p.full_name)}</div>
     <div class="pmeta">HN ${esc(p.hn)} · ${esc(p.gender||'')}${p.birth_date?' · อายุ '+ageOf(p.birth_date):''}${p.phone?' · โทร '+esc(p.phone):''}</div>
-    ${v?`<div class="pmeta">ตรวจเมื่อ ${thDT(v.visit_date)} · วินิจฉัย: <b>${esc(v.diagnosis)}</b> · ${badge(v.status)}</div>`:''}
+    ${v?`<div class="pmeta">ตรวจเมื่อ ${thDT(v.visit_date)} · วินิจฉัย: <b>${esc(v.diagnosis||'-')}</b> · ${badge(v.status)}</div>`:''}
     ${allergyBox(p)}</section>`;
+}
+// "BP 120/80 · T 37.0 · P 80 · RR 20 · BW 60 กก. · BMI 22.5"; old visits keep their free text.
+function vitalsText(v){
+  const n=(x,d)=>x==null||x===''?null:Number(x).toFixed(d);
+  const b=bmiOf(v.weight,v.height);
+  const parts=[v.bp&&'BP '+v.bp,n(v.temperature,1)&&'T '+n(v.temperature,1),v.pulse!=null&&'P '+v.pulse,v.resp_rate!=null&&'RR '+v.resp_rate,
+    v.weight!=null&&'BW '+Number(v.weight)+' กก.',v.height!=null&&'สูง '+Number(v.height)+' ซม.',b&&'BMI '+b].filter(Boolean);
+  return parts.length?parts.join(' · '):(v.vital_signs||'');
 }
 async function renderPatient(m,id){
   m.innerHTML=LOADING;
@@ -722,10 +769,11 @@ async function renderPatient(m,id){
   <section class="vhist" aria-labelledby="vhh"><h2 id="vhh">ประวัติการตรวจ (${vs.total} ครั้ง)</h2>
   <div id="vlist" class="fitcol">${vs.rows.length?vs.rows.map(v=>`<article class="card visit">
     <div class="vhead"><h3>${thDT(v.visit_date)}</h3>${badge(v.status)}</div>
-    <dl><dt>อาการสำคัญ</dt><dd>${esc(v.symptoms)}</dd>
-    <dt>สัญญาณชีพ</dt><dd>${esc(v.vital_signs||'-')}</dd>
-    <dt>การวินิจฉัย</dt><dd><b>${esc(v.diagnosis)}</b></dd>
-    <dt>ค่าบริการแพทย์</dt><dd>${money(v.service_fee)} บาท</dd>
+    <dl><dt>สัญญาณชีพ</dt><dd>${esc(vitalsText(v)||'-')}</dd>
+    <dt>อาการสำคัญ (CC)</dt><dd>${esc(v.symptoms)}</dd>
+    ${[['hpi','HPI'],['pmh','PMH'],['nursing_note','บันทึกการพยาบาล'],['physical_exam','ตรวจร่างกาย (PE)']].map(([k,l])=>v[k]?`<dt>${l}</dt><dd>${esc(v[k])}</dd>`:'').join('')}
+    <dt>การวินิจฉัย</dt><dd>${v.diagnosis?`<b>${esc(v.diagnosis)}</b>`:'<span class="mute">รอแพทย์ตรวจ</span>'}</dd>
+    <dt>ค่าบริการแพทย์</dt><dd>${v.service_fee==null?'-':money(v.service_fee)+' บาท'}</dd>
     ${v.note?`<dt>หมายเหตุ/นัด</dt><dd>${esc(v.note)}</dd>`:''}</dl>
     <div class="btnrow"><button type="button" class="btn small" data-ev="${v.id}">แก้ไข</button>
     <button type="button" class="btn small" data-st="${v.id}">สั่งยา / ฉลากยา</button>
@@ -755,7 +803,7 @@ async function renderPicker(m,mode){
     if(!d.rows.length){pl.innerHTML=emptyHTML(`ไม่มีผู้ป่วยในสถานะ “${esc(st)}”`);return}
     pl.innerHTML=`<ul class="cards">${d.rows.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};return `<li><button type="button" class="vrow" data-v="${v.id}">
       <span class="pname">${esc(p.full_name||'ผู้ป่วย #'+v.patient_id)} ${badge(v.status)}</span>
-      <span class="pmeta">HN ${esc(p.hn||'-')} · ${thDT(v.visit_date)} · วินิจฉัย: ${esc(v.diagnosis)}</span>
+      <span class="pmeta">HN ${esc(p.hn||'-')} · ${thDT(v.visit_date)} · วินิจฉัย: ${esc(v.diagnosis||'-')}</span>
       ${p.drug_allergy?`<span class="allergy-tag">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}</button></li>`}).join('')}</ul>
       ${d.total>d.rows.length?`<p>แสดง ${d.rows.length} จาก ${d.total} รายการล่าสุด</p>`:''}`;
     pl.querySelectorAll('.vrow').forEach(b=>b.onclick=()=>go(mode,{vid:b.dataset.v}));
@@ -1015,7 +1063,7 @@ async function delRow(t,r,title,after){
 /* ---------- form dialog ---------- */
 let formCtx=null;
 function fieldHTML(f,v){
-  const id='f_'+f.k,req=f.r?' <span class="req">(จำเป็น)</span>':'';
+  const id='f_'+f.k,req=f.r?' <span class="req">(จำเป็น)</span>':f.dr?' <span class="req">(จำเป็นเมื่อตรวจแล้ว)</span>':'';
   const ra=f.r?' aria-required="true"':'';const hint=f.hint?`<p class="hint" id="h_${f.k}">${esc(f.hint)}</p>`:'';
   const db=`aria-describedby="e_${f.k}${f.hint?' h_'+f.k:''}"`;
   let inp;
@@ -1028,9 +1076,26 @@ function fieldHTML(f,v){
     case 'number':inp=`<input id="${id}" name="${f.k}" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(v??'')}"${ra} ${db}>`;break;
     case 'integer':inp=`<input id="${id}" name="${f.k}" type="number" step="1" min="0" inputmode="numeric" value="${esc(v??'')}"${ra} ${db}>`;break;
     case 'bool':return `<div class="field"><label class="checkline"><input id="${id}" name="${f.k}" type="checkbox" ${v?'checked':''}> ${esc(f.l)}</label></div>`;
-    default:inp=`<input id="${id}" name="${f.k}" type="${f.tel?'tel':'text'}" ${f.tel?'inputmode="tel"':''} value="${esc(v??'')}"${ra} ${db} autocomplete="off">`;
+    default:inp=`<input id="${id}" name="${f.k}" type="${f.tel?'tel':'text'}" ${f.tel?'inputmode="tel"':''}${f.ph?` placeholder="${esc(f.ph)}"`:''} value="${esc(v??'')}"${ra} ${db} autocomplete="off">`;
   }
-  return `<div class="field${f.t==='longtext'?' wide':''}"><label for="${id}">${esc(f.l)}${req}</label>${inp}${hint}<p class="err" id="e_${f.k}"></p></div>`;
+  return `<div class="field${f.t==='longtext'?' wide':''}${f.w?' w'+f.w:''}"><label for="${id}">${esc(f.l)}${req}</label>${inp}${hint}<p class="err" id="e_${f.k}"></p></div>`;
+}
+// Visit form: nurse screening on the left, the doctor's part on the right.
+function visitFormHTML(vals){
+  const sec=(g,title)=>`<fieldset class="vsec vsec${g}"><legend>${title}</legend><div class="vgrid">${F.visits.filter(f=>f.g===g).map(f=>
+    fieldHTML(f,vals[f.k])+(f.k==='height'?`<div class="field"><span class="lbl">BMI</span><output id="f_bmi" class="calc" for="f_weight f_height" aria-live="polite">-</output><p class="err"></p></div>`:'')).join('')}</div></fieldset>`;
+  return sec(1,'1. ซักประวัติ / บันทึกการพยาบาล')+sec(2,'2. ตรวจร่างกายและวินิจฉัย');
+}
+function bmiOf(w,h){w=parseFloat(w);h=parseFloat(h)/100;return w>0&&h>0?(w/(h*h)).toFixed(1):''}
+function bmiLabel(b){b=parseFloat(b);return !b?'':b<18.5?'ผอม':b<23?'ปกติ':b<25?'ท้วม':b<30?'อ้วน':'อ้วนมาก'}
+function wireVisitForm(form,isNew){
+  const E=form.elements;
+  const bmi=()=>{const b=bmiOf(E.weight.value,E.height.value);$('#f_bmi').textContent=b?`${b} (${bmiLabel(b)})`:'-'};
+  E.weight.addEventListener('input',bmi);E.height.addEventListener('input',bmi);bmi();
+  // PMH starts from the patient's chronic diseases; it follows a change of patient until someone types in it.
+  let auto=isNew&&!E.pmh.value.trim();
+  const fill=()=>{if(!auto)return;const p=REF.patients.get(Number(E.patient_id.value));E.pmh.value=p&&p.chronic_disease?p.chronic_disease:''};
+  E.pmh.addEventListener('input',()=>{auto=false});E.patient_id.addEventListener('change',fill);fill();
 }
 async function openForm(t,row,defs={},after){
   const fields=F[t];
@@ -1040,8 +1105,10 @@ async function openForm(t,row,defs={},after){
   formCtx={t,row,after};
   $('#fdlgTitle').textContent=(row?'แก้ไข':'เพิ่ม')+META[t].name;
   $('#falert').innerHTML='';
-  $('#ffields').innerHTML=fields.map(f=>fieldHTML(f,vals[f.k])).join('');
+  const ff=$('#ffields');ff.classList.toggle('vform',t==='visits');
+  ff.innerHTML=t==='visits'?visitFormHTML(vals):fields.map(f=>fieldHTML(f,vals[f.k])).join('');
   const form=$('#fform');
+  if(t==='visits')wireVisitForm(form,!row);
   if(t==='prescriptions'){
     const sel=form.elements.medicine_id,use=form.elements.usage_instruction;
     sel.addEventListener('change',()=>{const md=REF.medicines.get(Number(sel.value));if(md&&md.default_usage&&!use.value.trim())use.value=md.default_usage});
@@ -1080,6 +1147,10 @@ $('#fform').addEventListener('submit',async e=>{
       if(msg){el.setAttribute('aria-invalid','true');$('#e_'+f.k).textContent=msg;bad.push(el)}
     }
     data[f.k]=v;
+  }
+  // The doctor's part is required only once the visit leaves "รอตรวจ" (the nurse saves first).
+  if(t==='visits'&&data.status&&data.status!==STATUSES[0])for(const f of F.visits.filter(f=>f.dr&&data[f.k]==null)){
+    const el=form.elements[f.k];el.setAttribute('aria-invalid','true');$('#e_'+f.k).textContent=`กรุณากรอก “${f.l}” ก่อนเปลี่ยนสถานะเป็น “${data.status}”`;bad.push(el);
   }
   if(bad.length){$('#falert').innerHTML=errHTML(`กรุณาตรวจสอบข้อมูล ${bad.length} ช่องที่มีเครื่องหมายสีแดง`);bad[0].focus();return}
   const btn=$('#fsave');btn.disabled=true;btn.textContent='กำลังบันทึก...';

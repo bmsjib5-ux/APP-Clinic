@@ -298,3 +298,43 @@ test('ensureTables adds a column the schema gained after the table was made', as
     await db.query(`DROP TABLE IF EXISTS ${db.quote(name)}`);
   }
 });
+
+// ---------- nurse screening, then doctor ----------
+test('visits: nurse saves screening without a diagnosis; the doctor adds it later', async () => {
+  const p = await call('POST', 'api/patients', { hn: 'TEST-SCR-' + Date.now(), full_name: 'ทดสอบ ซักประวัติ', gender: 'หญิง' });
+  created.push(['patients', p.data.id]);
+  const v = await call('POST', 'api/visits', {
+    patient_id: p.data.id, visit_date: '2026-12-19 09:00:00', symptoms: 'ไข้ 2 วัน', status: 'รอตรวจ',
+    weight: 58.5, height: 160, temperature: 38.2, bp: '120/80', pulse: 96, resp_rate: 20,
+    hpi: 'ไข้สูง หนาวสั่น', pmh: 'ความดันโลหิตสูง', nursing_note: 'เช็ดตัวลดไข้'
+  });
+  assert.equal(v.status, 201, JSON.stringify(v.data));
+  created.push(['visits', v.data.id]);
+  assert.equal(v.data.diagnosis, null);
+  assert.equal(v.data.service_fee, null);
+  assert.equal(v.data.weight, 58.5);
+  assert.equal(v.data.temperature, 38.2);
+  assert.equal(v.data.bp, '120/80');
+  assert.equal(v.data.pulse, 96);
+  assert.equal(v.data.hpi, 'ไข้สูง หนาวสั่น');
+
+  const d = await call('PUT', `api/visits/${v.data.id}`, { physical_exam: 'คอแดง ทอนซิลโต', diagnosis: 'ต่อมทอนซิลอักเสบ', service_fee: 200, status: 'ตรวจแล้ว รอจ่ายยา' });
+  assert.equal(d.status, 200);
+  assert.equal(d.data.physical_exam, 'คอแดง ทอนซิลโต');
+  assert.equal(d.data.diagnosis, 'ต่อมทอนซิลอักเสบ');
+  assert.equal(d.data.nursing_note, 'เช็ดตัวลดไข้');
+});
+
+test('ensureTables drops NOT NULL from a column the schema no longer requires', async () => {
+  const name = 'zz_nullable_test';
+  const t = req => new Map([[name, { name, pk: 'id', columns: new Map([['a', { name: 'a', type: 'text', required: req }]]) }]]);
+  await db.query(`DROP TABLE IF EXISTS ${db.quote(name)}`);
+  try {
+    await repo.ensureTables(db, t(true));
+    await assert.rejects(db.query(`INSERT INTO ${db.quote(name)} (${db.quote('a')}) VALUES (NULL)`));
+    await repo.ensureTables(db, t(false));
+    await db.query(`INSERT INTO ${db.quote(name)} (${db.quote('a')}) VALUES (NULL)`);
+  } finally {
+    await db.query(`DROP TABLE IF EXISTS ${db.quote(name)}`);
+  }
+});
