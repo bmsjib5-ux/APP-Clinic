@@ -85,16 +85,19 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
 @media (min-width:861px){
   nav#nav{height:0;min-height:100%;overflow-y:auto}
   #tl table.data{table-layout:fixed}
-  #tl table.data th{white-space:nowrap;overflow:hidden}
-  #tl table.data th .sortbtn{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+  /* headings wrap to a second line rather than lose their unit, e.g. "ราคาต่อหน่วย (บาท)" */
+  #tl table.data th{white-space:normal;overflow:hidden;vertical-align:bottom}
+  #tl table.data th .sortbtn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:100%;overflow:hidden;white-space:normal;text-align:left;line-height:1.25;overflow-wrap:break-word;font-size:.9em}
   #tl table.data td.clip{max-width:none}
   #tl table.data th.c-act{width:8.6rem}
-  #tl table.data th.c-number,#tl table.data th.c-integer{width:7%}
+  #tl table.data th.c-number,#tl table.data th.c-integer{width:max(7.5%,5.4rem)}
   #tl table.data th.c-datetime{width:11rem}
   #tl table.data th.c-date{width:8rem}
-  #tl table.data th.c-select,#tl table.data th.c-bool{width:11.2rem}
+  #tl table.data th.c-select,#tl table.data th.c-bool{width:8.6rem}
   #tl table.data td{overflow:hidden;text-overflow:ellipsis}
 }
+/* below 1700px the payment breakdown columns go; the net total, the edit form and the receipt keep them */
+@media (min-width:861px) and (max-width:1699px){#tl table.t-payments :is(.k-medicine_total,.k-service_total,.k-other_total,.k-discount){display:none}}
 @media (min-width:861px){#queue td.nm{white-space:nowrap}#queue td.clip{max-width:0;width:100%}}
 
 .stat{background:#fff;border:1px solid var(--line);border-top:3px solid var(--pri);border-radius:var(--radius);padding:.7rem 1rem}
@@ -158,7 +161,7 @@ table.data td.clip{max-width:18rem}
 .fit table.data th,.fit table.data td{padding:.3rem .6rem;vertical-align:middle}
 .fit table.data td.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fit table.data .btn.small{min-height:2.1rem;padding:.15rem .75rem}
-table.data tbody tr.grp th{background:#e6eef5;color:var(--pri-d);font-weight:800;border-top:2px solid var(--pri);border-bottom:1px solid var(--line-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.data tbody tr.grp th{padding-top:.2rem;padding-bottom:.2rem;line-height:1.3;background:#e6eef5;color:var(--pri-d);font-weight:800;border-top:2px solid var(--pri);border-bottom:1px solid var(--line-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 table.data tr.grp .hn{display:inline-block;background:var(--pri-d);color:#fff;border-radius:4px;padding:0 .45rem;margin-right:.35rem;font-size:.88rem}
 table.data tr.grp .grpn{font-weight:600;color:var(--mute);font-size:.85rem;margin-left:.4rem}
 .fit table.data .sortbtn{padding-top:.2rem;padding-bottom:.2rem}
@@ -190,6 +193,19 @@ main:has(.fit .tablewrap){padding-bottom:.8rem}
 .subrow{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
 .bill tr.sub .btn.small{min-height:2.1rem;padding:.15rem .75rem;font-weight:600}
 @media (min-width:861px) and (max-height:800px){main .steps{display:none}}
+/* short screens (a 1366x768 laptop's browser is about 657px tall): a slimmer page top leaves room for rows */
+@media (min-width:861px) and (max-height:720px){
+  main{padding-top:.8rem}
+  .tablehead{margin-bottom:.5rem;padding-bottom:.25rem}
+  .tablehead h1{font-size:1.35rem}
+  .toolbar{margin-bottom:.6rem;align-items:center}
+  .toolbar .sortsel{flex-direction:row;align-items:center;gap:.4rem}
+  .tsearch input,.toolbar select{min-height:2.6rem;padding-top:.3rem;padding-bottom:.3rem}
+  .toolbar .btn{min-height:2.6rem}
+  main>h1{margin-bottom:.6rem}
+  .setcards{gap:.6rem}
+  main .setcard{padding:.65rem 1rem}
+}
 @media (min-width:1101px) and (max-height:860px){main:has(.billgrid) .steps{display:none}}
 @media (min-width:1101px) and (max-width:1500px){.billside .grand b{font-size:1.45rem}.billside .grand{font-size:1rem}}
 @media (min-width:1101px) and (max-height:860px){main:has(.twocol) .steps{display:none}}
@@ -384,7 +400,7 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
 .vnote legend{font-size:1.25rem}
 .vdoc{border-color:#8fbf8c}
 .vdoc legend{color:#2f6a2c}
-.vnote .field{flex:1;display:flex;flex-direction:column;margin-bottom:.3rem!important}
+.vnote .field{flex:1;display:flex;flex-direction:column;min-height:0;margin-bottom:.3rem!important}
 .vnote textarea{flex:1;min-height:6rem!important}
 .mute{color:var(--mute)}
 .vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 .9rem}
@@ -405,6 +421,7 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
 #ffields.vform input,#ffields.vform select,#ffields.vform output.calc{min-height:2.5rem;padding-top:.2rem;padding-bottom:.2rem}
 output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;border:1px dashed var(--line);border-radius:var(--radius);background:#fff;font-weight:700;color:var(--pri-d)}
 .vprevbtn[hidden]{display:none!important}
+.lshort{display:none}
 @media (min-width:1500px){#ffields.vform.has3{grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1fr)}}
 /* with section 3 the columns keep to the screen height; a long drug list scrolls inside its own box */
 @media (min-width:1101px){#ffields.vform.has3{grid-template-rows:minmax(0,1fr)}#ffields.has3 .vcol{min-height:0}#ffields.has3 .rxwrap{flex:1 1 0;min-height:4.5rem}}
@@ -482,11 +499,24 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   .vsec1 .vgrid>.field:not(.w2) input,.vsec1 #f_bmi{padding-left:.4rem;padding-right:.3rem;font-size:.92rem}
   .vsec1 #f_bmi{font-size:.8rem;line-height:1.15}
   .vsec1 .vgrid>.field:not(.w2)>label,.vsec1 .vgrid>.field:not(.w2) .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}
+  #ffields:not(.has3) .lshort{display:inline}
+  #ffields:not(.has3) .lfull{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   #ffields.vform .vright textarea{height:3rem}
   .setcard .d{display:none}
+  /* phrase chips keep to two rows and scroll inside, so the note box keeps its room */
+  .vnote textarea{min-height:3.6rem!important}
+  .vnote .qp{flex:none;max-height:4.6rem;overflow-y:auto;align-content:flex-start}
 }
-/* 1101-1499px wide with section 3: three narrower columns, screening back to 4 boxes a row */
-@media (min-width:1101px) and (max-width:1499px){
+/* very short (a 1366x768 laptop's browser is about 1366x657): diagnosis, fee, status and note on one row */
+@media (min-width:1101px) and (max-height:700px){
+  #ffields:not(.has3) .vsec2 .vgrid{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.5fr)}
+  #ffields:not(.has3) .vsec2 .vgrid>.w2{grid-column:auto}
+  #ffields:not(.has3) .vsec2 #f_note{height:2.5rem;min-height:2.5rem}
+  #ffields.vform .field>label,#ffields.vform .field .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+/* 1101-1499px wide, or wider but short (1536x730 = a 1920 laptop at 125%), with section 3:
+   three narrower columns, screening back to 4 boxes a row */
+@media (min-width:1101px) and (max-width:1499px),(min-width:1500px) and (max-height:860px){
   #ffields.vform.has3{grid-template-columns:minmax(0,.72fr) minmax(0,1.18fr) minmax(0,1fr);gap:0 .7rem}
   #ffields.has3 .vsec{padding-left:.65rem;padding-right:.65rem}
   #ffields.has3 .vsec1 .vgrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto auto minmax(2.6rem,1fr) minmax(2.6rem,1fr);gap:0 .5rem}
@@ -517,6 +547,8 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   #ffields.has3 .rxwrap{min-height:3.5rem}
   #ffields.has3 .rxadd select,#ffields.has3 .rxadd input,#ffields.has3 .rxadd .btn.small{min-height:2.1rem}
   #ffields.has3 .vrxmsg{margin:.1rem 0}
+  #ffields.has3 .lshort{display:inline}
+  #ffields.has3 .lfull{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 @media (max-width:600px){.vgrid,.vsec2 .vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.vsec2 .vgrid>.field:first-child{grid-column:1/-1}.vsec legend{font-size:1rem}}
 .formalert:empty{display:none}
@@ -632,55 +664,55 @@ const F={
     {k:'drug_name',l:'ชื่อยา',t:'text',r:1},
     {k:'strength',l:'ความแรง',t:'text',hint:'เช่น 500 มก.'},
     {k:'unit',l:'หน่วย',t:'select',o:['เม็ด','แคปซูล','ขวด','หลอด','ซอง'],r:1},
-    {k:'price_per_unit',l:'ราคาต่อหน่วย (บาท)',t:'number',r:1},
+    {k:'price_per_unit',tl:'ราคา/หน่วย',l:'ราคาต่อหน่วย (บาท)',t:'number',r:1},
     {k:'default_usage',l:'วิธีใช้มาตรฐาน',t:'text',hint:'เช่น ครั้งละ 1 เม็ด วันละ 3 ครั้ง'},
     {k:'warning',l:'คำเตือน',t:'text'},
-    {k:'stock_qty',l:'จำนวนคงเหลือ',t:'integer'}],
+    {k:'stock_qty',tl:'คงเหลือ',l:'จำนวนคงเหลือ',t:'integer'}],
   // Visit form groups: nurse = บันทึกการพยาบาล, doc = บันทึกแพทย์ (left column);
   // s1 = ซักประวัติ, s2 = การวินิจฉัยของแพทย์ (right column).
   visits:[
     {k:'patient_id',l:'ผู้ป่วย',t:'ref',ref:'patients',r:1,g:'s1',w:2},
     {k:'visit_date',l:'วันเวลาที่ตรวจ',t:'datetime',r:1,g:'s1',w:2},
-    {k:'weight',l:'น้ำหนัก (กก.)',t:'number',g:'s1'},
-    {k:'height',l:'ส่วนสูง (ซม.)',t:'number',g:'s1'},
-    {k:'temperature',l:'อุณหภูมิ (°C)',t:'number',g:'s1'},
-    {k:'bp',l:'ความดัน (BP)',t:'text',g:'s1',ph:'120/80'},
-    {k:'pulse',l:'ชีพจร (/นาที)',t:'integer',g:'s1'},
-    {k:'resp_rate',l:'หายใจ (/นาที)',t:'integer',g:'s1'},
+    {k:'weight',l:'น้ำหนัก (กก.)',t:'number',g:'s1',sl:'นน. (กก.)'},
+    {k:'height',l:'ส่วนสูง (ซม.)',t:'number',g:'s1',sl:'สส. (ซม.)'},
+    {k:'temperature',l:'อุณหภูมิ (°C)',t:'number',g:'s1',sl:'T (°C)'},
+    {k:'bp',l:'ความดัน (BP)',t:'text',g:'s1',ph:'120/80',sl:'BP'},
+    {k:'pulse',l:'ชีพจร (/นาที)',t:'integer',g:'s1',sl:'PR'},
+    {k:'resp_rate',l:'หายใจ (/นาที)',t:'integer',g:'s1',sl:'RR'},
     {k:'symptoms',l:'อาการสำคัญ (CC)',t:'longtext',r:1,g:'s1',w:2},
     {k:'hpi',l:'ประวัติปัจจุบัน (HPI)',t:'longtext',g:'s1',w:2},
     {k:'pmh',l:'ประวัติอดีต (PMH)',t:'longtext',g:'s1',w:2},
     {k:'nursing_note',l:'บันทึกการพยาบาล',t:'longtext',g:'nurse',hl:1,ph:'พิมพ์ได้เลย เช่น นน 60, สส 150, T 37.2, BP 120/80, P 80, RR 20 แล้วช่องซักประวัติจะเติมให้เอง'},
     {k:'physical_exam',l:'การตรวจร่างกาย (PE)',t:'longtext',g:'doc',ph:'ใส่สัญญาณชีพในนี้ได้ เช่น BP 130/85, P 88 ช่องซักประวัติจะเติมให้เอง'},
     {k:'diagnosis',l:'การวินิจฉัย',t:'text',g:'s2',dr:1},
-    {k:'service_fee',l:'ค่าบริการแพทย์ (บาท)',fl:'ค่าแพทย์ (บาท)',t:'number',g:'s2',dr:1},
+    {k:'service_fee',tl:'ค่าแพทย์',l:'ค่าบริการแพทย์ (บาท)',fl:'ค่าแพทย์ (บาท)',t:'number',g:'s2',dr:1,sl:'ค่าแพทย์'},
     {k:'status',l:'สถานะ',t:'select',o:STATUSES,r:1,g:'s2'},
     {k:'note',l:'หมายเหตุ / นัดครั้งถัดไป',t:'longtext',g:'s2',w:2}],
   prescriptions:[
     {k:'visit_id',l:'การตรวจ',t:'ref',ref:'visits',r:1},
     {k:'medicine_id',l:'ยา',t:'ref',ref:'medicines',r:1},
     {k:'quantity',l:'จำนวน',t:'integer',r:1},
-    {k:'usage_instruction',l:'วิธีใช้ (พิมพ์บนฉลากยา)',t:'text',r:1,hint:'เลือกยาแล้วระบบจะเติมวิธีใช้มาตรฐานให้'},
+    {k:'usage_instruction',tl:'วิธีใช้',l:'วิธีใช้ (พิมพ์บนฉลากยา)',t:'text',r:1,hint:'เลือกยาแล้วระบบจะเติมวิธีใช้มาตรฐานให้'},
     {k:'meal_timing',l:'เวลาทาน',t:'select',o:['ก่อนอาหาร','หลังอาหาร','ก่อนนอน','เมื่อมีอาการ','ใช้ภายนอก']},
-    {k:'sticker_printed',l:'พิมพ์ฉลากแล้ว',t:'bool',yes:'พิมพ์แล้ว',no:'ยังไม่พิมพ์'}],
+    {k:'sticker_printed',tl:'พิมพ์ฉลาก',l:'พิมพ์ฉลากแล้ว',t:'bool',yes:'พิมพ์แล้ว',no:'ยังไม่พิมพ์'}],
   charge_items:[
     {k:'item_name',l:'ชื่อรายการ',t:'text',r:1,hint:'เช่น ค่าทำแผล ค่าฉีดยา ค่าใบรับรองแพทย์'},
-    {k:'price',l:'ราคาต่อหน่วย (บาท)',t:'number',r:1},
+    {k:'price',tl:'ราคา/หน่วย',l:'ราคาต่อหน่วย (บาท)',t:'number',r:1},
     {k:'unit',l:'หน่วย',t:'text',hint:'เช่น ครั้ง ฉบับ ชิ้น'},
-    {k:'active',l:'เปิดใช้งาน (แสดงให้เลือกตอนคิดเงิน)',t:'bool',yes:'ใช้งาน',no:'ปิดใช้'}],
+    {k:'active',tl:'เปิดใช้',l:'เปิดใช้งาน (แสดงให้เลือกตอนคิดเงิน)',t:'bool',yes:'ใช้งาน',no:'ปิดใช้'}],
   visit_charges:[
     {k:'visit_id',l:'การตรวจ',t:'ref',ref:'visits',r:1},
     {k:'charge_item_id',l:'รายการค่าใช้จ่าย',t:'ref',ref:'charge_items',r:1},
     {k:'quantity',l:'จำนวน',t:'integer',r:1},
-    {k:'unit_price',l:'ราคาต่อหน่วย (บาท)',t:'number',r:1,hint:'เลือกรายการแล้วระบบจะเติมราคาให้ แก้ได้ถ้าครั้งนี้คิดราคาอื่น'}],
+    {k:'unit_price',tl:'ราคา/หน่วย',l:'ราคาต่อหน่วย (บาท)',t:'number',r:1,hint:'เลือกรายการแล้วระบบจะเติมราคาให้ แก้ได้ถ้าครั้งนี้คิดราคาอื่น'}],
   payments:[
     {k:'visit_id',l:'การตรวจ',t:'ref',ref:'visits',r:1},
     {k:'receipt_no',l:'เลขที่ใบเสร็จ',t:'text',r:1},
-    {k:'medicine_total',l:'ค่ายา (บาท)',t:'number',r:1},
-    {k:'service_total',l:'ค่าบริการ (บาท)',t:'number',r:1},
-    {k:'other_total',l:'ค่าใช้จ่ายอื่น (บาท)',t:'number'},
-    {k:'discount',l:'ส่วนลด (บาท)',t:'number'},
-    {k:'grand_total',l:'ยอดรวมสุทธิ (บาท)',t:'number',r:1},
+    {k:'medicine_total',tl:'ค่ายา',l:'ค่ายา (บาท)',t:'number',r:1},
+    {k:'service_total',tl:'ค่าบริการ',l:'ค่าบริการ (บาท)',t:'number',r:1},
+    {k:'other_total',tl:'ค่าใช้จ่ายอื่น',l:'ค่าใช้จ่ายอื่น (บาท)',t:'number'},
+    {k:'discount',tl:'ส่วนลด',l:'ส่วนลด (บาท)',t:'number'},
+    {k:'grand_total',tl:'ยอดสุทธิ',l:'ยอดรวมสุทธิ (บาท)',t:'number',r:1},
     {k:'method',l:'วิธีชำระ',t:'select',o:METHODS,r:1},
     {k:'paid_at',l:'เวลาชำระ',t:'datetime',r:1}]
 };
@@ -1195,13 +1227,13 @@ async function loadTable(t,fitted){
       for(const g of by.values()){const first=new Map();g.rows.forEach((r,i)=>{if(!first.has(r.visit_id))first.set(r.visit_id,i)});g.rows.sort((a,b)=>first.get(a.visit_id)-first.get(b.visit_id))}
       groups=[...by.values()];
     }
-    const rowHTML=r=>`<tr>${cols.map(c=>`<td data-label="${esc(c.l)}" class="${c.t==='number'?'num':'clip'}">${fmtCell(c,r[c.k])}</td>`).join('')}
+    const rowHTML=r=>`<tr>${cols.map(c=>`<td data-label="${esc(c.l)}" class="${c.t==='number'?'num':'clip'} k-${c.k}">${fmtCell(c,r[c.k])}</td>`).join('')}
       <td data-label="จัดการ" class="actions"><button type="button" class="btn small" data-e="${r.id}">แก้ไข</button><button type="button" class="btn small danger" data-d="${r.id}">ลบ</button></td></tr>`;
     const bodyHTML=groups?groups.map(g=>`<tr class="grp"><th scope="colgroup" colspan="${cols.length+1}">${g.p?`<span class="hn">HN ${esc(g.p.hn)}</span> ${esc(g.p.full_name)}`:'ไม่พบข้อมูลผู้ป่วย'} <span class="grpn">${g.rows.length} รายการ</span></th></tr>${g.rows.map(rowHTML).join('')}`).join(''):d.rows.map(rowHTML).join('');
     const aria=k=>st.sort===k?(st.order==='asc'?'ascending':'descending'):'none';
     const arrow=k=>st.sort===k?(st.order==='asc'?' ▲':' ▼'):'';
-    tl.innerHTML=`<div class="tablewrap"><table class="data"><caption class="sr-only">ตาราง${M.name}</caption>
-    <thead><tr>${cols.map(c=>`<th scope="col" class="c-${c.t}" aria-sort="${aria(c.k)}"><button type="button" class="sortbtn" data-sort="${c.k}" title="${esc(c.l)}">${esc(c.l)}${arrow(c.k)}</button></th>`).join('')}<th scope="col" class="c-act">จัดการ</th></tr></thead>
+    tl.innerHTML=`<div class="tablewrap"><table class="data t-${t}"><caption class="sr-only">ตาราง${M.name}</caption>
+    <thead><tr>${cols.map(c=>`<th scope="col" class="c-${c.t} k-${c.k}" aria-sort="${aria(c.k)}"><button type="button" class="sortbtn" data-sort="${c.k}" title="${esc(c.l)}">${esc(c.tl||c.l)}${arrow(c.k)}</button></th>`).join('')}<th scope="col" class="c-act">จัดการ</th></tr></thead>
     <tbody>${bodyHTML}</tbody></table></div>
     <div class="pager"><span>หน้า ${page} จาก ${pages} · ทั้งหมด ${d.total} รายการ</span>
     <span class="btnrow"><button type="button" class="btn" id="pp" ${page<=1?'disabled':''}>← ก่อนหน้า</button><button type="button" class="btn" id="pn" ${page>=pages?'disabled':''}>ถัดไป →</button></span></div>`;
@@ -1215,12 +1247,15 @@ async function loadTable(t,fitted){
       const key=r=>{const v=REF.visits.get(Number(r.visit_id));return v?'p'+v.patient_id:'v'+r.visit_id};
       const seen=new Set();let used=0,n=0;
       for(const r of d.rows){const k=key(r),add=rowH+(seen.has(k)?0:headH);if(used+add>space)break;used+=add;seen.add(k);n++}
-      fit=Math.max(3,n<d.rows.length?n:n+Math.floor((space-used)/rowH));
+      fit=Math.max(2,n<d.rows.length?n:n+Math.floor((space-used)/rowH));
+      // A new page size brings other patients, so other headings: after the first pass
+      // only shrink, which always ends on a page that fits instead of flipping back and forth.
+      if((fitted|0)>=1&&fit>st.limit)fit=st.limit;
     }
     if(fit&&fit!==st.limit){
       const shownAll=d.total<=st.limit&&d.total<=fit;
       if(!groups)st.offset=Math.floor(st.offset/fit)*fit;st.limit=fit;
-      if((fitted|0)<(groups?2:1)&&!shownAll)return loadTable(t,(fitted|0)+1);
+      if((fitted|0)<(groups?4:1)&&!shownAll)return loadTable(t,(fitted|0)+1);
       if(shownAll)$('#tl .pager span').textContent=`หน้า 1 จาก 1 · ทั้งหมด ${d.total} รายการ`;
     }
     tl.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;if(st.sort===k)st.order=st.order==='asc'?'desc':'asc';else{st.sort=k;st.order='asc'}st.offset=0;$('#ts').value=k;$('#to').textContent=st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย';loadTable(t)});
@@ -1265,7 +1300,7 @@ function fieldHTML(f,v){
     case 'bool':return `<div class="field"><label class="checkline"><input id="${id}" name="${f.k}" type="checkbox" ${v?'checked':''}> ${esc(f.l)}</label></div>`;
     default:inp=`<input id="${id}" name="${f.k}" type="${f.tel?'tel':'text'}" ${f.tel?'inputmode="tel"':''}${f.ph?` placeholder="${esc(f.ph)}"`:''} value="${esc(v??'')}"${ra} ${db} autocomplete="off">`;
   }
-  return `<div class="field${f.t==='longtext'?' wide':''}${f.w?' w'+f.w:''}"><label for="${id}"${f.hl?' class="sr-only"':''}>${esc(f.fl||f.l)}${req}</label>${inp}${hint}<p class="err" id="e_${f.k}"></p></div>`;
+  return `<div class="field${f.t==='longtext'?' wide':''}${f.w?' w'+f.w:''}"><label for="${id}"${f.hl?' class="sr-only"':''}${f.sl?` title="${esc(f.l)}"`:''}>${f.sl?`<span class="lfull">${esc(f.fl||f.l)}</span><span class="lshort" aria-hidden="true">${esc(f.sl)}</span>`:esc(f.fl||f.l)}${req}</label>${inp}${hint}<p class="err" id="e_${f.k}"></p></div>`;
 }
 // Visit form (layout from the clinic's mock-up): free-text notes on the left,
 // screening fields and the doctor's decision on the right.
