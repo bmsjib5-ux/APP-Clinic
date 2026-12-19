@@ -354,3 +354,44 @@ test('settings: quick phrases are a JSON object of string lists', async () => {
     await call('PUT', 'api/settings', { quick_phrases: before.quick_phrases });
   }
 });
+
+test('prescriptions: one row per drug per visit', async () => {
+  const p = await call('POST', 'api/patients', { hn: 'TEST-DUP-' + Date.now(), full_name: 'ทดสอบ ยาซ้ำ', gender: 'ชาย' });
+  created.push(['patients', p.data.id]);
+  const vs = [];
+  for (const d of ['2026-12-19 09:00:00', '2026-12-19 10:00:00']) {
+    const v = await call('POST', 'api/visits', { patient_id: p.data.id, visit_date: d, symptoms: 'ไข้', status: 'รอตรวจ' });
+    created.push(['visits', v.data.id]); vs.push(v.data.id);
+  }
+  const ms = [];
+  for (const n of ['ยาทดสอบซ้ำ ก', 'ยาทดสอบซ้ำ ข']) {
+    const m = await call('POST', 'api/medicines', { drug_name: n, unit: 'เม็ด', price_per_unit: 1 });
+    created.push(['medicines', m.data.id]); ms.push(m.data.id);
+  }
+  const rx = b => call('POST', 'api/prescriptions', Object.assign({ quantity: 1, usage_instruction: 'ครั้งละ 1 เม็ด', meal_timing: 'หลังอาหาร', sticker_printed: false }, b));
+
+  const a = await rx({ visit_id: vs[0], medicine_id: ms[0] });
+  assert.equal(a.status, 201);
+  created.push(['prescriptions', a.data.id]);
+  const dup = await rx({ visit_id: vs[0], medicine_id: ms[0], quantity: 5 });
+  if (dup.data && dup.data.id) created.push(['prescriptions', dup.data.id]);
+  assert.equal(dup.status, 409, JSON.stringify(dup.data));
+  assert.equal(dup.data.code, 'DUPLICATE');
+  assert.match(dup.data.error, /มียานี้ในการตรวจนี้แล้ว/);
+  assert.equal((await call('GET', `api/prescriptions?visit_id=${vs[0]}`)).data.total, 1);
+
+  // the same drug in another visit, and another drug in this visit, are fine
+  const other = await rx({ visit_id: vs[1], medicine_id: ms[0] });
+  assert.equal(other.status, 201);
+  created.push(['prescriptions', other.data.id]);
+  const b = await rx({ visit_id: vs[0], medicine_id: ms[1] });
+  assert.equal(b.status, 201);
+  created.push(['prescriptions', b.data.id]);
+
+  // editing a row into a drug the visit already has is refused; editing its own fields is not
+  assert.equal((await call('PUT', `api/prescriptions/${b.data.id}`, { medicine_id: ms[0] })).status, 409);
+  assert.equal((await call('PUT', `api/prescriptions/${other.data.id}`, { visit_id: vs[0] })).status, 409);
+  const q = await call('PUT', `api/prescriptions/${a.data.id}`, { quantity: 3, medicine_id: ms[0], visit_id: vs[0] });
+  assert.equal(q.status, 200);
+  assert.equal(q.data.quantity, 3);
+});

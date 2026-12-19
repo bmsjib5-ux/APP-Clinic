@@ -80,13 +80,19 @@
     const idx = id == null ? -1 : rows.findIndex(r => r.id === id);
     if (method === 'GET') return idx < 0 ? json(404, { error: 'ไม่พบข้อมูล' }) : json(200, rows[idx]);
 
+    // Same rule as the server: one drug once in a visit.
+    const dupOf = (row, selfId) => table === 'prescriptions' && row.visit_id != null && row.medicine_id != null &&
+      rows.some(r => r.id !== selfId && Number(r.visit_id) === Number(row.visit_id) && Number(r.medicine_id) === Number(row.medicine_id));
+    const DUP = { error: 'มียานี้ในการตรวจนี้แล้ว แก้จำนวนที่รายการเดิมแทน', code: 'DUPLICATE' };
     if (method === 'POST') {
+      if (dupOf(body || {})) return json(409, DUP);
       const row = Object.assign({}, body || {}, { id: rows.reduce((m, r) => Math.max(m, r.id), 0) + 1 });
       rows.push(row); save();
       return json(201, row);
     }
     if (method === 'PUT' || method === 'PATCH') {
       if (idx < 0) return json(404, { error: 'ไม่พบข้อมูล' });
+      if (dupOf(Object.assign({}, rows[idx], body || {}), id)) return json(409, DUP);
       rows[idx] = Object.assign({}, rows[idx], body || {}, { id });
       save();
       return json(200, rows[idx]);

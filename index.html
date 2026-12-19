@@ -1329,7 +1329,8 @@ function wireVisitRx(form,row){
     const items=[...REF.charge_items.values()].filter(r=>r.active!==false).sort((a,b)=>String(a.item_name).localeCompare(String(b.item_name),'th'));
     // one picker for both: drugs and other charges in their own groups
     const addRow=locked?'':`<div class="rxadd"><select id="addpick" aria-label="เลือกยาหรือค่าบริการที่จะเพิ่ม"><option value="">+ เลือกยาหรือค่าบริการที่จะเพิ่ม</option>
-      <optgroup label="ยา">${meds.map(m=>`<option value="rx:${esc(m.id)}">${esc(m.drug_name)}${m.strength?' '+esc(m.strength):''} · ${money(m.price_per_unit)}/${esc(m.unit||'')}${m.stock_qty!=null?` · เหลือ ${esc(m.stock_qty)}`:''}</option>`).join('')}</optgroup>
+      <optgroup label="ยา">${meds.map(m=>{const has=pr.some(r=>Number(r.medicine_id)===Number(m.id));
+        return `<option value="rx:${esc(m.id)}"${has?' disabled':''}>${esc(m.drug_name)}${m.strength?' '+esc(m.strength):''} · ${has?'มีในรายการแล้ว':`${money(m.price_per_unit)}/${esc(m.unit||'')}${m.stock_qty!=null?` · เหลือ ${esc(m.stock_qty)}`:''}`}</option>`}).join('')}</optgroup>
       <optgroup label="ค่าบริการอื่น">${items.map(i=>`<option value="vc:${esc(i.id)}">${esc(i.item_name)} · ${money(i.price)}/${esc(i.unit||'หน่วย')}</option>`).join('')}</optgroup></select>
       <input id="addqty" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="จำนวน"><button type="button" class="btn small" id="addbtn">เพิ่ม</button></div>`;
     box.innerHTML=`${locked?`<p class="rxlock">${ico('check')} ชำระเงินแล้ว แสดงอย่างเดียว แก้ไขรายการไม่ได้</p>`:''}
@@ -1358,11 +1359,16 @@ function wireVisitRx(form,row){
         list.splice(list.indexOf(r),1);paint();say(`ลบ ${name} แล้ว`)}
       catch(e){say(e.message,true)}
     });
+    let busy=false;
     const add=async()=>{
+      if(busy)return; // a second click while the first is saving would add the drug twice
       const pick=$('#addpick'),qty=Math.round(Number($('#addqty').value));
       if(!pick.value){say('กรุณาเลือกยาหรือค่าบริการ',true);pick.focus();return}
       if(!(qty>=1)){say('จำนวนต้องเป็น 1 ขึ้นไป',true);$('#addqty').focus();return}
       const [kind,id]=pick.value.split(':');
+      const same=kind==='rx'&&pr.find(r=>Number(r.medicine_id)===Number(id));
+      if(same){say(`มี ${med(id).drug_name} ในการตรวจนี้แล้ว แก้จำนวนที่รายการเดิมแทน`,true);const q=box.querySelector(`.rxq[data-kind="rx"][data-id="${same.id}"]`);if(q){q.focus();q.select()}return}
+      busy=true;$('#addbtn').disabled=true;
       try{
         if(kind==='rx'){const m=med(id);
           pr.push(await api('api/prescriptions',{method:'POST',body:{visit_id:vid,medicine_id:Number(id),quantity:qty,usage_instruction:m.default_usage||'ตามแพทย์สั่ง',meal_timing:'หลังอาหาร',sticker_printed:false}}));
@@ -1371,7 +1377,8 @@ function wireVisitRx(form,row){
           vc.push(await api('api/visit_charges',{method:'POST',body:{visit_id:vid,charge_item_id:Number(id),quantity:qty,unit_price:Number(it.price||0)}}));
           say(`เพิ่ม ${it.item_name} แล้ว`)}
         paint();$('#addpick').focus();
-      }catch(e){say(e.message,true)}
+      }catch(e){say(e.message,true);if(/มียานี้/.test(e.message))load()}
+      finally{busy=false;const b=$('#addbtn');if(b)b.disabled=false}
     };
     $('#addbtn').onclick=add;
     $('#addqty').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};

@@ -224,10 +224,25 @@ function checkRequired(t, cols, vals) {
   }
 }
 
+// Rows that may exist only once per combination: one drug once in a visit.
+const UNIQUE = {
+  prescriptions: { cols: ['visit_id', 'medicine_id'], msg: 'มียานี้ในการตรวจนี้แล้ว แก้จำนวนที่รายการเดิมแทน' }
+};
+async function checkUnique(db, table, row, selfId) {
+  const u = UNIQUE[table];
+  if (!u || u.cols.some(c => row[c] == null)) return;
+  const q = db.quote;
+  const where = u.cols.map(c => `${q(c)} = ?`).join(' AND ') + (selfId != null ? ` AND ${q('id')} <> ?` : '');
+  const vals = [...u.cols.map(c => row[c]), ...(selfId != null ? [Number(selfId)] : [])];
+  const { rows } = await db.query(`SELECT ${q('id')} FROM ${q(table)} WHERE ${where} LIMIT 1`, vals);
+  if (rows.length) throw new ApiError(409, u.msg, 'DUPLICATE');
+}
+
 async function create(db, schema, table, body) {
   const t = tableOf(schema, table);
   const { cols, vals } = pickColumns(db, t, body);
   checkRequired(t, cols, vals);
+  await checkUnique(db, table, Object.fromEntries(cols.map((c, i) => [c, vals[i]])));
   const q = db.quote;
   const sql = `INSERT INTO ${q(table)} (${cols.map(q).join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`;
   const res = await run(db, db.dialect === 'pg' ? sql + ` RETURNING ${q('id')}` : sql, vals);
@@ -237,10 +252,13 @@ async function create(db, schema, table, body) {
 
 async function update(db, schema, table, id, body) {
   const t = tableOf(schema, table);
-  await get(db, schema, table, id); // 404 when missing
+  const before = await get(db, schema, table, id); // 404 when missing
   const { cols, vals } = pickColumns(db, t, body);
   for (const [i, k] of cols.entries()) {
     if (t.columns.get(k).required && (vals[i] === null || vals[i] === '')) throw new ApiError(400, `กรุณากรอก "${k}"`, 'REQUIRED');
+  }
+  if (UNIQUE[table] && UNIQUE[table].cols.some(c => cols.includes(c))) {
+    await checkUnique(db, table, Object.assign({}, before, Object.fromEntries(cols.map((c, i) => [c, vals[i]]))), id);
   }
   if (cols.length) {
     const q = db.quote;
