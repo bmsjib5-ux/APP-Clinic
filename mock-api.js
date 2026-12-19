@@ -48,6 +48,7 @@
       } else if (method !== 'GET') return json(405, { error: 'ไม่รองรับคำสั่งนี้' });
       return json(200, Object.assign({}, defaults, data.settings));
     }
+    if (table === 'system') return json(404, { error: 'โหมดตัวอย่าง: ยังไม่ได้เชื่อมต่อฐานข้อมูลจริง ข้อมูลทั้งหมดเก็บอยู่ในเบราว์เซอร์นี้' });
     const rows = Array.isArray(data[table]) ? data[table] : null;
     if (!rows) return json(404, { error: `ไม่พบตาราง ${table}` });
     const id = rawId != null && rawId !== '' ? Number(decodeURIComponent(rawId)) : null;

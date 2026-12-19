@@ -191,6 +191,13 @@ table.data td.clip{max-width:18rem}
 .setgrid .preview{position:sticky;top:1rem}
 .setgrid .preview .receipt{max-width:100%}
 .fieldgroup{border:0;padding:0;margin:0 0 .4rem}
+.okbox{background:var(--ok-l);border:2px solid var(--ok);color:#0f4d1f;border-radius:var(--radius);padding:1rem;font-weight:700}
+.dbcounts{width:auto;min-width:16rem;border-collapse:collapse;margin:.4rem 0 1rem}
+.dbcounts td{padding:.25rem .8rem .25rem 0;border-bottom:1px solid var(--line)}
+.dbcounts td.num{text-align:right;font-weight:800}
+.dbform{border-top:2px solid var(--line);margin-top:1rem;padding-top:1rem}
+.dbform .row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0 1rem}
+#dbmsg{margin:.4rem 0 1rem}
 .fieldgroup legend{font-weight:800;font-size:1.1rem;color:var(--pri-d);margin-bottom:.6rem;padding:0}
 @media (max-width:900px){.setgrid{grid-template-columns:1fr}.setgrid .preview{position:static}}
 
@@ -869,7 +876,9 @@ function renderSettings(m){
       <div class="btnrow"><button type="submit" class="btn primary big" id="setsave">💾 บันทึกการตั้งค่า</button></div>
     </form>
     <section class="preview" aria-labelledby="prevh"><h2 id="prevh" style="margin-top:0">ตัวอย่างใบเสร็จ</h2><div id="setprev">${previewReceipt(SET)}</div></section>
-  </div>`;
+  </div>
+  <section class="card" aria-labelledby="dbh"><h2 id="dbh" style="margin-top:0">🗄️ ฐานข้อมูล</h2><div id="dbbody">${LOADING}</div></section>`;
+  loadDbSection();
   const f=$('#setf');
   f.addEventListener('input',()=>{$('#setprev').innerHTML=previewReceipt({...SET,...settingsFromForm(f)})});
   f.addEventListener('submit',async e=>{
@@ -891,6 +900,74 @@ function renderSettings(m){
       applyBrand();toast('บันทึกการตั้งค่าเรียบร้อยแล้ว');
     }catch(err){$('#setalert').innerHTML=errHTML(err.message);toast(err.message,'err')}
     btn.disabled=false;btn.textContent='💾 บันทึกการตั้งค่า';
+  });
+}
+
+/* ---------- settings: database ---------- */
+const DB_TYPES={postgres:{l:'PostgreSQL',port:5432},mysql:{l:'MySQL',port:3306}};
+const TABLE_TH={patients:'ผู้ป่วย',medicines:'รายการยา',visits:'การตรวจ',prescriptions:'รายการสั่งยา',payments:'การชำระเงิน'};
+async function loadDbSection(){
+  const box=$('#dbbody');if(!box)return;
+  let st;
+  try{st=await api('api/system/db')}catch(e){box.innerHTML=`<p>${esc(e.message)}</p>`;return}
+  if(!$('#dbbody'))return; // left the page meanwhile
+  box.innerHTML=dbStatusHTML(st)+(st.canEdit?dbFormHTML(st):`<p class="hint">แก้ไขการเชื่อมต่อได้เฉพาะเครื่องที่รันเซิร์ฟเวอร์ โดยเปิดผ่าน http://localhost${location.port?':'+location.port:''}</p>`);
+  if(st.canEdit)wireDbForm(st);
+}
+function dbStatusHTML(st){
+  const kv=(k,v)=>`<div><span>${k}</span><b>${esc(v)}</b></div>`;
+  return `<p>${st.connected?'<span class="badge b2">✔ เชื่อมต่ออยู่</span>':'<span class="badge b0">✖ เชื่อมต่อไม่ได้</span>'}</p>
+  ${st.error?errHTML(st.error):''}
+  <div class="infogrid">${kv('ประเภท',st.version||DB_TYPES[st.type].l)}${kv('เครื่อง (host)',st.host+':'+st.port)}${kv('ชื่อฐานข้อมูล',st.database)}${kv('ผู้ใช้',st.user)}</div>
+  ${st.connected?`<table class="dbcounts"><caption class="hint" style="text-align:left">จำนวนข้อมูลในแต่ละตาราง</caption><tbody>${Object.entries(st.tables).map(([t,n])=>`<tr><td>${esc(TABLE_TH[t]||t)}</td><td class="num">${Number(n).toLocaleString('th-TH')}</td></tr>`).join('')}</tbody></table>`:''}`;
+}
+function dbFormHTML(st){
+  const f=(id,label,inp,hint='')=>`<div class="field"><label for="${id}">${label}</label>${inp}${hint?`<p class="hint">${hint}</p>`:''}</div>`;
+  return `<form id="dbf" class="dbform" novalidate>
+    <h3>เปลี่ยนการเชื่อมต่อ</h3>
+    <p class="hint">กด “ทดสอบการเชื่อมต่อ” ให้ผ่านก่อน จึงจะบันทึกได้ เมื่อบันทึกแล้วทุกเครื่องจะใช้ฐานข้อมูลใหม่ทันที</p>
+    ${f('db_type','ประเภทฐานข้อมูล',`<select id="db_type" name="type">${Object.entries(DB_TYPES).map(([k,v])=>`<option value="${k}" ${k===st.type?'selected':''}>${v.l}</option>`).join('')}</select>`)}
+    <div class="row2">${f('db_host','เครื่อง (host)',`<input id="db_host" name="host" type="text" value="${esc(st.host)}" autocomplete="off" spellcheck="false">`,'เครื่องนี้ใช้ 127.0.0.1')}
+    ${f('db_port','พอร์ต',`<input id="db_port" name="port" type="number" min="1" max="65535" step="1" inputmode="numeric" value="${esc(st.port)}">`)}</div>
+    <div class="row2">${f('db_database','ชื่อฐานข้อมูล',`<input id="db_database" name="database" type="text" value="${esc(st.database)}" autocomplete="off" spellcheck="false">`)}
+    ${f('db_user','ผู้ใช้',`<input id="db_user" name="user" type="text" value="${esc(st.user)}" autocomplete="off" spellcheck="false">`)}</div>
+    ${f('db_password','รหัสผ่าน',`<input id="db_password" name="password" type="password" autocomplete="new-password" placeholder="เว้นว่าง = ใช้รหัสผ่านเดิม">`)}
+    <div class="field"><label class="checkline"><input type="checkbox" id="db_seed" name="seed"> ถ้าฐานข้อมูลใหม่ยังว่าง ให้ใส่ข้อมูลตัวอย่าง</label></div>
+    <div id="dbmsg" role="status" aria-live="polite"></div>
+    <div class="btnrow"><button type="button" class="btn" id="dbtest">🔌 ทดสอบการเชื่อมต่อ</button><button type="submit" class="btn primary" id="dbsave" disabled>💾 บันทึกและสลับฐานข้อมูล</button></div>
+  </form>`;
+}
+function wireDbForm(st){
+  const f=$('#dbf'),msg=$('#dbmsg'),save=$('#dbsave'),testBtn=$('#dbtest');
+  const vals=()=>({type:f.elements.type.value,host:f.elements.host.value.trim(),port:Number(f.elements.port.value),database:f.elements.database.value.trim(),user:f.elements.user.value.trim(),password:f.elements.password.value});
+  const sig=v=>JSON.stringify([v.type,v.host,v.port,v.database,v.user,v.password]);
+  let tested=null;
+  f.elements.type.addEventListener('change',()=>{
+    const p=f.elements.port,other=Object.values(DB_TYPES).map(t=>String(t.port));
+    if(!p.value||other.includes(p.value))p.value=DB_TYPES[f.elements.type.value].port;
+  });
+  f.addEventListener('input',()=>{if(tested!==sig(vals())){save.disabled=true;if(tested){msg.innerHTML='';tested=null}}});
+  testBtn.onclick=async()=>{
+    const v=vals();testBtn.disabled=true;save.disabled=true;msg.innerHTML=LOADING;
+    try{
+      const r=await api('api/system/db/test',{method:'POST',body:v});
+      const n=r.existingTables.length,all=Object.keys(TABLE_TH).length;
+      msg.innerHTML=`<div class="okbox" role="status">✔ เชื่อมต่อได้ (${esc(r.version)}) · ${n?`พบตารางของคลินิก ${n} จาก ${all} ตาราง`:'ฐานข้อมูลนี้ยังไม่มีตารางของคลินิก ระบบจะสร้างให้เมื่อบันทึก'}</div>`;
+      tested=sig(v);save.disabled=false;
+    }catch(e){msg.innerHTML=errHTML(e.message)}
+    testBtn.disabled=false;
+  };
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const v=vals();if(tested!==sig(v)){save.disabled=true;return}
+    if(!confirm(`สลับไปใช้ฐานข้อมูล "${v.database}" ที่ ${v.host}:${v.port} ใช่ไหม?\nทุกเครื่องในคลินิกจะเห็นข้อมูลจากฐานข้อมูลนี้ทันที`))return;
+    save.disabled=true;testBtn.disabled=true;save.textContent='กำลังสลับ...';
+    try{
+      const r=await api('api/system/db',{method:'PUT',body:{...v,seed:f.elements.seed.checked}});
+      toast(r.seeded?'สลับฐานข้อมูลและใส่ข้อมูลตัวอย่างเรียบร้อยแล้ว':'สลับฐานข้อมูลเรียบร้อยแล้ว');
+      for(const k of Object.keys(REF))REF[k]=new Map();
+      await loadSettings();render();
+    }catch(err){msg.innerHTML=errHTML(err.message);toast(err.message,'err');save.textContent='💾 บันทึกและสลับฐานข้อมูล';testBtn.disabled=false}
   });
 }
 

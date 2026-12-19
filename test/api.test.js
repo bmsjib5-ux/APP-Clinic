@@ -1,15 +1,18 @@
 'use strict';
-// Integration tests against the database in DATABASE_URL (the local one
-// from `npm run db`). They only touch rows they create, and delete them
-// again afterwards.
+// Integration tests against the database in DATABASE_URL (from .env).
+// They only touch rows they create, and delete them again afterwards.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const { connect } = require('../server/db');
 const { loadSchema } = require('../server/schema');
 const repo = require('../server/repo');
 const { createApp } = require('../server');
 
-let db, server, base;
+let db, app, server, base;
+const envFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'clinic-test-')), '.env');
 const created = [];
 
 async function call(method, path, body) {
@@ -29,14 +32,17 @@ before(async () => {
   const schema = loadSchema();
   await repo.ensureTables(db, schema);
   await require('../server/settings').ensureSettingsTable(db);
-  server = createApp(db, schema).listen(0);
+  fs.writeFileSync(envFile, 'PORT=3000\nDATABASE_URL=old\n');
+  app = createApp(db, schema, { url: process.env.DATABASE_URL, envFile });
+  server = app.listen(0);
   base = `http://127.0.0.1:${server.address().port}/`;
 });
 
 after(async () => {
   for (const [table, id] of created.reverse()) await call('DELETE', `api/${table}/${id}`);
   server.close();
-  await db.close();
+  await app.locals.state.db.close();
+  if (app.locals.state.db !== db) await db.close().catch(() => {});
 });
 
 test('list returns {rows,total} with filter, sort and paging', async () => {
@@ -140,4 +146,82 @@ test('settings: defaults, save, validation; restores what was there', async () =
     await call('PUT', 'api/settings', before);
   }
   assert.deepEqual((await call('GET', 'api/settings')).data, before);
+});
+
+// ---------- database section of the settings page ----------
+const dbadmin = require('../server/dbadmin');
+const current = () => dbadmin.describeUrl(process.env.DATABASE_URL);
+
+test('db status: shows connection details and row counts, never the password', async () => {
+  const r = await call('GET', 'api/system/db');
+  assert.equal(r.status, 200);
+  const cur = current();
+  assert.equal(r.data.connected, true);
+  assert.equal(r.data.host, cur.host);
+  assert.equal(r.data.database, cur.database);
+  assert.equal(r.data.user, cur.user);
+  assert.match(r.data.version, /^(PostgreSQL|MySQL) \d/);
+  assert.equal(typeof r.data.tables.patients, 'number');
+  assert.equal(r.data.canEdit, true, 'test client is on this machine');
+  const pw = decodeURIComponent(new URL(process.env.DATABASE_URL).password);
+  assert.equal(JSON.stringify(r.data).includes(pw), false);
+});
+
+test('db test: wrong password, closed port and bad input give clear messages', async () => {
+  const cur = current();
+  const bad = await call('POST', 'api/system/db/test', { ...cur, password: 'definitely-wrong' });
+  assert.equal(bad.status, 400);
+  assert.match(bad.data.error, /รหัสผ่านไม่ถูกต้อง/);
+
+  const closed = await call('POST', 'api/system/db/test', { ...cur, port: 1, password: '' });
+  assert.equal(closed.status, 400);
+  assert.match(closed.data.error, /ต่อไม่ได้/);
+
+  assert.equal((await call('POST', 'api/system/db/test', { ...cur, port: 'abc' })).status, 400);
+  assert.equal((await call('POST', 'api/system/db/test', { ...cur, host: 'evil host;' })).status, 400);
+  assert.equal((await call('POST', 'api/system/db/test', { ...cur, type: 'oracle' })).status, 400);
+});
+
+test('db test: blank password reuses the current one', async () => {
+  const ok = await call('POST', 'api/system/db/test', { ...current(), password: '' });
+  assert.equal(ok.status, 200, JSON.stringify(ok.data));
+  assert.ok(ok.data.existingTables.includes('patients'));
+});
+
+test('db edit routes refuse other hosts and non-JSON bodies', async () => {
+  // fetch() will not send a custom Host header, so use http.request.
+  const rebindingStatus = await new Promise((resolve, reject) => {
+    const req = require('http').request(base + 'api/system/db/test', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Host: 'evil.example' }
+    }, res => { res.resume(); resolve(res.statusCode); });
+    req.on('error', reject);
+    req.end('{}');
+  });
+  assert.equal(rebindingStatus, 403);
+  const simple = await fetch(base + 'api/system/db/test', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: '{}' });
+  assert.equal(simple.status, 415);
+  assert.equal(dbadmin.isLocalRequest({ socket: { remoteAddress: '192.168.1.20' }, headers: { host: 'localhost:3000' } }), false);
+  assert.equal(dbadmin.isLocalRequest({ socket: { remoteAddress: '::1' }, headers: { host: 'localhost:3000' } }), true);
+});
+
+test('db switch: reconnects live, keeps serving, writes DATABASE_URL to .env', async () => {
+  const oldDb = app.locals.state.db;
+  const r = await call('PUT', 'api/system/db', { ...current(), password: '' });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.data.status.connected, true);
+  assert.notEqual(app.locals.state.db, oldDb, 'a new connection is in use');
+  assert.equal((await call('GET', 'api/patients?limit=1')).status, 200);
+  const env = fs.readFileSync(envFile, 'utf8');
+  assert.match(env, /^PORT=3000$/m, 'other lines kept');
+  assert.equal((env.match(/^DATABASE_URL=/gm) || []).length, 1);
+  assert.equal(env.includes('DATABASE_URL=old'), false);
+});
+
+test('db switch: a failed connection changes nothing', async () => {
+  const before = app.locals.state.db;
+  const envBefore = fs.readFileSync(envFile, 'utf8');
+  const r = await call('PUT', 'api/system/db', { ...current(), password: 'definitely-wrong' });
+  assert.equal(r.status, 400);
+  assert.equal(app.locals.state.db, before);
+  assert.equal(fs.readFileSync(envFile, 'utf8'), envBefore);
 });

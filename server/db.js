@@ -25,8 +25,9 @@ async function connect(url, { ssl } = {}) {
     types.setTypeParser(1700, v => Number(v));
     const isLocal = /@(localhost|127\.0\.0\.1)[:/]/.test(url) || /[?&]sslmode=disable/.test(url);
     const useSsl = ssl ?? !isLocal;
-    const pool = new Pool({ connectionString: url, ssl: useSsl ? { rejectUnauthorized: false } : false, max: 10 });
-    await pool.query('SELECT 1');
+    const pool = new Pool({ connectionString: url, ssl: useSsl ? { rejectUnauthorized: false } : false, max: 10, connectionTimeoutMillis: 5000 });
+    pool.on('error', () => {}); // idle client dropped by the server; the next query reconnects
+    try { await pool.query('SELECT 1'); } catch (e) { await pool.end().catch(() => {}); throw e; }
     const wrap = runner => ({
       dialect,
       quote: id => `"${id}"`,
@@ -57,8 +58,8 @@ async function connect(url, { ssl } = {}) {
   }
 
   const mysql = require('mysql2/promise');
-  const pool = mysql.createPool({ uri: url, charset: 'utf8mb4', dateStrings: true, decimalNumbers: true, connectionLimit: 10 });
-  await pool.query('SELECT 1');
+  const pool = mysql.createPool({ uri: url, charset: 'utf8mb4', dateStrings: true, decimalNumbers: true, connectionLimit: 10, connectTimeout: 5000 });
+  try { await pool.query('SELECT 1'); } catch (e) { await pool.end().catch(() => {}); throw e; }
   const wrap = runner => ({
     dialect,
     quote: id => '`' + id + '`',

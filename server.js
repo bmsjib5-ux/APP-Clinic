@@ -7,29 +7,47 @@ const { connect } = require('./server/db');
 const { loadSchema } = require('./server/schema');
 const repo = require('./server/repo');
 const settings = require('./server/settings');
+const dbadmin = require('./server/dbadmin');
 const { buildSampleData } = require('./sample-data');
 
 const ROOT = __dirname;
 // Only these files are public. data.db, .env, server/ etc. are never served.
 const PUBLIC_FILES = new Set(['index.html', 'sample-data.js', 'mock-api.js']);
 
-function createApp(db, schema) {
+// state.db / state.url can be swapped at runtime from the settings page, so
+// every route reads state.db at request time.
+// opts.envFile: where a new DATABASE_URL is saved (null = do not save).
+function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.join(ROOT, '.env') } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '1mb' }));
+  const state = { db, url };
+  app.locals.state = state;
 
   const wrap = fn => (req, res, next) => fn(req, res).catch(next);
   const params = req => new URL(req.originalUrl, 'http://x').searchParams;
+  const localOnly = (req, res, next) => {
+    if (!dbadmin.isLocalRequest(req)) return next(new repo.ApiError(403, 'แก้ไขการเชื่อมต่อฐานข้อมูลได้เฉพาะเครื่องที่รันเซิร์ฟเวอร์ (เปิดผ่าน http://localhost)', 'NOT_LOCAL'));
+    if (!req.is('application/json')) return next(new repo.ApiError(415, 'ต้องส่งข้อมูลแบบ JSON'));
+    next();
+  };
 
-  app.get('/healthz', wrap(async (req, res) => { await db.query('SELECT 1'); res.json({ ok: true, db: db.dialect }); }));
-  app.get('/api/settings', wrap(async (req, res) => res.json(await settings.getSettings(db))));
-  app.put('/api/settings', wrap(async (req, res) => res.json(await settings.saveSettings(db, req.body))));
-  app.get('/api/:table', wrap(async (req, res) => res.json(await repo.list(db, schema, req.params.table, params(req)))));
-  app.get('/api/:table/:id', wrap(async (req, res) => res.json(await repo.get(db, schema, req.params.table, req.params.id))));
-  app.post('/api/:table', wrap(async (req, res) => res.status(201).json(await repo.create(db, schema, req.params.table, req.body))));
-  app.put('/api/:table/:id', wrap(async (req, res) => res.json(await repo.update(db, schema, req.params.table, req.params.id, req.body))));
-  app.patch('/api/:table/:id', wrap(async (req, res) => res.json(await repo.update(db, schema, req.params.table, req.params.id, req.body))));
-  app.delete('/api/:table/:id', wrap(async (req, res) => res.json(await repo.remove(db, schema, req.params.table, req.params.id))));
+  app.get('/healthz', wrap(async (req, res) => { await state.db.query('SELECT 1'); res.json({ ok: true, db: state.db.dialect }); }));
+  app.get('/api/system/db', wrap(async (req, res) => res.json(await dbadmin.status(state, schema, req))));
+  app.post('/api/system/db/test', localOnly, wrap(async (req, res) => res.json(await dbadmin.testConnection(req.body, state, schema))));
+  app.put('/api/system/db', localOnly, wrap(async (req, res) => {
+    const r = await dbadmin.switchDatabase(req.body, state, schema, { envFile, sampleData: buildSampleData });
+    console.log(`สลับฐานข้อมูลแล้ว: ${JSON.stringify(dbadmin.describeUrl(state.url))}`);
+    res.json({ ...r, status: await dbadmin.status(state, schema, req) });
+  }));
+  app.get('/api/settings', wrap(async (req, res) => res.json(await settings.getSettings(state.db))));
+  app.put('/api/settings', wrap(async (req, res) => res.json(await settings.saveSettings(state.db, req.body))));
+  app.get('/api/:table', wrap(async (req, res) => res.json(await repo.list(state.db, schema, req.params.table, params(req)))));
+  app.get('/api/:table/:id', wrap(async (req, res) => res.json(await repo.get(state.db, schema, req.params.table, req.params.id))));
+  app.post('/api/:table', wrap(async (req, res) => res.status(201).json(await repo.create(state.db, schema, req.params.table, req.body))));
+  app.put('/api/:table/:id', wrap(async (req, res) => res.json(await repo.update(state.db, schema, req.params.table, req.params.id, req.body))));
+  app.patch('/api/:table/:id', wrap(async (req, res) => res.json(await repo.update(state.db, schema, req.params.table, req.params.id, req.body))));
+  app.delete('/api/:table/:id', wrap(async (req, res) => res.json(await repo.remove(state.db, schema, req.params.table, req.params.id))));
   app.all('/api/*splat', (req, res) => res.status(404).json({ error: 'ไม่พบ API นี้' }));
 
   app.use('/assets', express.static(path.join(ROOT, 'assets'), { dotfiles: 'deny', index: false }));
@@ -60,10 +78,10 @@ async function start({ url = process.env.DATABASE_URL, port = Number(process.env
   if (process.env.SEED_SAMPLE !== 'false' && await repo.seedIfEmpty(db, schema, buildSampleData())) {
     console.log('ใส่ข้อมูลตัวอย่างลงฐานข้อมูลแล้ว');
   }
-  const app = createApp(db, schema);
+  const app = createApp(db, schema, { url });
   const server = app.listen(port, host, () => console.log(`ระบบคลินิก พร้อมใช้งานที่ http://localhost:${port} (ฐานข้อมูล: ${db.dialect === 'pg' ? 'PostgreSQL' : 'MySQL'})`));
-  const stop = async () => { server.close(); await db.close(); };
-  return { app, server, db, stop };
+  const stop = async () => { server.close(); await app.locals.state.db.close(); };
+  return { app, server, stop };
 }
 
 if (require.main === module) {
