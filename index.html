@@ -403,7 +403,9 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
 output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;border:1px dashed var(--line);border-radius:var(--radius);background:#fff;font-weight:700;color:var(--pri-d)}
 .vprevbtn[hidden]{display:none!important}
 @media (min-width:1500px){#ffields.vform.has3{grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1fr)}}
-@media (min-width:1101px) and (max-width:1499px){#fdlg #ffields.vform.has3{flex:none}#ffields.vform.has3 .vnote{flex:1 1 auto;min-height:auto}#ffields.vform.has3 .vrxcol{grid-column:1/-1;margin-top:.45rem}.has3 .rxwrap{flex:none}}
+/* with section 3 the columns keep to the screen height; a long drug list scrolls inside its own box */
+@media (min-width:1101px){#ffields.vform.has3{grid-template-rows:minmax(0,1fr)}#ffields.has3 .vcol{min-height:0}#ffields.has3 .rxwrap{flex:1 1 0;min-height:4.5rem}}
+
 .vsec3{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;background:#fbfcf7;border-color:#c9b98a}
 .vsec3 legend{color:#6b4e00}
 #vrx{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;gap:.35rem}
@@ -426,6 +428,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 .rxlock{margin:0;font-weight:700;color:var(--ok,#2f6a2c);font-size:.9rem}
 .vrxmsg{margin:.2rem 0 .2rem;font-size:.85rem;font-weight:600;color:var(--ok,#2f6a2c);min-height:1.1em}
 .vrxmsg.bad{color:var(--danger,#b42318)}
+.vrxmsg.idle{color:var(--mute);font-weight:400}
 .vautomsg{font-size:.8rem;font-weight:600;color:#8a5a00}
 .vautomsg:empty{display:none}
 #ffields.vform input.autofill{background:#fff6d6;border-color:#c99a2e}
@@ -478,6 +481,39 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   .vsec1 .vgrid>.field:not(.w2)>label,.vsec1 .vgrid>.field:not(.w2) .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}
   #ffields.vform .vright textarea{height:3rem}
   .setcard .d{display:none}
+}
+/* 1101-1499px wide with section 3: three narrower columns, screening back to 4 boxes a row */
+@media (min-width:1101px) and (max-width:1499px){
+  #ffields.vform.has3{grid-template-columns:minmax(0,.72fr) minmax(0,1.18fr) minmax(0,1fr);gap:0 .7rem}
+  #ffields.has3 .vsec{padding-left:.65rem;padding-right:.65rem}
+  #ffields.has3 .vsec1 .vgrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto auto minmax(2.6rem,1fr) minmax(2.6rem,1fr);gap:0 .5rem}
+  #ffields.has3 .vsec1 .vgrid>.field,#ffields.has3 .vsec1 .vgrid>.field:has(#f_bmi),#ffields.has3 .vsec1 .vgrid>.field:has(#f_bp){grid-column:auto}
+  #ffields.has3 .vsec1 .vgrid>.field.w2,#ffields.has3 .vsec1 .vgrid>.field:nth-child(1),#ffields.has3 .vsec1 .vgrid>.field:nth-child(2){grid-column:span 2}
+  #ffields.has3 .vsec legend{font-size:.95rem}
+  #ffields.has3 .vnote legend{font-size:1.05rem}
+  #ffields.has3 .lgnote{font-size:.72rem}
+  #ffields.has3 .qp{gap:.25rem}
+  #ffields.has3 .qp button{font-size:.76rem;padding:.15rem .5rem;min-height:1.7rem}
+  #ffields.has3 .vnote textarea{min-height:4rem!important}
+  #ffields.has3 .rxt{font-size:.85rem;table-layout:fixed}
+  #ffields.has3 .rxt th:nth-child(2){width:6.6rem}#ffields.has3 .rxt th:nth-child(3){width:4.6rem}#ffields.has3 .rxt th:nth-child(4){width:2.2rem}
+  #ffields.has3 .rxt td:first-child b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #ffields.has3 .rxt .rxuse{display:none}
+  #ffields.has3 .rxt th,#ffields.has3 .rxt td{padding:.25rem .3rem}
+  #ffields.has3 .rxt input.rxq{width:3.4rem}
+  #ffields.has3 .rxdel{width:1.7rem;height:1.7rem;font-size:1rem}
+  #ffields.has3 .rxadd{grid-template-columns:minmax(0,1fr) 3.6rem auto}
+  #ffields.has3 .rxsum{font-size:.85rem;grid-template-columns:repeat(3,auto minmax(0,1fr));gap:0 .4rem}
+  #ffields.has3 .rxsum dd{text-align:left}
+  #ffields.has3 .rxsum dt.rxtot{grid-column:1/3}
+  #ffields.has3 .rxsum dd.rxtot{grid-column:3/7;text-align:right}
+  #ffields.has3 .vsec2 .lgnote{display:none}
+  #ffields.has3 .vsec2 .vgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr) minmax(0,1.1fr)}
+  #ffields.has3 .vsec2 .field>label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}
+  #ffields.has3 .vsec2 #f_note{height:2.6rem}
+  #ffields.has3 .rxwrap{min-height:3.5rem}
+  #ffields.has3 .rxadd select,#ffields.has3 .rxadd input,#ffields.has3 .rxadd .btn.small{min-height:2.1rem}
+  #ffields.has3 .vrxmsg{margin:.1rem 0}
 }
 @media (max-width:600px){.vgrid,.vsec2 .vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.vsec2 .vgrid>.field:first-child{grid-column:1/-1}.vsec legend{font-size:1rem}}
 .formalert:empty{display:none}
@@ -1209,11 +1245,13 @@ function fieldHTML(f,v){
 function visitFormHTML(vals,withRx){
   const fs=g=>F.visits.filter(f=>f.g===g).map(f=>fieldHTML(f,vals[f.k])+(f.k==='height'?`<div class="field"><span class="lbl">BMI</span><output id="f_bmi" class="calc" for="f_weight f_height" aria-live="polite">-</output><p class="err"></p></div>`:'')).join('');
   const note=(g,title,k)=>`<fieldset class="vsec vnote v${g}"><legend>${title}</legend>${fs(g)}${chipsHTML(k)}</fieldset>`;
+  // When editing, the doctor's part (diagnosis, then drugs and charges) shares the third column.
+  const sec2=`<fieldset class="vsec vsec2"><legend>2. การวินิจฉัยของแพทย์ <span class="lgnote"><span class="req">*</span> จำเป็นเมื่อเปลี่ยนสถานะเป็น “ตรวจแล้ว”</span></legend><div class="vgrid">${fs('s2')}</div></fieldset>`;
   return `<div class="vcol vleft">${note('nurse','บันทึกการพยาบาล','nursing_note')}${note('doc','บันทึกแพทย์','physical_exam')}</div>
   <div class="vcol vright">
     <fieldset class="vsec vsec1"><legend>1. ซักประวัติ / บันทึกการพยาบาล <button type="button" class="btn small vprevbtn" id="vprev" hidden></button><span id="vprevmsg" class="sr-only" role="status"></span><span id="vautomsg" class="vautomsg" role="status"></span></legend><div class="vgrid">${fs('s1')}</div></fieldset>
-    <fieldset class="vsec vsec2"><legend>2. การวินิจฉัยของแพทย์ <span class="lgnote"><span class="req">*</span> จำเป็นเมื่อเปลี่ยนสถานะเป็น “ตรวจแล้ว”</span></legend><div class="vgrid">${fs('s2')}</div></fieldset>
-  </div>${withRx?`<div class="vcol vrxcol"><fieldset class="vsec vsec3"><legend>3. รายการยาและค่าบริการ <span class="lgnote">บันทึกทันทีเมื่อเพิ่ม แก้จำนวน หรือลบ</span></legend><div id="vrx">${LOADING}</div><p id="vrxmsg" class="vrxmsg" role="status"></p></fieldset></div>`:''}`;
+    ${withRx?'':sec2}
+  </div>${withRx?`<div class="vcol vrxcol">${sec2}<fieldset class="vsec vsec3"><legend>3. รายการยาและค่าบริการ</legend><div id="vrx">${LOADING}</div><p id="vrxmsg" class="vrxmsg idle" role="status">เพิ่ม แก้จำนวน หรือลบ จะบันทึกทันที</p></fieldset></div>`:''}`;
 }
 function bmiOf(w,h){w=parseFloat(w);h=parseFloat(h)/100;return w>0&&h>0?(w/(h*h)).toFixed(1):''}
 function bmiLabel(b){b=parseFloat(b);return !b?'':b<18.5?'ผอม':b<23?'ปกติ':b<25?'ท้วม':b<30?'อ้วน':'อ้วนมาก'}
@@ -1242,6 +1280,7 @@ function wireVisitRx(form,row){
   const box=$('#vrx'),msg=$('#vrxmsg'),vid=Number(row.id),E=form.elements;
   let pr=[],vc=[],locked=false;
   const say=(t,bad)=>{msg.className='vrxmsg'+(bad?' bad':'');msg.textContent=t};
+  // the idle hint keeps its place until the first change
   const med=id=>REF.medicines.get(Number(id))||{};
   const item=id=>REF.charge_items.get(Number(id))||{};
   const load=async()=>{
@@ -1255,21 +1294,24 @@ function wireVisitRx(form,row){
   const paint=()=>{
     const fee=Number(E.service_fee.value||0);
     const drugs=pr.map(r=>{const m=med(r.medicine_id),name=`${m.drug_name||'ยา'}${m.strength?' '+m.strength:''}`,sub=Number(m.price_per_unit||0)*Number(r.quantity||0);
-      return {sub,html:`<tr><td><b>${esc(name)}</b><span class="rxuse">${esc(r.usage_instruction||'')}${r.meal_timing?' · '+esc(r.meal_timing):''}</span></td><td class="num">${qtyIn('rx',r,name)} <span class="mute">${esc(m.unit||'')}</span></td><td class="num">${money(sub)}</td><td>${del('rx',r,name)}</td></tr>`}});
+      return {sub,html:`<tr><td title="${esc(name+' · '+(r.usage_instruction||'')+(r.meal_timing?' · '+r.meal_timing:''))}"><b>${esc(name)}</b><span class="rxuse">${esc(r.usage_instruction||'')}${r.meal_timing?' · '+esc(r.meal_timing):''}</span></td><td class="num">${qtyIn('rx',r,name)} <span class="mute">${esc(m.unit||'')}</span></td><td class="num">${money(sub)}</td><td>${del('rx',r,name)}</td></tr>`}});
     const extras=vc.map(r=>{const it=item(r.charge_item_id),name=it.item_name||'ค่าใช้จ่าย',sub=Number(r.unit_price||0)*Number(r.quantity||0);
-      return {sub,html:`<tr><td><b>${esc(name)}</b><span class="rxuse">${money(r.unit_price)} บาท/${esc(it.unit||'หน่วย')}</span></td><td class="num">${qtyIn('vc',r,name)} <span class="mute">${esc(it.unit||'')}</span></td><td class="num">${money(sub)}</td><td>${del('vc',r,name)}</td></tr>`}});
+      return {sub,html:`<tr><td title="${esc(name)}"><b>${esc(name)}</b><span class="rxuse">${money(r.unit_price)} บาท/${esc(it.unit||'หน่วย')}</span></td><td class="num">${qtyIn('vc',r,name)} <span class="mute">${esc(it.unit||'')}</span></td><td class="num">${money(sub)}</td><td>${del('vc',r,name)}</td></tr>`}});
     const dt=drugs.reduce((a,x)=>a+x.sub,0),et=extras.reduce((a,x)=>a+x.sub,0);
     const meds=[...REF.medicines.values()].sort((a,b)=>String(a.drug_name).localeCompare(String(b.drug_name),'th'));
     const items=[...REF.charge_items.values()].filter(r=>r.active!==false).sort((a,b)=>String(a.item_name).localeCompare(String(b.item_name),'th'));
-    const addRow=(kind,opts,ph)=>locked?'':`<div class="rxadd"><select id="${kind}pick" aria-label="${ph}"><option value="">${ph}</option>${opts}</select><input id="${kind}qty" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="จำนวน"><button type="button" class="btn small" id="${kind}add">+ เพิ่ม</button></div>`;
+    // one picker for both: drugs and other charges in their own groups
+    const addRow=locked?'':`<div class="rxadd"><select id="addpick" aria-label="เลือกยาหรือค่าบริการที่จะเพิ่ม"><option value="">+ เลือกยาหรือค่าบริการที่จะเพิ่ม</option>
+      <optgroup label="ยา">${meds.map(m=>`<option value="rx:${esc(m.id)}">${esc(m.drug_name)}${m.strength?' '+esc(m.strength):''} · ${money(m.price_per_unit)}/${esc(m.unit||'')}${m.stock_qty!=null?` · เหลือ ${esc(m.stock_qty)}`:''}</option>`).join('')}</optgroup>
+      <optgroup label="ค่าบริการอื่น">${items.map(i=>`<option value="vc:${esc(i.id)}">${esc(i.item_name)} · ${money(i.price)}/${esc(i.unit||'หน่วย')}</option>`).join('')}</optgroup></select>
+      <input id="addqty" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="จำนวน"><button type="button" class="btn small" id="addbtn">เพิ่ม</button></div>`;
     box.innerHTML=`${locked?`<p class="rxlock">${ico('check')} ชำระเงินแล้ว แสดงอย่างเดียว แก้ไขรายการไม่ได้</p>`:''}
     <div class="rxwrap"><table class="rxt"><thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">รวม (บาท)</th><th><span class="sr-only">ลบ</span></th></tr></thead><tbody>
       <tr class="sub"><th colspan="4">ค่ายา</th></tr>${drugs.length?drugs.map(x=>x.html).join(''):'<tr><td colspan="4" class="mute">ยังไม่มีรายการยา</td></tr>'}
       <tr class="sub"><th colspan="4">ค่าบริการอื่น</th></tr>${extras.length?extras.map(x=>x.html).join(''):'<tr><td colspan="4" class="mute">ยังไม่มีค่าบริการอื่น</td></tr>'}
     </tbody></table></div>
-    ${addRow('rx',meds.map(m=>`<option value="${esc(m.id)}">${esc(m.drug_name)}${m.strength?' '+esc(m.strength):''} · ${money(m.price_per_unit)}/${esc(m.unit||'')}${m.stock_qty!=null?` · เหลือ ${esc(m.stock_qty)}`:''}</option>`).join(''),'เลือกยาที่จะเพิ่ม')}
-    ${addRow('vc',items.map(i=>`<option value="${esc(i.id)}">${esc(i.item_name)} · ${money(i.price)}/${esc(i.unit||'หน่วย')}</option>`).join(''),'เลือกค่าบริการที่จะเพิ่ม')}
-    <dl class="rxsum"><dt>ค่ายา</dt><dd>${money(dt)}</dd><dt>ค่าบริการอื่น</dt><dd>${money(et)}</dd><dt>ค่าแพทย์</dt><dd>${E.service_fee.value.trim()===''?'<span class="mute">ยังไม่กรอก</span>':money(fee)}</dd><dt class="rxtot">รวมทั้งหมด</dt><dd class="rxtot">${money(dt+et+fee)} บาท</dd></dl>`;
+    ${addRow}
+    <dl class="rxsum"><dt>ค่ายา</dt><dd>${money(dt)}</dd><dt>บริการอื่น</dt><dd>${money(et)}</dd><dt>ค่าแพทย์</dt><dd>${E.service_fee.value.trim()===''?'<span class="mute">ยังไม่กรอก</span>':money(fee)}</dd><dt class="rxtot">รวมทั้งหมด</dt><dd class="rxtot">${money(dt+et+fee)} บาท</dd></dl>`;
     if(locked)return;
     box.querySelectorAll('.rxq').forEach(i=>{
       i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}};
@@ -1289,24 +1331,23 @@ function wireVisitRx(form,row){
         list.splice(list.indexOf(r),1);paint();say(`ลบ ${name} แล้ว`)}
       catch(e){say(e.message,true)}
     });
-    const add=async kind=>{
-      const pick=$('#'+kind+'pick'),qty=Math.round(Number($('#'+kind+'qty').value));
-      if(!pick.value){say(kind==='rx'?'กรุณาเลือกยา':'กรุณาเลือกค่าบริการ',true);pick.focus();return}
-      if(!(qty>=1)){say('จำนวนต้องเป็น 1 ขึ้นไป',true);$('#'+kind+'qty').focus();return}
+    const add=async()=>{
+      const pick=$('#addpick'),qty=Math.round(Number($('#addqty').value));
+      if(!pick.value){say('กรุณาเลือกยาหรือค่าบริการ',true);pick.focus();return}
+      if(!(qty>=1)){say('จำนวนต้องเป็น 1 ขึ้นไป',true);$('#addqty').focus();return}
+      const [kind,id]=pick.value.split(':');
       try{
-        if(kind==='rx'){const m=med(pick.value);
-          pr.push(await api('api/prescriptions',{method:'POST',body:{visit_id:vid,medicine_id:Number(pick.value),quantity:qty,usage_instruction:m.default_usage||'ตามแพทย์สั่ง',meal_timing:'หลังอาหาร',sticker_printed:false}}));
+        if(kind==='rx'){const m=med(id);
+          pr.push(await api('api/prescriptions',{method:'POST',body:{visit_id:vid,medicine_id:Number(id),quantity:qty,usage_instruction:m.default_usage||'ตามแพทย์สั่ง',meal_timing:'หลังอาหาร',sticker_printed:false}}));
           say(`เพิ่ม ${m.drug_name} ${qty} ${m.unit||''} แล้ว`)}
-        else{const it=item(pick.value);
-          vc.push(await api('api/visit_charges',{method:'POST',body:{visit_id:vid,charge_item_id:Number(pick.value),quantity:qty,unit_price:Number(it.price||0)}}));
+        else{const it=item(id);
+          vc.push(await api('api/visit_charges',{method:'POST',body:{visit_id:vid,charge_item_id:Number(id),quantity:qty,unit_price:Number(it.price||0)}}));
           say(`เพิ่ม ${it.item_name} แล้ว`)}
-        paint();$('#'+kind+'pick').focus();
+        paint();$('#addpick').focus();
       }catch(e){say(e.message,true)}
     };
-    for(const kind of ['rx','vc']){
-      $('#'+kind+'add').onclick=()=>add(kind);
-      $('#'+kind+'qty').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add(kind)}};
-    }
+    $('#addbtn').onclick=add;
+    $('#addqty').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
   };
   E.service_fee.addEventListener('input',()=>{if(pr||vc)paint()});
   load();
