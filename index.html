@@ -1376,6 +1376,7 @@ async function openForm(t,row,defs={},after){
   }
   const btn=$('#fsave');btn.disabled=false;btn.textContent='บันทึก';
   $('#fdlg').showModal();
+  formCtx.snap=formSnap(form);
   const first=form.querySelector('.dlg-body input,.dlg-body select,.dlg-body textarea');if(first)first.focus();
 }
 $('#fform').addEventListener('submit',async e=>{
@@ -1414,6 +1415,16 @@ $('#fform').addEventListener('submit',async e=>{
   }catch(err){$('#falert').innerHTML=errHTML(err.message);toast(err.message,'err');btn.disabled=false;btn.textContent='บันทึก';$('#falert').scrollIntoView({block:'nearest'})}
 });
 document.querySelectorAll('#fdlg [data-close]').forEach(b=>b.onclick=()=>{$('#fdlg').close();formCtx=null});
+// Esc (or a phone's back gesture) must not throw away what was typed: ask first when the form has changes.
+const formSnap=f=>[...f.elements].filter(e=>e.name).map(e=>e.type==='checkbox'||e.type==='radio'?e.checked:e.value).join('\u0001');
+const formDirty=()=>!!formCtx&&formCtx.snap!=null&&formSnap($('#fform'))!==formCtx.snap;
+function closeRequest(e){
+  if(!formDirty())return;
+  e.preventDefault();
+  if(confirm('ข้อมูลที่กรอกยังไม่ได้บันทึก ปิดฟอร์มโดยไม่บันทึกใช่ไหม?')){$('#fdlg').close();formCtx=null}
+}
+$('#fdlg').addEventListener('keydown',e=>{if(e.key==='Escape')closeRequest(e)});
+$('#fdlg').addEventListener('cancel',closeRequest);
 
 /* ---------- settings ---------- */
 const SET={...window.ClinicSampleData.SETTINGS_DEFAULTS};
