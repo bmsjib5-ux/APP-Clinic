@@ -169,9 +169,39 @@ main:has(.fit .tablewrap){padding-bottom:.8rem}
 .rx .rxname{font-size:1.2rem;font-weight:800}
 .rx .rxuse{font-size:1.1rem;color:#0b3d77;font-weight:700}
 .bill{overflow-x:auto}
+.billhead{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.4rem}
+.billhead h2{margin:0}
+.subrow{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.bill tr.sub .btn.small{min-height:2.1rem;padding:.15rem .75rem;font-weight:600}
+@media (min-width:1101px) and (max-height:860px){main:has(.billgrid) .steps{display:none}}
+@media (min-width:1101px) and (max-width:1500px){.billside .grand b{font-size:1.45rem}.billside .grand{font-size:1rem}}
+@media (min-width:1101px){
+  main:has(.billgrid){padding-bottom:.8rem}
+  .billgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:1rem;align-items:start}
+  .billmain .bill{overflow:auto;margin-bottom:0;padding-top:.6rem}
+  .billmain .bill h2{font-size:1.1rem}
+  .billside{overflow:auto}
+  .billside>:last-child{margin-bottom:0}
+  .billhead .btn.small{min-height:2.2rem;padding:.15rem .8rem}
+  .billmain .bill thead th{position:sticky;top:0;background:#fff;z-index:1}
+  .bill th,.bill td{padding:.35rem .5rem}
+  .bill tr.sub th{padding-top:.45rem}
+  .billside .card{padding:.8rem 1rem;margin-bottom:.8rem}
+  .billside .pmeta{font-size:.95rem}
+  .billside .allergy-box{margin:.5rem 0 0;padding:.45rem .7rem}
+  .billside .inline-field{margin:0 0 .4rem}
+  .billside .methods{margin:.3rem 0 .6rem;gap:.45rem}
+  .billside .methods legend{margin-bottom:.3rem;font-size:1rem}
+  .billside .methods label{min-height:2.7rem;padding:.35rem .8rem}
+  .billside .grand{margin:.6rem 0;padding:.6rem 1rem;font-size:1.15rem}
+  .billside .grand b{font-size:1.8rem}
+  .billside .btn.big{width:100%}
+  .billside .grand{white-space:nowrap;gap:.5rem;flex-wrap:nowrap}
+  .billside .paysticky{position:sticky;bottom:-.8rem;background:#fff;padding-bottom:.8rem;margin-bottom:-.8rem}
+}
 .bill table{width:100%;border-collapse:collapse;font-size:1.05rem}
 .bill th,.bill td{padding:.55rem .5rem;border-bottom:1px solid var(--line);text-align:left}
-.bill .num,.bill th.num{text-align:right}
+.bill .num,.bill th.num{text-align:right;white-space:nowrap}
 .bill .tot td{font-weight:700}
 .bill tr.sub th{background:var(--bg);font-size:1rem;padding-top:.8rem}
 .grand{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--pri-d);color:#fff;border-radius:var(--radius);padding:1rem 1.3rem;margin:1rem 0;font-size:1.3rem;font-weight:700}
@@ -730,6 +760,14 @@ function receiptHTML(pay,p,v,lines,s=SET){
   <div class="rc-sign"><span class="line"></span><span>ผู้รับเงิน</span></div>
   ${s.receipt_footer?`<p class="rc-foot">${esc(s.receipt_footer)}</p>`:''}</div>`;
 }
+function fitBill(){
+  const card=$('.billmain .bill');if(!card)return;card.style.maxHeight='';$('.billside').style.maxHeight='';
+  if(innerWidth<=1100)return;
+  const mainPad=parseFloat(getComputedStyle($('main')).paddingBottom),side=$('.billside');
+  const avail=innerHeight-(card.getBoundingClientRect().top+scrollY)-mainPad-2;
+  card.style.maxHeight=Math.max(200,avail)+'px';side.style.maxHeight=Math.max(200,avail)+'px';
+}
+addEventListener('resize',()=>{clearTimeout(fitBill.t);fitBill.t=setTimeout(fitBill,150)});
 async function renderBill(m,vid){
   m.innerHTML=LOADING;
   const v=await api('api/visits/'+encodeURIComponent(vid));
@@ -742,29 +780,28 @@ async function renderBill(m,vid){
   const paid=pays.rows[0];
   const row=(l,del)=>`<tr><td>${esc(l.name)}</td><td class="num">${esc(l.qty)} ${esc(l.unit)}</td><td class="num">${money(l.price)}</td><td class="num">${money(l.sub)}</td>${paid?'':`<td>${del?`<button type="button" class="btn small danger" data-delvc="${esc(l.id)}" aria-label="ลบ ${esc(l.name)}">ลบ</button>`:''}</td>`}</tr>`;
   const head=t=>`<tr class="sub"><th colspan="${paid?4:5}">${t}</th></tr>`;
-  const itemTable=`<div class="card bill"><h2 style="margin-top:0">รายการค่าใช้จ่าย</h2><table>
+  const itemTable=`<div class="card bill"><div class="billhead"><h2>รายการค่าใช้จ่าย</h2><span class="btnrow"><button type="button" class="btn small" id="edv">แก้ไขค่าบริการแพทย์</button><button type="button" class="btn small" id="tost">แก้ไขรายการยา</button></span></div><table>
     <thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">ราคา/หน่วย</th><th class="num">รวม (บาท)</th>${paid?'':'<th><span class="sr-only">ลบ</span></th>'}</tr></thead><tbody>
     ${head('ค่ายา')}${lines.length?lines.map(l=>row(l,false)).join(''):`<tr><td colspan="${paid?4:5}">ไม่มีรายการยา</td></tr>`}
     <tr class="tot"><td colspan="3">รวมค่ายา</td><td class="num">${money(medTotal)}</td>${paid?'':'<td></td>'}</tr>
-    ${head('ค่าใช้จ่ายอื่น')}${extras.length?extras.map(l=>row(l,true)).join(''):`<tr><td colspan="${paid?4:5}">ไม่มีค่าใช้จ่ายอื่น</td></tr>`}
-    ${paid?'':`<tr><td colspan="5"><button type="button" class="btn" id="addvc">+ เพิ่มค่าใช้จ่าย</button></td></tr>`}
+    <tr class="sub"><th colspan="${paid?4:5}"><span class="subrow">ค่าใช้จ่ายอื่น${paid?'':'<button type="button" class="btn small" id="addvc">+ เพิ่มค่าใช้จ่าย</button>'}</span></th></tr>${extras.length?extras.map(l=>row(l,true)).join(''):`<tr><td colspan="${paid?4:5}">ไม่มีค่าใช้จ่ายอื่น</td></tr>`}
     <tr class="tot"><td colspan="3">รวมค่าใช้จ่ายอื่น</td><td class="num">${money(otherTotal)}</td>${paid?'':'<td></td>'}</tr>
     <tr class="tot"><td colspan="3">ค่าบริการแพทย์</td><td class="num">${money(svc)}</td>${paid?'':'<td></td>'}</tr></tbody></table></div>`;
-  m.innerHTML=`<p><button type="button" class="btn" id="back">← เลือกผู้ป่วยคนอื่น</button></p>
-  <h1 tabindex="-1">คิดเงิน</h1>
+  m.innerHTML=`<div class="tablehead"><h1 tabindex="-1">คิดเงิน</h1><button type="button" class="btn" id="back">← เลือกผู้ป่วยคนอื่น</button></div>
   <p class="steps">ขั้นที่ 2: ตรวจยอด ใส่ส่วนลด (ถ้ามี) เลือกวิธีชำระ แล้วกด “รับเงินและพิมพ์ใบเสร็จ”</p>
-  ${patientBanner(p,v)}${itemTable}
-  <div class="btnrow" style="margin-bottom:1rem"><button type="button" class="btn" id="edv">แก้ไขค่าบริการแพทย์</button><button type="button" class="btn" id="tost">แก้ไขรายการยา</button></div>
+  <div class="billgrid"><div class="billmain">${itemTable}</div>
+  <aside class="billside">${patientBanner(p,v)}
   ${paid?`<section class="card" style="border-color:var(--ok)"><h2 style="margin-top:0">ชำระเงินเรียบร้อยแล้ว</h2>
     <p>ใบเสร็จเลขที่ <b>${esc(paid.receipt_no)}</b> · ${thDT(paid.paid_at)} · ${esc(paid.method)}</p>
-    <div class="grand"><span>ยอดที่ชำระ</span><b>${money(paid.grand_total)} บาท</b></div>
-    <button type="button" class="btn primary big" id="reprint">พิมพ์ใบเสร็จอีกครั้ง</button></section>`
+    <div class="paysticky"><div class="grand"><span>ยอดที่ชำระ</span><b>${money(paid.grand_total)} บาท</b></div>
+    <button type="button" class="btn primary big" id="reprint">พิมพ์ใบเสร็จอีกครั้ง</button></div></section>`
   :`<form id="payf" class="card" novalidate>
     <div class="inline-field"><label for="disc">ส่วนลด (บาท)</label><input id="disc" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
     <fieldset class="methods"><legend>วิธีชำระเงิน</legend>${METHODS.map((x,i)=>`<label><input type="radio" name="method" value="${esc(x)}" ${i===0?'checked':''}> ${esc(x)}</label>`).join('')}</fieldset>
-    <div class="grand" aria-live="polite"><span>ยอดรวมสุทธิ</span><b><span id="gt">${money(total)}</span> บาท</b></div>
+    <div class="paysticky"><div class="grand" aria-live="polite"><span>ยอดรวมสุทธิ</span><b><span id="gt">${money(total)}</span> บาท</b></div>
     <div id="payerr" role="alert"></div>
-    <button type="submit" class="btn success big" id="paybtn">รับเงินและพิมพ์ใบเสร็จ</button></form>`}`;
+    <button type="submit" class="btn success big" id="paybtn">รับเงินและพิมพ์ใบเสร็จ</button></div></form>`}</aside></div>`;
+  fitBill();
   $('#back').onclick=()=>go('bill');
   $('#tost').onclick=()=>go('sticker',{vid});
   $('#edv').onclick=()=>openForm('visits',v,{},()=>render());
@@ -1150,7 +1187,7 @@ function wireDbForm(st){
 
 /* ---------- font size + init ---------- */
 let fs=20;
-function setFs(n){fs=Math.min(28,Math.max(16,n));document.documentElement.style.fontSize=fs+'px';if(typeof refitTable==='function')refitTable()}
+function setFs(n){fs=Math.min(28,Math.max(16,n));document.documentElement.style.fontSize=fs+'px';if(typeof refitTable==='function')refitTable();if(typeof fitBill==='function')fitBill()}
 $('#fsUp').onclick=()=>setFs(fs+2);$('#fsDown').onclick=()=>setFs(fs-2);
 $('#today').textContent='วันที่ '+thDate(todaySQL());
 buildNav();
