@@ -32,7 +32,7 @@ before(async () => {
   const schema = loadSchema();
   await repo.ensureTables(db, schema);
   await require('../server/settings').ensureSettingsTable(db);
-  fs.writeFileSync(envFile, 'PORT=3000\nDATABASE_URL=old\n');
+  fs.writeFileSync(envFile, 'PORT=3000\nSEED_SAMPLE=true\nDATABASE_URL=old\n');
   app = createApp(db, schema, { url: process.env.DATABASE_URL, envFile });
   server = app.listen(0);
   base = `http://127.0.0.1:${server.address().port}/`;
@@ -234,6 +234,7 @@ test('db switch: reconnects live, keeps serving, writes DATABASE_URL to .env', a
   assert.match(env, /^PORT=3000$/m, 'other lines kept');
   assert.equal((env.match(/^DATABASE_URL=/gm) || []).length, 1);
   assert.match(env, /^# PREVIOUS .* DATABASE_URL=old$/m, 'old connection kept as a comment');
+  assert.match(env, /^SEED_SAMPLE=false$/m, 'saved without sample data, so a restart must not seed');
 });
 
 test('db switch: a failed connection changes nothing', async () => {

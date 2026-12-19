@@ -115,14 +115,17 @@ const KEEP_PREVIOUS = 3;
 
 // Replaces DATABASE_URL and keeps the replaced value as a comment, so the old
 // connection (and its password) can be restored by hand. Keeps the last 3.
-function writeEnvUrl(envFile, url, now = new Date()) {
+// noSeed: also write SEED_SAMPLE=false, so a restart does not put sample
+// data into a database that was chosen without it.
+function writeEnvUrl(envFile, url, now = new Date(), { noSeed = false } = {}) {
   const lines = fs.existsSync(envFile) ? fs.readFileSync(envFile, 'utf8').split(/\r?\n/) : [];
   const current = lines.find(l => /^\s*DATABASE_URL\s*=/.test(l));
   const prev = lines.filter(l => PREV_RE.test(l));
-  const kept = lines.filter(l => !/^\s*DATABASE_URL\s*=/.test(l) && !PREV_RE.test(l));
+  const kept = lines.filter(l => !/^\s*DATABASE_URL\s*=/.test(l) && !PREV_RE.test(l) && !(noSeed && /^\s*SEED_SAMPLE\s*=/.test(l)));
   while (kept.length && kept[kept.length - 1] === '') kept.pop();
   const oldUrl = current && current.replace(/^\s*DATABASE_URL\s*=\s*/, '');
   if (oldUrl && oldUrl !== url) prev.unshift(`# PREVIOUS ${now.toISOString().slice(0, 16).replace('T', ' ')} DATABASE_URL=${oldUrl}`);
+  if (noSeed) kept.push('SEED_SAMPLE=false');
   kept.push(`DATABASE_URL=${url}`, ...prev.slice(0, KEEP_PREVIOUS), '');
   fs.writeFileSync(envFile, kept.join('\n'));
 }
@@ -142,7 +145,8 @@ async function switchDatabase(body, state, schema, { envFile, sampleData }) {
     await db.close().catch(() => {});
     throw new ApiError(400, 'ต่อได้ แต่เตรียมตารางไม่สำเร็จ: ' + friendlyError(e), 'PREPARE_FAILED');
   }
-  if (envFile) writeEnvUrl(envFile, url);
+  if (envFile) writeEnvUrl(envFile, url, new Date(), { noSeed: body.seed !== true });
+  if (body.seed !== true) process.env.SEED_SAMPLE = 'false';
   const old = state.db;
   state.db = db;
   state.url = url;
