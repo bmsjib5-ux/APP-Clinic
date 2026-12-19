@@ -74,6 +74,16 @@ main{padding:1.4rem 1.6rem 4rem;width:100%;max-width:none;min-width:0}
 /* cards */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem;margin-bottom:1rem}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem}
+main:has(#queue) h2.sec{margin:1rem 0 .5rem}
+main:has(#queue) .stat{padding:.5rem .9rem}
+main:has(#queue) .stat .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main:has(#queue) .stat .n{font-size:1.7rem}
+main:has(#queue) .pagehead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.3rem 1rem;border-bottom:1px solid var(--line);padding-bottom:.4rem}
+main:has(#queue) .pagehead h1{font-size:1.45rem;border:0;margin:0;padding:0}
+main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
+.fit table.data th{white-space:nowrap}
+@media (min-width:861px){#queue td.nm{white-space:nowrap}#queue td.clip{max-width:0;width:100%}}
+
 .stat{background:#fff;border:1px solid var(--line);border-top:3px solid var(--pri);border-radius:var(--radius);padding:.7rem 1rem}
 .stat .n{font-size:1.9rem;font-weight:700;color:var(--pri-d);line-height:1.15;font-variant-numeric:tabular-nums}
 .stat .l{font-size:.9rem;color:var(--mute);font-weight:600}
@@ -132,12 +142,12 @@ table.data thead th{background:#eef2f6;position:sticky;top:0;font-weight:700;col
 .sortbtn{font:inherit;font-weight:800;background:none;border:0;color:var(--pri-d);cursor:pointer;padding:.2rem;text-align:left}
 table.data tbody tr:nth-child(even){background:#f8fafc}
 table.data td.clip{max-width:18rem}
-#tl table.data th,#tl table.data td{padding:.3rem .6rem;vertical-align:middle}
-#tl table.data td.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tl table.data .btn.small{min-height:2.1rem;padding:.15rem .75rem}
-#tl table.data .sortbtn{padding-top:.2rem;padding-bottom:.2rem}
-main:has(#tl .tablewrap){padding-bottom:.8rem}
-#tl .pager{margin-top:.5rem}
+.fit table.data th,.fit table.data td{padding:.3rem .6rem;vertical-align:middle}
+.fit table.data td.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fit table.data .btn.small{min-height:2.1rem;padding:.15rem .75rem}
+.fit table.data .sortbtn{padding-top:.2rem;padding-bottom:.2rem}
+main:has(.fit .tablewrap){padding-bottom:.8rem}
+.fit .pager{margin-top:.5rem}
 .actions{white-space:nowrap}
 .actions .btn{margin:.1rem}
 .pager{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
@@ -278,7 +288,7 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
   table.data tr{border-bottom:3px solid var(--line);padding:.4rem 0}
   table.data td{border:0;display:flex;gap:.6rem;padding:.3rem .8rem;overflow-wrap:anywhere}
   table.data td::before{content:attr(data-label);font-weight:800;color:var(--mute);min-width:7.5rem;flex-shrink:0}
-  table.data td.clip,#tl table.data td.clip{max-width:none;white-space:normal;overflow:visible}
+  table.data td.clip,.fit table.data td.clip{max-width:none;white-space:normal;overflow:visible}
   .actions{white-space:normal;flex-wrap:wrap}
   .rx{grid-template-columns:auto minmax(0,1fr)}
   .rx .btnrow{grid-column:1/-1}
@@ -413,6 +423,7 @@ function todaySQL(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMon
 function nowSQL(){const d=new Date();return `${todaySQL()} ${pad(d.getHours())}:${pad(d.getMinutes())}:00`}
 function genReceipt(){const d=new Date();return `RC${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`}
 function thDate(s){if(!s)return '-';const [y,m,d]=String(s).slice(0,10).split('-');if(!m)return esc(s);return `${+d} ${TH_M[+m-1]} ${+y+543}`}
+function qTime(s){if(!s)return '-';s=String(s);const t=s.length>10?s.slice(11,16)+' น.':'';if(s.slice(0,10)===todaySQL())return t||'วันนี้';const [y,m,d]=s.slice(0,10).split('-');return `${+d} ${TH_M[+m-1]} ${t}`}
 function thDT(s){if(!s)return '-';s=String(s);return thDate(s)+(s.length>10?` เวลา ${s.slice(11,16)} น.`:'')}
 const money=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 function ageOf(bd){if(!bd)return '';const b=new Date(bd+'T00:00:00');if(isNaN(b))return '';const n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a+' ปี'}
@@ -499,34 +510,48 @@ async function render(focus=false){
 }
 
 /* ---------- home ---------- */
+let HOMEQ={rows:[],page:0,size:0};
+function renderQueue(refit){
+  const q=$('#queue');if(!q)return;const H=HOMEQ,rows=H.rows;
+  if(!rows.length){q.innerHTML=emptyHTML('ไม่มีผู้ป่วยที่รอดำเนินการ');return}
+  if(refit||!H.size)H.size=rows.length;
+  const pages=Math.max(1,Math.ceil(rows.length/H.size));H.page=Math.min(H.page,pages-1);
+  const shown=rows.slice(H.page*H.size,(H.page+1)*H.size);
+  q.innerHTML=`<div class="tablewrap"><table class="data"><caption class="sr-only">ผู้ป่วยที่รอดำเนินการ เรียงตามเวลาที่มาตรวจ</caption>
+    <thead><tr><th scope="col">เวลาที่มา</th><th scope="col">เลข HN</th><th scope="col">ชื่อ-นามสกุล</th><th scope="col">การวินิจฉัย</th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th></tr></thead><tbody>
+    ${shown.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};const waitDoc=v.status===STATUSES[0];
+      return `<tr><td data-label="เวลาที่มา" class="nm" title="${esc(thDT(v.visit_date))}">${qTime(v.visit_date)}</td><td data-label="เลข HN" class="nm">${esc(p.hn||'-')}</td>
+      <td data-label="ชื่อ-นามสกุล" class="nm">${esc(p.full_name||'-')}${p.drug_allergy?` <span class="allergy-tag">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}</td>
+      <td data-label="การวินิจฉัย" class="clip">${esc(v.diagnosis||'-')}</td><td data-label="สถานะ" class="nm">${badge(v.status)}</td>
+      <td data-label="ดำเนินการ" class="actions">${waitDoc?`<button type="button" class="btn small" data-qp="${v.patient_id}">เปิดเวชระเบียน</button>`
+        :`<button type="button" class="btn small" data-qs="${v.id}">ฉลากยา</button><button type="button" class="btn small primary" data-qb="${v.id}">คิดเงิน</button>`}</td></tr>`}).join('')}
+    </tbody></table></div>
+    <div class="pager"><span>หน้า ${H.page+1} จาก ${pages} · รอดำเนินการทั้งหมด ${rows.length} ราย</span>
+    <span class="btnrow"><button type="button" class="btn" id="qpp" ${H.page<=0?'disabled':''}>← ก่อนหน้า</button><button type="button" class="btn" id="qpn" ${H.page>=pages-1?'disabled':''}>ถัดไป →</button></span></div>`;
+  q.querySelectorAll('td.clip').forEach(td=>td.title=td.textContent.trim());
+  if(refit){const n=fitRows(q,2);if(n&&n<rows.length){H.size=n;return renderQueue(false)}}
+  q.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>go('patient',{id:b.dataset.qp}));
+  q.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>go('sticker',{vid:b.dataset.qs}));
+  q.querySelectorAll('[data-qb]').forEach(b=>b.onclick=()=>go('bill',{vid:b.dataset.qb}));
+  $('#qpp').onclick=()=>{H.page--;renderQueue(false)};
+  $('#qpn').onclick=()=>{H.page++;renderQueue(false)};
+}
 async function renderHome(m){
   m.innerHTML=`<div class="pagehead"><h1 tabindex="-1">หน้าหลัก</h1><p>${esc(SET.clinic_name)} · ประจำวันที่ ${thDate(todaySQL())}</p></div>
   <section aria-labelledby="sumh"><h2 id="sumh" class="sec">ภาพรวม</h2><div id="stats">${LOADING}</div></section>
-  <section aria-labelledby="qh"><h2 id="qh" class="sec">ผู้ป่วยที่รอดำเนินการ</h2><div id="queue">${LOADING}</div></section>`;
+  <section aria-labelledby="qh"><h2 id="qh" class="sec">ผู้ป่วยที่รอดำเนินการ</h2><div id="queue" class="fit">${LOADING}</div></section>`;
   try{
     const c=q=>api('api/'+q).then(d=>d.total??0);
     const [p,md,w0,w1,pay]=await Promise.all([c('patients?limit=1'),c('medicines?limit=1'),c('visits?'+qs({status:'รอตรวจ',limit:1})),c('visits?'+qs({status:'ตรวจแล้ว รอจ่ายยา',limit:1})),c('payments?limit=1')]);
     const st=(n,l,hl)=>`<div class="stat${hl?' hl':''}"><div class="l">${l}</div><div class="n">${Number(n).toLocaleString('th-TH')}</div></div>`;
-    $('#stats').innerHTML=`<div class="stats">${st(w0,'รอตรวจ',1)}${st(w1,'รอจ่ายยา / รอชำระเงิน',1)}${st(p,'ผู้ป่วยทั้งหมด')}${st(md,'รายการยา')}${st(pay,'ใบเสร็จทั้งหมด')}</div>`;
+    $('#stats').innerHTML=`<div class="stats">${st(w0,'รอตรวจ',1)}${st(w1,'รอจ่ายยา/ชำระเงิน',1)}${st(p,'ผู้ป่วยทั้งหมด')}${st(md,'รายการยา')}${st(pay,'ใบเสร็จทั้งหมด')}</div>`;
   }catch(e){$('#stats').innerHTML=errHTML(e.message)}
   try{
     const [a,b]=await Promise.all([STATUSES[0],STATUSES[1]].map(s=>api('api/visits?'+qs({status:s,limit:100,sort:'visit_date',order:'asc'}))));
     await loadRefs(['patients']);
     const rows=[...a.rows,...b.rows].sort((x,y)=>String(x.visit_date).localeCompare(String(y.visit_date)));
-    const q=$('#queue');if(!q)return;
-    if(!rows.length){q.innerHTML=emptyHTML('ไม่มีผู้ป่วยที่รอดำเนินการ');return}
-    q.innerHTML=`<div class="tablewrap"><table class="data"><caption class="sr-only">ผู้ป่วยที่รอดำเนินการ เรียงตามเวลาที่มาตรวจ</caption>
-      <thead><tr><th scope="col">เวลาที่มา</th><th scope="col">เลข HN</th><th scope="col">ชื่อ-นามสกุล</th><th scope="col">การวินิจฉัย</th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th></tr></thead><tbody>
-      ${rows.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};const waitDoc=v.status===STATUSES[0];
-        return `<tr><td data-label="เวลาที่มา">${thDT(v.visit_date)}</td><td data-label="เลข HN">${esc(p.hn||'-')}</td>
-        <td data-label="ชื่อ-นามสกุล">${esc(p.full_name||'-')}${p.drug_allergy?` <span class="allergy-tag">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}</td>
-        <td data-label="การวินิจฉัย">${esc(v.diagnosis||'-')}</td><td data-label="สถานะ">${badge(v.status)}</td>
-        <td data-label="ดำเนินการ" class="actions">${waitDoc?`<button type="button" class="btn small" data-qp="${v.patient_id}">เปิดเวชระเบียน</button>`
-          :`<button type="button" class="btn small" data-qs="${v.id}">ฉลากยา</button><button type="button" class="btn small primary" data-qb="${v.id}">คิดเงิน</button>`}</td></tr>`}).join('')}
-      </tbody></table></div>`;
-    q.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>go('patient',{id:b.dataset.qp}));
-    q.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>go('sticker',{vid:b.dataset.qs}));
-    q.querySelectorAll('[data-qb]').forEach(b=>b.onclick=()=>go('bill',{vid:b.dataset.qb}));
+    HOMEQ={rows,page:0,size:0};
+    renderQueue(true);
   }catch(e){const q=$('#queue');if(q)q.innerHTML=errHTML(e.message)}
 }
 
@@ -795,16 +820,16 @@ function addDefaults(t){
   return {};
 }
 let curTable=null;
-function fitRows(){
-  const wrap=$('#tl .tablewrap');if(!wrap||innerWidth<=860)return 0;
+function fitRows(box,min=3){
+  const wrap=box&&box.querySelector('.tablewrap');if(!wrap||innerWidth<=860)return 0;
   const rows=[...wrap.querySelectorAll('tbody tr')];if(!rows.length)return 0;
-  const rowH=Math.max(...rows.map(r=>r.offsetHeight)),pager=$('#tl .pager');
+  const rowH=Math.max(...rows.map(r=>r.offsetHeight)),pager=box.querySelector('.pager');
   const used=wrap.getBoundingClientRect().top+scrollY+wrap.querySelector('thead').offsetHeight+(wrap.offsetHeight-wrap.clientHeight)
     +pager.offsetHeight+parseFloat(getComputedStyle(pager).marginTop)+parseFloat(getComputedStyle($('main')).paddingBottom)+2;
-  return Math.max(3,Math.floor((innerHeight-used)/rowH));
+  return Math.max(min,Math.floor((innerHeight-used)/rowH));
 }
 let fitTimer;
-function refitTable(){clearTimeout(fitTimer);fitTimer=setTimeout(()=>{if(curTable&&$('#tl .tablewrap'))loadTable(curTable)},200)}
+function refitTable(){clearTimeout(fitTimer);fitTimer=setTimeout(()=>{if(curTable&&$('#tl .tablewrap'))loadTable(curTable);if($('#queue .tablewrap'))renderQueue(true)},200)}
 addEventListener('resize',refitTable);
 function renderTableView(m,t){
   const M=META[t];curTable=t;
@@ -817,7 +842,7 @@ function renderTableView(m,t){
     <label class="sortsel">เรียงตาม<select id="ts">${[{k:'id',l:'ลำดับที่บันทึก'},...cols].map(c=>`<option value="${c.k}" ${c.k===st.sort?'selected':''}>${esc(c.l)}</option>`).join('')}</select></label>
     <button type="button" class="btn" id="to">${st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย'}</button>
     <button type="button" class="btn success" id="tadd">+ ${M.add}</button>
-  </div><div id="tl" aria-live="polite"></div>`;
+  </div><div id="tl" class="fit" aria-live="polite"></div>`;
   $('#tf').onsubmit=e=>{e.preventDefault();st.q=$('#tq').value.trim();st.offset=0;loadTable(t)};
   $('#ts').onchange=e=>{st.sort=e.target.value;st.offset=0;loadTable(t)};
   $('#to').onclick=()=>{st.order=st.order==='asc'?'desc':'asc';$('#to').textContent=st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย';loadTable(t)};
@@ -844,7 +869,7 @@ async function loadTable(t,fitted){
     <div class="pager"><span>หน้า ${page} จาก ${pages} · ทั้งหมด ${d.total} รายการ</span>
     <span class="btnrow"><button type="button" class="btn" id="pp" ${page<=1?'disabled':''}>← ก่อนหน้า</button><button type="button" class="btn" id="pn" ${page>=pages?'disabled':''}>ถัดไป →</button></span></div>`;
     tl.querySelectorAll('td.clip').forEach(td=>td.title=td.textContent.trim());
-    const fit=fitRows();
+    const fit=fitRows(tl);
     if(fit&&fit!==st.limit){
       const shownAll=d.total<=st.limit&&d.total<=fit;
       st.offset=Math.floor(st.offset/fit)*fit;st.limit=fit;
