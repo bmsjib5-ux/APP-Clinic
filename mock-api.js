@@ -19,6 +19,13 @@
     if (db) return db;
     try { db = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { db = null; }
     if (!db || !db.patients) { db = seed(); save(); }
+    // Demo data saved before a table existed: add that table from the sample.
+    const fresh = seed();
+    let added = false;
+    for (const name of window.ClinicSampleData.TABLE_ORDER) {
+      if (!Array.isArray(db[name])) { db[name] = name === 'visit_charges' ? [] : fresh[name]; added = true; }
+    }
+    if (added) save();
     return db;
   }
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) { /* storage full or blocked: keep in memory */ } }

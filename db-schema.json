@@ -257,6 +257,11 @@
           "required": true
         },
         {
+          "name": "other_total",
+          "label": "ค่าใช้จ่ายอื่น (บาท)",
+          "type": "number"
+        },
+        {
           "name": "discount",
           "label": "ส่วนลด (บาท)",
           "type": "number"
@@ -286,6 +291,72 @@
         }
       ],
       "managed": true
+    },
+    {
+      "table": "charge_items",
+      "name": "charge_items",
+      "pk": "id",
+      "label": "รายการค่าใช้จ่าย",
+      "managed": true,
+      "columns": [
+        {
+          "name": "item_name",
+          "label": "ชื่อรายการ",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "price",
+          "label": "ราคาต่อหน่วย (บาท)",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "unit",
+          "label": "หน่วย",
+          "type": "text"
+        },
+        {
+          "name": "active",
+          "label": "เปิดใช้งาน",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "table": "visit_charges",
+      "name": "visit_charges",
+      "pk": "id",
+      "label": "ค่าใช้จ่ายของการตรวจ",
+      "managed": true,
+      "columns": [
+        {
+          "name": "visit_id",
+          "label": "การตรวจ",
+          "type": "integer",
+          "required": true,
+          "ref": "visits"
+        },
+        {
+          "name": "charge_item_id",
+          "label": "รายการค่าใช้จ่าย",
+          "type": "integer",
+          "required": true,
+          "ref": "charge_items"
+        },
+        {
+          "name": "quantity",
+          "label": "จำนวน",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "unit_price",
+          "label": "ราคาต่อหน่วย (บาท)",
+          "type": "number",
+          "required": true
+        }
+      ]
     }
   ]
 }

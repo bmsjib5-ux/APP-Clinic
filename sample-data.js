@@ -100,7 +100,18 @@
     });
     visits.forEach(v => { delete v._daysAgo; });
 
-    return { patients, medicines, visits, prescriptions, payments };
+    const charge_items = [
+      ['ค่าทำแผล', 100, 'ครั้ง'],
+      ['ค่าฉีดยา', 50, 'ครั้ง'],
+      ['ค่าพ่นยา', 150, 'ครั้ง'],
+      ['ค่าเจาะน้ำตาลปลายนิ้ว', 60, 'ครั้ง'],
+      ['ค่าใบรับรองแพทย์', 100, 'ฉบับ']
+    ].map((r, i) => ({ id: i + 1, item_name: r[0], price: r[1], unit: r[2], active: true }));
+    // Visit 5 (asthma, not yet paid) had a nebuliser treatment.
+    const visit_charges = [{ id: 1, visit_id: 5, charge_item_id: 3, quantity: 1, unit_price: 150 }];
+    payments.forEach(p => { p.other_total = 0; });
+
+    return { patients, medicines, visits, prescriptions, payments, charge_items, visit_charges };
   }
 
   // Clinic settings shown before anything is saved in the settings menu.
@@ -115,5 +126,5 @@
     receipt_footer: 'ขอบคุณที่ใช้บริการ ขอให้หายป่วยไว ๆ'
   };
 
-  return { buildSampleData, SETTINGS_DEFAULTS, TABLE_ORDER: ['patients', 'medicines', 'visits', 'prescriptions', 'payments'] };
+  return { buildSampleData, SETTINGS_DEFAULTS, TABLE_ORDER: ['patients', 'medicines', 'visits', 'prescriptions', 'payments', 'charge_items', 'visit_charges'] };
 });

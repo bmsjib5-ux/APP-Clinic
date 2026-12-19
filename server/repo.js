@@ -40,8 +40,26 @@ function createTableSql(db, t) {
   return `CREATE TABLE IF NOT EXISTS ${q(t.name)} (\n  ${lines.concat(fks).join(',\n  ')}\n)${tail}`;
 }
 
+// Creates missing tables, then adds columns that the schema gained after a
+// table was created (always nullable, so existing rows stay valid).
 async function ensureTables(db, schema) {
-  for (const name of tableOrder(schema)) await db.query(createTableSql(db, schema.get(name)));
+  for (const name of tableOrder(schema)) {
+    const t = schema.get(name);
+    await db.query(createTableSql(db, t));
+    const have = new Set((await db.query(
+      db.dialect === 'pg'
+        ? 'SELECT column_name AS c FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = ?'
+        : 'SELECT COLUMN_NAME AS c FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ?',
+      [name]
+    )).rows.map(r => r.c));
+    for (const c of t.columns.values()) {
+      if (have.has(c.name)) continue;
+      await db.query(`ALTER TABLE ${db.quote(name)} ADD COLUMN ${db.quote(c.name)} ${columnType(db.dialect, c.type)}`);
+      if (c.ref) {
+        await db.query(`ALTER TABLE ${db.quote(name)} ADD FOREIGN KEY (${db.quote(c.name)}) REFERENCES ${db.quote(c.ref)}(${db.quote('id')})`);
+      }
+    }
+  }
 }
 
 // Puts the sample data in only when every table is empty, all in one

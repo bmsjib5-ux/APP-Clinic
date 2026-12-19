@@ -157,6 +157,7 @@ table.data td.clip{max-width:18rem}
 .bill table{width:100%;border-collapse:collapse;font-size:1.05rem}
 .bill th,.bill td{padding:.55rem .5rem;border-bottom:1px solid var(--line);text-align:left}
 .bill .tot td{font-weight:800}
+.bill tr.sub th{background:var(--bg);font-size:1rem;padding-top:.8rem}
 .grand{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--pri-d);color:#fff;border-radius:var(--radius);padding:1rem 1.3rem;margin:1rem 0;font-size:1.3rem;font-weight:700}
 .grand b{font-size:2.3rem}
 .methods{border:0;padding:0;margin:1rem 0;display:flex;flex-wrap:wrap;gap:.6rem;min-width:0}
@@ -335,12 +336,23 @@ const F={
     {k:'quantity',l:'จำนวน',t:'integer',r:1},
     {k:'usage_instruction',l:'วิธีใช้ (พิมพ์บนสติ๊กเกอร์)',t:'text',r:1,hint:'เลือกยาแล้วระบบจะเติมวิธีใช้มาตรฐานให้'},
     {k:'meal_timing',l:'เวลาทาน',t:'select',o:['ก่อนอาหาร','หลังอาหาร','ก่อนนอน','เมื่อมีอาการ','ใช้ภายนอก']},
-    {k:'sticker_printed',l:'พิมพ์สติ๊กเกอร์แล้ว',t:'bool'}],
+    {k:'sticker_printed',l:'พิมพ์สติ๊กเกอร์แล้ว',t:'bool',yes:'✔ พิมพ์แล้ว',no:'ยังไม่พิมพ์'}],
+  charge_items:[
+    {k:'item_name',l:'ชื่อรายการ',t:'text',r:1,hint:'เช่น ค่าทำแผล ค่าฉีดยา ค่าใบรับรองแพทย์'},
+    {k:'price',l:'ราคาต่อหน่วย (บาท)',t:'number',r:1},
+    {k:'unit',l:'หน่วย',t:'text',hint:'เช่น ครั้ง ฉบับ ชิ้น'},
+    {k:'active',l:'เปิดใช้งาน (แสดงให้เลือกตอนคิดเงิน)',t:'bool',yes:'✔ ใช้งาน',no:'ปิดใช้'}],
+  visit_charges:[
+    {k:'visit_id',l:'การตรวจ',t:'ref',ref:'visits',r:1},
+    {k:'charge_item_id',l:'รายการค่าใช้จ่าย',t:'ref',ref:'charge_items',r:1},
+    {k:'quantity',l:'จำนวน',t:'integer',r:1},
+    {k:'unit_price',l:'ราคาต่อหน่วย (บาท)',t:'number',r:1,hint:'เลือกรายการแล้วระบบจะเติมราคาให้ แก้ได้ถ้าครั้งนี้คิดราคาอื่น'}],
   payments:[
     {k:'visit_id',l:'การตรวจ',t:'ref',ref:'visits',r:1},
     {k:'receipt_no',l:'เลขที่ใบเสร็จ',t:'text',r:1},
     {k:'medicine_total',l:'ค่ายา (บาท)',t:'number',r:1},
     {k:'service_total',l:'ค่าบริการ (บาท)',t:'number',r:1},
+    {k:'other_total',l:'ค่าใช้จ่ายอื่น (บาท)',t:'number'},
     {k:'discount',l:'ส่วนลด (บาท)',t:'number'},
     {k:'grand_total',l:'ยอดรวมสุทธิ (บาท)',t:'number',r:1},
     {k:'method',l:'วิธีชำระ',t:'select',o:METHODS,r:1},
@@ -351,8 +363,14 @@ const META={
   medicines:{name:'รายการยา',icon:'💊',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage'],sort:'drug_name',order:'asc'},
   visits:{name:'การตรวจ (เวชระเบียน)',icon:'🩺',add:'เพิ่มการตรวจ',list:['visit_date','patient_id','diagnosis','service_fee','status'],sort:'visit_date'},
   prescriptions:{name:'รายการสั่งยา (สติ๊กเกอร์ยา)',icon:'🏷️',add:'เพิ่มรายการสั่งยา',list:['visit_id','medicine_id','quantity','usage_instruction','meal_timing','sticker_printed'],sort:'id'},
-  payments:{name:'การชำระเงิน',icon:'🧾',add:'เพิ่มการชำระเงิน',list:['receipt_no','visit_id','medicine_total','service_total','discount','grand_total','method','paid_at'],sort:'paid_at'}
+  payments:{name:'การชำระเงิน',icon:'🧾',add:'เพิ่มการชำระเงิน',list:['receipt_no','visit_id','medicine_total','service_total','other_total','discount','grand_total','method','paid_at'],sort:'paid_at'},
+  charge_items:{name:'รายการค่าใช้จ่าย',icon:'🧮',add:'เพิ่มรายการค่าใช้จ่าย',list:['item_name','price','unit','active'],sort:'item_name',order:'asc',
+    intro:'รายการที่เก็บเงินจากผู้ป่วยนอกจากค่ายาและค่าแพทย์ เลือกใช้ได้ที่หน้าคิดเงิน รายการที่เลิกใช้ให้ปิดใช้งานแทนการลบ'},
+  visit_charges:{name:'ค่าใช้จ่ายของการตรวจ',icon:'🧮',add:'เพิ่มค่าใช้จ่าย',list:['visit_id','charge_item_id','quantity','unit_price'],sort:'id'}
 };
+META.medicines.intro='ราคาต่อหน่วยในหน้านี้ใช้คิดค่ายาที่หน้าคิดเงิน';
+// Which left-menu group each table belongs to (tables not listed are reached from other pages).
+const NAV_DATA=['patients','visits','prescriptions','payments'];
 const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -380,7 +398,7 @@ async function api(path,opt={}){
   return data;
 }
 
-const REF={patients:new Map(),medicines:new Map(),visits:new Map()};
+const REF={patients:new Map(),medicines:new Map(),visits:new Map(),charge_items:new Map()};
 async function loadRefs(names){
   const set=new Set(names);if(set.has('visits'))set.add('patients');
   await Promise.all([...set].map(async t=>{
@@ -393,11 +411,12 @@ function refText(t,id){
   const r=REF[t].get(Number(id));if(!r)return '#'+id;
   if(t==='patients')return `${r.full_name} (HN ${r.hn})`;
   if(t==='medicines')return `${r.drug_name}${r.strength?' '+r.strength:''} (${r.unit||''})`;
+  if(t==='charge_items')return `${r.item_name} (${money(r.price)} บาท${r.unit?'/'+r.unit:''})${r.active===false?' – ปิดใช้':''}`;
   const p=REF.patients.get(Number(r.patient_id));
   return `${thDT(r.visit_date)} · ${p?p.full_name:'ผู้ป่วย #'+r.patient_id} · ${r.diagnosis||''}`;
 }
 function fmtCell(f,v){
-  if(f.t==='bool')return v?'<span class="badge bp">✔ พิมพ์แล้ว</span>':'<span class="badge bn">ยังไม่พิมพ์</span>';
+  if(f.t==='bool')return v?`<span class="badge bp">${esc(f.yes||'✔ ใช่')}</span>`:`<span class="badge bn">${esc(f.no||'ไม่ใช่')}</span>`;
   if(v==null||v==='')return '-';
   if(f.t==='date')return thDate(v);
   if(f.t==='datetime')return thDT(v);
@@ -418,8 +437,8 @@ const NAV_MAIN=[['home','🏠','หน้าแรก'],['search','🔍','ค้
 function buildNav(){
   const li=(key,ic,txt,cls='')=>`<li><button type="button" class="navbtn ${cls}" data-nav="${key}"><span class="ic" aria-hidden="true">${ic}</span>${txt}</button></li>`;
   $('#nav').innerHTML=`<div class="navgroup"><div class="navlabel">งานหลัก</div><ul>${NAV_MAIN.map(n=>li(n[0],n[1],n[2],'main')).join('')}</ul></div>
-  <div class="navgroup"><div class="navlabel">จัดการข้อมูล</div><ul>${Object.entries(META).map(([t,m])=>li('t:'+t,m.icon,m.name.replace(' (สติ๊กเกอร์ยา)','').replace(' (เวชระเบียน)',''))).join('')}</ul></div>
-  <div class="navgroup"><div class="navlabel">ระบบ</div><ul>${li('settings','⚙️','ตั้งค่า')}</ul></div>`;
+  <div class="navgroup"><div class="navlabel">จัดการข้อมูล</div><ul>${NAV_DATA.map(t=>li('t:'+t,META[t].icon,META[t].name.replace(' (สติ๊กเกอร์ยา)','').replace(' (เวชระเบียน)',''))).join('')}</ul></div>
+  <div class="navgroup"><div class="navlabel">ตั้งค่า</div><ul>${li('settings','⚙️','ข้อมูลคลินิก')}${li('t:medicines',META.medicines.icon,'รายการยา')}${li('t:charge_items',META.charge_items.icon,'รายการค่าใช้จ่าย')}${li('dbsettings','🗄️','ฐานข้อมูล')}</ul></div>`;
   $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const k=b.dataset.nav;k.startsWith('t:')?go('table',{t:k.slice(2)}):go(k)});
 }
 let view={name:'home',p:{}};
@@ -437,6 +456,7 @@ async function render(focus=false){
       case 'bill':view.p.vid?await renderBill(m,view.p.vid):await renderPicker(m,'bill');break;
       case 'table':renderTableView(m,view.p.t);break;
       case 'settings':renderSettings(m);break;
+      case 'dbsettings':renderDbSettings(m);break;
     }
   }catch(e){m.innerHTML=`<h1 tabindex="-1">เกิดข้อผิดพลาด</h1>${errHTML(e.message)}<p><button class="btn" onclick="render()">ลองใหม่อีกครั้ง</button></p>`}
   if(focus){const h=m.querySelector('h1');if(h)h.focus({preventScroll:true})}
@@ -628,6 +648,7 @@ function receiptHTML(pay,p,v,lines,s=SET){
   ${lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="r">${esc(l.qty)} ${esc(l.unit)}</td><td class="r">${money(l.sub)}</td></tr>`).join('')}
   <tr><td>ค่าบริการแพทย์</td><td class="r">1</td><td class="r">${money(pay.service_total)}</td></tr>
   <tr><td colspan="2">รวมค่ายา</td><td class="r">${money(pay.medicine_total)}</td></tr>
+  ${Number(pay.other_total)?`<tr><td colspan="2">รวมค่าใช้จ่ายอื่น</td><td class="r">${money(pay.other_total)}</td></tr>`:''}
   ${Number(pay.discount)?`<tr><td colspan="2">ส่วนลด</td><td class="r">-${money(pay.discount)}</td></tr>`:''}
   <tr class="gt"><td colspan="2">ยอดรวมสุทธิ</td><td class="r">${money(pay.grand_total)}</td></tr></tbody></table>
   <p>ชำระโดย: ${esc(pay.method)}</p>${doc}${s.receipt_footer?`<p class="c">${esc(s.receipt_footer)}</p>`:''}</div>`;
@@ -635,15 +656,23 @@ function receiptHTML(pay,p,v,lines,s=SET){
 async function renderBill(m,vid){
   m.innerHTML=LOADING;
   const v=await api('api/visits/'+encodeURIComponent(vid));
-  const [p,pr,pays]=await Promise.all([api('api/patients/'+encodeURIComponent(v.patient_id)),api('api/prescriptions?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),api('api/payments?'+qs({visit_id:vid,limit:5,sort:'paid_at',order:'desc'})),loadRefs(['medicines'])]);
+  const [p,pr,pays,vc]=await Promise.all([api('api/patients/'+encodeURIComponent(v.patient_id)),api('api/prescriptions?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),api('api/payments?'+qs({visit_id:vid,limit:5,sort:'paid_at',order:'desc'})),api('api/visit_charges?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),loadRefs(['medicines','charge_items'])]);
   const lines=pr.rows.map(r=>{const md=REF.medicines.get(Number(r.medicine_id))||{};const price=Number(md.price_per_unit||0);return {name:`${md.drug_name||'ยา'}${md.strength?' '+md.strength:''}`,qty:r.quantity,unit:md.unit||'',price,sub:price*Number(r.quantity||0)}});
   const medTotal=lines.reduce((a,l)=>a+l.sub,0);const svc=Number(v.service_fee||0);
+  const extras=vc.rows.map(r=>{const it=REF.charge_items.get(Number(r.charge_item_id))||{};const price=Number(r.unit_price||0);return {id:r.id,name:it.item_name||'ค่าใช้จ่าย',qty:r.quantity,unit:it.unit||'',price,sub:price*Number(r.quantity||0)}});
+  const otherTotal=extras.reduce((a,l)=>a+l.sub,0);
+  const total=medTotal+otherTotal+svc;
   const paid=pays.rows[0];
+  const row=(l,del)=>`<tr><td>${esc(l.name)}</td><td class="num">${esc(l.qty)} ${esc(l.unit)}</td><td class="num">${money(l.price)}</td><td class="num">${money(l.sub)}</td>${paid?'':`<td>${del?`<button type="button" class="btn small danger" data-delvc="${esc(l.id)}" aria-label="ลบ ${esc(l.name)}">ลบ</button>`:''}</td>`}</tr>`;
+  const head=t=>`<tr class="sub"><th colspan="${paid?4:5}">${t}</th></tr>`;
   const itemTable=`<div class="card bill"><h2 style="margin-top:0">รายการค่าใช้จ่าย</h2><table>
-    <thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">ราคา/หน่วย</th><th class="num">รวม (บาท)</th></tr></thead><tbody>
-    ${lines.length?lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="num">${esc(l.qty)} ${esc(l.unit)}</td><td class="num">${money(l.price)}</td><td class="num">${money(l.sub)}</td></tr>`).join(''):'<tr><td colspan="4">ไม่มีรายการยา</td></tr>'}
-    <tr class="tot"><td colspan="3">รวมค่ายา</td><td class="num">${money(medTotal)}</td></tr>
-    <tr class="tot"><td colspan="3">ค่าบริการแพทย์</td><td class="num">${money(svc)}</td></tr></tbody></table></div>`;
+    <thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">ราคา/หน่วย</th><th class="num">รวม (บาท)</th>${paid?'':'<th><span class="sr-only">ลบ</span></th>'}</tr></thead><tbody>
+    ${head('💊 ค่ายา')}${lines.length?lines.map(l=>row(l,false)).join(''):`<tr><td colspan="${paid?4:5}">ไม่มีรายการยา</td></tr>`}
+    <tr class="tot"><td colspan="3">รวมค่ายา</td><td class="num">${money(medTotal)}</td>${paid?'':'<td></td>'}</tr>
+    ${head('🧮 ค่าใช้จ่ายอื่น')}${extras.length?extras.map(l=>row(l,true)).join(''):`<tr><td colspan="${paid?4:5}">ไม่มีค่าใช้จ่ายอื่น</td></tr>`}
+    ${paid?'':`<tr><td colspan="5"><button type="button" class="btn" id="addvc">+ เพิ่มค่าใช้จ่าย</button></td></tr>`}
+    <tr class="tot"><td colspan="3">รวมค่าใช้จ่ายอื่น</td><td class="num">${money(otherTotal)}</td>${paid?'':'<td></td>'}</tr>
+    <tr class="tot"><td colspan="3">ค่าบริการแพทย์</td><td class="num">${money(svc)}</td>${paid?'':'<td></td>'}</tr></tbody></table></div>`;
   m.innerHTML=`<p><button type="button" class="btn" id="back">← เลือกผู้ป่วยคนอื่น</button></p>
   <h1 tabindex="-1">💵 คิดเงิน</h1>
   <p class="steps">ขั้นที่ 2: ตรวจยอด ใส่ส่วนลด (ถ้ามี) เลือกวิธีชำระ แล้วกด “รับเงินและพิมพ์ใบเสร็จ”</p>
@@ -656,27 +685,39 @@ async function renderBill(m,vid){
   :`<form id="payf" class="card" novalidate>
     <div class="inline-field"><label for="disc">ส่วนลด (บาท)</label><input id="disc" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
     <fieldset class="methods"><legend>วิธีชำระเงิน</legend>${METHODS.map((x,i)=>`<label><input type="radio" name="method" value="${esc(x)}" ${i===0?'checked':''}> ${esc(x)}</label>`).join('')}</fieldset>
-    <div class="grand" aria-live="polite"><span>ยอดรวมสุทธิ</span><b><span id="gt">${money(medTotal+svc)}</span> บาท</b></div>
+    <div class="grand" aria-live="polite"><span>ยอดรวมสุทธิ</span><b><span id="gt">${money(total)}</span> บาท</b></div>
     <div id="payerr" role="alert"></div>
     <button type="submit" class="btn success big" id="paybtn">✔ รับเงินและพิมพ์ใบเสร็จ</button></form>`}`;
   $('#back').onclick=()=>go('bill');
   $('#tost').onclick=()=>go('sticker',{vid});
   $('#edv').onclick=()=>openForm('visits',v,{},()=>render());
-  if(paid){$('#reprint').onclick=()=>printHTML(receiptHTML(paid,p,v,lines));return}
+  const allLines=[...lines,...extras];
+  if(paid){$('#reprint').onclick=()=>printHTML(receiptHTML(paid,p,v,allLines));return}
+  $('#addvc').onclick=async()=>{
+    try{await loadRefs(['charge_items'])}catch(e){toast(e.message,'err');return}
+    if(![...REF.charge_items.values()].some(r=>r.active!==false)){toast('ยังไม่มีรายการค่าใช้จ่าย เพิ่มได้ที่เมนู ตั้งค่า › รายการค่าใช้จ่าย','err');return}
+    openForm('visit_charges',null,{visit_id:Number(vid),quantity:1},()=>render());
+  };
+  m.querySelectorAll('[data-delvc]').forEach(b=>b.onclick=async()=>{
+    const l=extras.find(x=>String(x.id)===b.dataset.delvc);
+    if(!confirm(`ลบ "${l.name}" ออกจากการคิดเงินครั้งนี้ใช่ไหม?`))return;
+    b.disabled=true;
+    try{await api('api/visit_charges/'+encodeURIComponent(l.id),{method:'DELETE'});toast('ลบรายการแล้ว');render()}catch(e){toast(e.message,'err');b.disabled=false}
+  });
   const disc=$('#disc');
   const calc=()=>Math.max(0,parseFloat(disc.value)||0);
-  disc.oninput=()=>{$('#gt').textContent=money(Math.max(0,medTotal+svc-calc()))};
+  disc.oninput=()=>{$('#gt').textContent=money(Math.max(0,total-calc()))};
   $('#payf').onsubmit=async e=>{
     e.preventDefault();$('#payerr').innerHTML='';
     const d=calc();
-    if(d>medTotal+svc){$('#payerr').innerHTML=errHTML('ส่วนลดมากกว่ายอดรวม กรุณาตรวจสอบอีกครั้ง');disc.focus();return}
-    const body={visit_id:Number(vid),receipt_no:genReceipt(),medicine_total:+medTotal.toFixed(2),service_total:+svc.toFixed(2),discount:+d.toFixed(2),grand_total:+(medTotal+svc-d).toFixed(2),method:$('#payf').elements.method.value,paid_at:nowSQL()};
+    if(d>total){$('#payerr').innerHTML=errHTML('ส่วนลดมากกว่ายอดรวม กรุณาตรวจสอบอีกครั้ง');disc.focus();return}
+    const body={visit_id:Number(vid),receipt_no:genReceipt(),medicine_total:+medTotal.toFixed(2),service_total:+svc.toFixed(2),other_total:+otherTotal.toFixed(2),discount:+d.toFixed(2),grand_total:+(total-d).toFixed(2),method:$('#payf').elements.method.value,paid_at:nowSQL()};
     const btn=$('#paybtn');btn.disabled=true;btn.textContent='กำลังบันทึก...';
     try{
       const pay=await api('api/payments',{method:'POST',body});
       await api('api/visits/'+encodeURIComponent(vid),{method:'PUT',body:{status:'ชำระเงินแล้ว'}});
       toast('บันทึกการชำระเงินเรียบร้อยแล้ว');
-      printHTML(receiptHTML(pay||body,p,v,lines));
+      printHTML(receiptHTML(pay||body,p,v,allLines));
       render();
     }catch(err){$('#payerr').innerHTML=errHTML(err.message);toast(err.message,'err');btn.disabled=false;btn.textContent='✔ รับเงินและพิมพ์ใบเสร็จ'}
   };
@@ -697,13 +738,15 @@ function addDefaults(t){
   if(t==='visits')return newVisitDefaults();
   if(t==='payments')return {receipt_no:genReceipt(),paid_at:nowSQL(),discount:0,method:'เงินสด'};
   if(t==='prescriptions')return {sticker_printed:false};
+  if(t==='charge_items')return {active:true};
+  if(t==='visit_charges')return {quantity:1};
   return {};
 }
 function renderTableView(m,t){
   const M=META[t];
   const st=LS[t]||(LS[t]={q:'',sort:M.sort,order:M.order||'desc',offset:0,limit:15});
   const cols=M.list.map(k=>F[t].find(f=>f.k===k));
-  m.innerHTML=`<h1 tabindex="-1">${M.icon} ${M.name}</h1>
+  m.innerHTML=`<h1 tabindex="-1">${M.icon} ${M.name}</h1>${M.intro?`<p class="steps">${esc(M.intro)}</p>`:''}
   <div class="toolbar">
     <form id="tf" class="tsearch" role="search"><label for="tq" class="sr-only">ค้นหา${M.name}</label>
       <input id="tq" type="search" placeholder="พิมพ์คำค้นหา..." value="${esc(st.q)}"><button class="btn primary" type="submit">ค้นหา</button></form>
@@ -769,7 +812,7 @@ function fieldHTML(f,v){
   switch(f.t){
     case 'longtext':inp=`<textarea id="${id}" name="${f.k}"${ra} ${db} rows="3">${esc(v??'')}</textarea>`;break;
     case 'select':inp=`<select id="${id}" name="${f.k}"${ra} ${db}><option value="">— เลือก${esc(f.l)} —</option>${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;break;
-    case 'ref':inp=`<select id="${id}" name="${f.k}"${ra} ${db}><option value="">— เลือก${esc(f.l)} —</option>${[...REF[f.ref].values()].map(r=>`<option value="${r.id}" ${Number(v)===Number(r.id)?'selected':''}>${esc(refText(f.ref,r.id))}</option>`).join('')}</select>`;break;
+    case 'ref':inp=`<select id="${id}" name="${f.k}"${ra} ${db}><option value="">— เลือก${esc(f.l)} —</option>${[...REF[f.ref].values()].filter(r=>r.active!==false||Number(v)===Number(r.id)).map(r=>`<option value="${r.id}" ${Number(v)===Number(r.id)?'selected':''}>${esc(refText(f.ref,r.id))}</option>`).join('')}</select>`;break;
     case 'date':inp=`<input id="${id}" name="${f.k}" type="date" value="${esc(v?String(v).slice(0,10):'')}"${ra} ${db}>`;break;
     case 'datetime':inp=`<input id="${id}" name="${f.k}" type="datetime-local" step="60" value="${esc(v?String(v).replace(' ','T').slice(0,16):'')}"${ra} ${db}>`;break;
     case 'number':inp=`<input id="${id}" name="${f.k}" type="number" step="0.01" min="0" inputmode="decimal" value="${esc(v??'')}"${ra} ${db}>`;break;
@@ -794,8 +837,13 @@ async function openForm(t,row,defs={},after){
     sel.addEventListener('change',()=>{const md=REF.medicines.get(Number(sel.value));if(md&&md.default_usage&&!use.value.trim())use.value=md.default_usage});
   }
   if(t==='payments'){
-    const E=form.elements;const rc=()=>{const g=(parseFloat(E.medicine_total.value)||0)+(parseFloat(E.service_total.value)||0)-(parseFloat(E.discount.value)||0);E.grand_total.value=Math.max(0,g).toFixed(2)};
-    ['medicine_total','service_total','discount'].forEach(k=>E[k].addEventListener('input',rc));
+    const E=form.elements;const n=k=>parseFloat(E[k].value)||0;
+    const rc=()=>{E.grand_total.value=Math.max(0,n('medicine_total')+n('service_total')+n('other_total')-n('discount')).toFixed(2)};
+    ['medicine_total','service_total','other_total','discount'].forEach(k=>E[k].addEventListener('input',rc));
+  }
+  if(t==='visit_charges'){
+    const sel=form.elements.charge_item_id,price=form.elements.unit_price;
+    sel.addEventListener('change',()=>{const it=REF.charge_items.get(Number(sel.value));if(it)price.value=it.price});
   }
   const btn=$('#fsave');btn.disabled=false;btn.textContent='💾 บันทึก';
   $('#fdlg').showModal();
@@ -861,13 +909,13 @@ function settingsFromForm(f){
   return out;
 }
 function previewReceipt(s){
-  const pay={receipt_no:'RC-ตัวอย่าง',paid_at:nowSQL(),medicine_total:30,service_total:Number(s.default_service_fee)||200,discount:0,method:'เงินสด'};
-  pay.grand_total=pay.medicine_total+pay.service_total;
-  return receiptHTML(pay,{full_name:'ชื่อผู้ป่วย ตัวอย่าง',hn:'HN-0000'},{},[{name:'พาราเซตามอล 500 มก.',qty:10,unit:'เม็ด',sub:10},{name:'คลอร์เฟนิรามีน 4 มก.',qty:10,unit:'เม็ด',sub:5}],s);
+  const pay={receipt_no:'RC-ตัวอย่าง',paid_at:nowSQL(),medicine_total:15,service_total:Number(s.default_service_fee)||200,other_total:100,discount:0,method:'เงินสด'};
+  pay.grand_total=pay.medicine_total+pay.service_total+pay.other_total;
+  return receiptHTML(pay,{full_name:'ชื่อผู้ป่วย ตัวอย่าง',hn:'HN-0000'},{},[{name:'พาราเซตามอล 500 มก.',qty:10,unit:'เม็ด',sub:10},{name:'คลอร์เฟนิรามีน 4 มก.',qty:10,unit:'เม็ด',sub:5},{name:'ค่าทำแผล',qty:1,unit:'ครั้ง',sub:100}],s);
 }
 function renderSettings(m){
   const groups=[...new Set(SET_FIELDS.map(f=>f.g))];
-  m.innerHTML=`<h1 tabindex="-1">⚙️ ตั้งค่า</h1>
+  m.innerHTML=`<h1 tabindex="-1">⚙️ ข้อมูลคลินิก</h1>
   <p class="steps">ข้อมูลในหน้านี้ใช้กับทุกเครื่องในคลินิก กด “บันทึกการตั้งค่า” แล้วจะมีผลทันที</p>
   <div class="setgrid">
     <form id="setf" class="card" novalidate>
@@ -877,8 +925,7 @@ function renderSettings(m){
     </form>
     <section class="preview" aria-labelledby="prevh"><h2 id="prevh" style="margin-top:0">ตัวอย่างใบเสร็จ</h2><div id="setprev">${previewReceipt(SET)}</div></section>
   </div>
-  <section class="card" aria-labelledby="dbh"><h2 id="dbh" style="margin-top:0">🗄️ ฐานข้อมูล</h2><div id="dbbody">${LOADING}</div></section>`;
-  loadDbSection();
+`;
   const f=$('#setf');
   f.addEventListener('input',()=>{$('#setprev').innerHTML=previewReceipt({...SET,...settingsFromForm(f)})});
   f.addEventListener('submit',async e=>{
@@ -905,7 +952,13 @@ function renderSettings(m){
 
 /* ---------- settings: database ---------- */
 const DB_TYPES={postgres:{l:'PostgreSQL',port:5432},mysql:{l:'MySQL',port:3306}};
-const TABLE_TH={patients:'ผู้ป่วย',medicines:'รายการยา',visits:'การตรวจ',prescriptions:'รายการสั่งยา',payments:'การชำระเงิน'};
+const TABLE_TH={patients:'ผู้ป่วย',medicines:'รายการยา',visits:'การตรวจ',prescriptions:'รายการสั่งยา',payments:'การชำระเงิน',charge_items:'รายการค่าใช้จ่าย',visit_charges:'ค่าใช้จ่ายของการตรวจ'};
+function renderDbSettings(m){
+  m.innerHTML=`<h1 tabindex="-1">🗄️ ฐานข้อมูล</h1>
+  <p class="steps">ฐานข้อมูลที่ทุกเครื่องในคลินิกใช้อยู่ตอนนี้</p>
+  <section class="card" aria-label="ฐานข้อมูล"><div id="dbbody">${LOADING}</div></section>`;
+  loadDbSection();
+}
 async function loadDbSection(){
   const box=$('#dbbody');if(!box)return;
   let st;

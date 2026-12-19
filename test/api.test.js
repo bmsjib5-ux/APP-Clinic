@@ -45,7 +45,22 @@ after(async () => {
   if (app.locals.state.db !== db) await db.close().catch(() => {});
 });
 
+// Rows the tests need, so they also pass on an empty database.
+async function fixture() {
+  const p = await call('POST', 'api/patients', { hn: 'TEST-FX-' + Date.now() + Math.random(), full_name: 'ทดสอบ ข้อมูลตั้งต้น', gender: 'หญิง' });
+  created.push(['patients', p.data.id]);
+  for (const d of ['2026-12-18 08:00:00', '2026-12-18 09:00:00']) {
+    const v = await call('POST', 'api/visits', { patient_id: p.data.id, visit_date: d, symptoms: 'ไข้', diagnosis: 'ไข้หวัด', service_fee: 100, status: 'รอตรวจ' });
+    created.push(['visits', v.data.id]);
+  }
+  const m = await call('POST', 'api/medicines', { drug_name: 'ยาทดสอบ', unit: 'เม็ด', price_per_unit: 2 });
+  created.push(['medicines', m.data.id]);
+  return { medicineId: m.data.id };
+}
+let FX;
+
 test('list returns {rows,total} with filter, sort and paging', async () => {
+  FX = await fixture();
   const all = await call('GET', 'api/visits?limit=1');
   assert.equal(all.status, 200);
   assert.ok(all.data.total >= 1);
@@ -69,7 +84,7 @@ test('create → get → update → delete round trip keeps types', async () => 
   assert.equal(v.data.visit_date, '2026-12-18 10:05:00');
   assert.equal(v.data.service_fee, 150.5);
 
-  const rx = await call('POST', 'api/prescriptions', { visit_id: v.data.id, medicine_id: 1, quantity: 3, usage_instruction: 'x', sticker_printed: false });
+  const rx = await call('POST', 'api/prescriptions', { visit_id: v.data.id, medicine_id: FX.medicineId, quantity: 3, usage_instruction: 'x', sticker_printed: false });
   assert.equal(rx.status, 201);
   created.push(['prescriptions', rx.data.id]);
   assert.equal(rx.data.sticker_printed, false);
@@ -163,8 +178,12 @@ test('db status: shows connection details and row counts, never the password', a
   assert.match(r.data.version, /^(PostgreSQL|MySQL) \d/);
   assert.equal(typeof r.data.tables.patients, 'number');
   assert.equal(r.data.canEdit, true, 'test client is on this machine');
+  assert.equal('password' in r.data, false);
+  // The password must not appear anywhere, unless it is so short or so plain
+  // that it matches another field (e.g. user "sa" with password "sa").
   const pw = decodeURIComponent(new URL(process.env.DATABASE_URL).password);
-  assert.equal(JSON.stringify(r.data).includes(pw), false);
+  const others = [cur.user, cur.host, cur.database, String(cur.port), r.data.version];
+  if (pw.length > 3 && !others.some(o => o.includes(pw))) assert.equal(JSON.stringify(r.data).includes(pw), false);
 });
 
 test('db test: wrong password, closed port and bad input give clear messages', async () => {
@@ -214,7 +233,7 @@ test('db switch: reconnects live, keeps serving, writes DATABASE_URL to .env', a
   const env = fs.readFileSync(envFile, 'utf8');
   assert.match(env, /^PORT=3000$/m, 'other lines kept');
   assert.equal((env.match(/^DATABASE_URL=/gm) || []).length, 1);
-  assert.equal(env.includes('DATABASE_URL=old'), false);
+  assert.match(env, /^# PREVIOUS .* DATABASE_URL=old$/m, 'old connection kept as a comment');
 });
 
 test('db switch: a failed connection changes nothing', async () => {
@@ -224,4 +243,57 @@ test('db switch: a failed connection changes nothing', async () => {
   assert.equal(r.status, 400);
   assert.equal(app.locals.state.db, before);
   assert.equal(fs.readFileSync(envFile, 'utf8'), envBefore);
+});
+
+test('.env keeps the last 3 replaced connections as comments', () => {
+  const f = path.join(path.dirname(envFile), 'rotate.env');
+  fs.writeFileSync(f, 'A=1\nDATABASE_URL=u0\n');
+  for (const u of ['u1', 'u2', 'u3', 'u4', 'u4']) dbadmin.writeEnvUrl(f, u);
+  const lines = fs.readFileSync(f, 'utf8').trim().split('\n');
+  assert.deepEqual(lines.slice(0, 2), ['A=1', 'DATABASE_URL=u4']);
+  assert.deepEqual(lines.slice(2).map(l => l.split('DATABASE_URL=')[1]), ['u3', 'u2', 'u1']);
+});
+
+// ---------- charge items (รายการค่าใช้จ่าย) ----------
+test('charge items: price fills visit charges; an item in use cannot be deleted', async () => {
+  const p = await call('POST', 'api/patients', { hn: 'TEST-CHG-' + Date.now(), full_name: 'ทดสอบ ค่าใช้จ่าย', gender: 'ชาย' });
+  created.push(['patients', p.data.id]);
+  const v = await call('POST', 'api/visits', { patient_id: p.data.id, visit_date: '2026-12-19 09:00:00', symptoms: 'แผล', diagnosis: 'แผลถลอก', service_fee: 200, status: 'รอตรวจ' });
+  created.push(['visits', v.data.id]);
+  const it = await call('POST', 'api/charge_items', { item_name: 'ทดสอบค่าทำแผล', price: 100, unit: 'ครั้ง', active: true });
+  assert.equal(it.status, 201);
+  created.push(['charge_items', it.data.id]);
+  assert.equal(it.data.active, true);
+  assert.equal(it.data.price, 100);
+
+  const vc = await call('POST', 'api/visit_charges', { visit_id: v.data.id, charge_item_id: it.data.id, quantity: 2, unit_price: 100 });
+  assert.equal(vc.status, 201);
+  created.push(['visit_charges', vc.data.id]);
+  const list = await call('GET', `api/visit_charges?visit_id=${v.data.id}`);
+  assert.equal(list.data.total, 1);
+
+  assert.equal((await call('DELETE', `api/charge_items/${it.data.id}`)).status, 409);
+  assert.equal((await call('POST', 'api/visit_charges', { visit_id: v.data.id, charge_item_id: 99999999, quantity: 1, unit_price: 1 })).status, 400);
+  const off = await call('PATCH', `api/charge_items/${it.data.id}`, { active: false });
+  assert.equal(off.data.active, false);
+
+  const pay = await call('POST', 'api/payments', { visit_id: v.data.id, receipt_no: 'TEST-RC', medicine_total: 0, service_total: 200, other_total: 200, discount: 0, grand_total: 400, method: 'เงินสด', paid_at: '2026-12-19 09:30:00' });
+  assert.equal(pay.status, 201);
+  created.push(['payments', pay.data.id]);
+  assert.equal(pay.data.other_total, 200);
+});
+
+test('ensureTables adds a column the schema gained after the table was made', async () => {
+  const name = 'zz_migrate_test';
+  const t = (cols) => new Map([[name, { name, pk: 'id', columns: new Map(cols.map(c => [c, { name: c, type: 'text' }])) }]]);
+  await db.query(`DROP TABLE IF EXISTS ${db.quote(name)}`);
+  try {
+    await repo.ensureTables(db, t(['a']));
+    await db.query(`INSERT INTO ${db.quote(name)} (${db.quote('a')}) VALUES (?)`, ['x']);
+    await repo.ensureTables(db, t(['a', 'b']));
+    const { rows } = await db.query(`SELECT ${db.quote('a')} AS a, ${db.quote('b')} AS b FROM ${db.quote(name)}`);
+    assert.deepEqual(rows, [{ a: 'x', b: null }]);
+  } finally {
+    await db.query(`DROP TABLE IF EXISTS ${db.quote(name)}`);
+  }
 });

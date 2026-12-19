@@ -110,11 +110,20 @@ async function testConnection(body, state, schema) {
   }
 }
 
-function writeEnvUrl(envFile, url) {
+const PREV_RE = /^#\s*PREVIOUS\b.*DATABASE_URL=/;
+const KEEP_PREVIOUS = 3;
+
+// Replaces DATABASE_URL and keeps the replaced value as a comment, so the old
+// connection (and its password) can be restored by hand. Keeps the last 3.
+function writeEnvUrl(envFile, url, now = new Date()) {
   const lines = fs.existsSync(envFile) ? fs.readFileSync(envFile, 'utf8').split(/\r?\n/) : [];
-  const kept = lines.filter(l => !/^\s*DATABASE_URL\s*=/.test(l));
+  const current = lines.find(l => /^\s*DATABASE_URL\s*=/.test(l));
+  const prev = lines.filter(l => PREV_RE.test(l));
+  const kept = lines.filter(l => !/^\s*DATABASE_URL\s*=/.test(l) && !PREV_RE.test(l));
   while (kept.length && kept[kept.length - 1] === '') kept.pop();
-  kept.push(`DATABASE_URL=${url}`, '');
+  const oldUrl = current && current.replace(/^\s*DATABASE_URL\s*=\s*/, '');
+  if (oldUrl && oldUrl !== url) prev.unshift(`# PREVIOUS ${now.toISOString().slice(0, 16).replace('T', ' ')} DATABASE_URL=${oldUrl}`);
+  kept.push(`DATABASE_URL=${url}`, ...prev.slice(0, KEEP_PREVIOUS), '');
   fs.writeFileSync(envFile, kept.join('\n'));
 }
 
