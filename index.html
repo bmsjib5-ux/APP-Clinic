@@ -188,6 +188,21 @@ main:has(.fit .tablewrap){padding-bottom:.8rem}
   .twocol .rx .rxname{font-size:1.1rem}
   .twocol .rx .rxuse{font-size:1rem}
   .stprev{margin:0;padding:.7rem 1rem}
+  main:has(#sr){padding-bottom:.8rem}
+  #sf{padding:.7rem 1rem;margin-bottom:.7rem}
+  #sf .btn.big,#sf input{min-height:3rem;padding-top:.4rem;padding-bottom:.4rem}
+  .srcount{margin:0 0 .5rem}
+  .srcards{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:.5rem;align-content:start;padding:2px}
+  .srcards .pcard{padding:.5rem .9rem;height:100%}
+  .srcards .pname{font-size:1.15rem}
+  .ptcol{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+  .ptcol .infogrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pinfo{margin:0}
+  .vhist h2{margin:0 0 .5rem;font-size:1.1rem}
+  #vlist{display:grid;gap:.6rem;align-content:start;padding-right:.2rem}
+  #vlist .visit{margin:0;padding:.6rem .9rem}
+  #vlist .visit h3{margin:0;font-size:1.05rem}
+  #vlist .visit dl{margin:.35rem 0;gap:.1rem .9rem}
   .stprev h2{margin:0 0 .5rem;font-size:1.1rem}
   main:has(.billgrid){padding-bottom:.8rem}
   .billgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:1rem;align-items:start}
@@ -601,13 +616,12 @@ async function renderHome(m){
 /* ---------- search ---------- */
 let lastQ='';
 function renderSearch(m){
-  m.innerHTML=`<h1 tabindex="-1">ค้นเวชระเบียน</h1>
+  m.innerHTML=`<div class="tablehead"><h1 tabindex="-1">ค้นเวชระเบียน</h1><button type="button" id="newp" class="btn success">+ ลงทะเบียนผู้ป่วยใหม่</button></div>
   <form id="sf" class="bigsearch card" role="search">
     <label for="sq">พิมพ์ ชื่อ-นามสกุล, เบอร์โทร หรือ เลข HN</label>
     <div class="row"><input id="sq" type="search" autocomplete="off" value="${esc(lastQ)}" placeholder="เช่น สมชาย หรือ 081 หรือ HN0001">
     <button class="btn primary big" type="submit">ค้นหา</button></div>
   </form>
-  <div class="row-end"><button type="button" id="newp" class="btn success big">+ ลงทะเบียนผู้ป่วยใหม่</button></div>
   <div id="sr" aria-live="polite"></div>`;
   $('#sf').onsubmit=e=>{e.preventDefault();lastQ=$('#sq').value.trim();doSearch()};
   $('#newp').onclick=()=>openForm('patients',null,{},row=>{if(row&&row.id)go('patient',{id:row.id});else doSearch()});
@@ -621,13 +635,14 @@ async function doSearch(){
   try{
     const d=await api('api/patients?'+qs({q:lastQ,limit:30,sort:'full_name',order:'asc'}));
     if(!d.rows.length){sr.innerHTML=emptyHTML(`ไม่พบผู้ป่วยที่ตรงกับ “${esc(lastQ)}”<br>ลองพิมพ์คำอื่น หรือลงทะเบียนผู้ป่วยใหม่`);return}
-    sr.innerHTML=`<p><b>พบ ${d.total} ราย</b>${d.total>d.rows.length?` (แสดง ${d.rows.length} รายแรก)`:''} — กดที่ชื่อเพื่อเปิดเวชระเบียน</p>
-    <ul class="cards">${d.rows.map(p=>`<li><button type="button" class="pcard" data-id="${p.id}">
+    sr.innerHTML=`<p class="srcount"><b>พบ ${d.total} ราย</b>${d.total>d.rows.length?` (แสดง ${d.rows.length} รายแรก)`:''} — กดที่ชื่อเพื่อเปิดเวชระเบียน</p>
+    <ul class="cards srcards fitcol">${d.rows.map(p=>`<li><button type="button" class="pcard" data-id="${p.id}">
       <span class="pname">${esc(p.full_name)}</span>
       <span class="pmeta">HN ${esc(p.hn)} · ${esc(p.gender||'')}${p.birth_date?' · อายุ '+ageOf(p.birth_date):''}${p.phone?' · โทร '+esc(p.phone):''}</span>
       ${p.drug_allergy?`<span class="allergy-tag">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}
     </button></li>`).join('')}</ul>`;
     sr.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>go('patient',{id:b.dataset.id}));
+    fitCols();
   }catch(e){sr.innerHTML=errHTML(e.message)}
 }
 
@@ -643,9 +658,8 @@ function patientBanner(p,v){
 async function renderPatient(m,id){
   m.innerHTML=LOADING;
   const [p,vs]=await Promise.all([api('api/patients/'+encodeURIComponent(id)),api('api/visits?'+qs({patient_id:id,sort:'visit_date',order:'desc',limit:50}))]);
-  m.innerHTML=`<p><button type="button" class="btn" id="back">← กลับไปหน้าค้นหา</button></p>
-  <h1 tabindex="-1">เวชระเบียน: ${esc(p.full_name)}</h1>
-  <section class="card">
+  m.innerHTML=`<div class="tablehead"><h1 tabindex="-1">เวชระเบียน: ${esc(p.full_name)}</h1><button type="button" class="btn" id="back">← กลับไปหน้าค้นหา</button></div>
+  <div class="twocol ptcol"><section class="card pinfo fitcol">
     <div class="infogrid">
       <div><span>เลข HN</span><b>${esc(p.hn)}</b></div>
       <div><span>เพศ</span><b>${esc(p.gender||'-')}</b></div>
@@ -657,8 +671,8 @@ async function renderPatient(m,id){
     ${allergyBox(p)}
     <div class="btnrow"><button type="button" class="btn" id="editp">แก้ไขข้อมูลผู้ป่วย</button><button type="button" class="btn success big" id="newv">+ บันทึกการตรวจครั้งใหม่</button></div>
   </section>
-  <h2>ประวัติการตรวจ (${vs.total} ครั้ง)</h2>
-  <div id="vlist">${vs.rows.length?vs.rows.map(v=>`<article class="card visit">
+  <section class="vhist" aria-labelledby="vhh"><h2 id="vhh">ประวัติการตรวจ (${vs.total} ครั้ง)</h2>
+  <div id="vlist" class="fitcol">${vs.rows.length?vs.rows.map(v=>`<article class="card visit">
     <div class="vhead"><h3>${thDT(v.visit_date)}</h3>${badge(v.status)}</div>
     <dl><dt>อาการสำคัญ</dt><dd>${esc(v.symptoms)}</dd>
     <dt>สัญญาณชีพ</dt><dd>${esc(v.vital_signs||'-')}</dd>
@@ -667,7 +681,8 @@ async function renderPatient(m,id){
     ${v.note?`<dt>หมายเหตุ/นัด</dt><dd>${esc(v.note)}</dd>`:''}</dl>
     <div class="btnrow"><button type="button" class="btn small" data-ev="${v.id}">แก้ไข</button>
     <button type="button" class="btn small" data-st="${v.id}">สั่งยา / ฉลากยา</button>
-    <button type="button" class="btn small" data-bill="${v.id}">คิดเงิน</button></div></article>`).join(''):emptyHTML('ยังไม่มีประวัติการตรวจ กดปุ่ม “บันทึกการตรวจครั้งใหม่”')}</div>`;
+    <button type="button" class="btn small" data-bill="${v.id}">คิดเงิน</button></div></article>`).join(''):emptyHTML('ยังไม่มีประวัติการตรวจ กดปุ่ม “บันทึกการตรวจครั้งใหม่”')}</div></section></div>`;
+  fitCols();
   $('#back').onclick=()=>go('search');
   $('#editp').onclick=()=>openForm('patients',p,{},()=>render());
   $('#newv').onclick=()=>openForm('visits',null,newVisitDefaults({patient_id:p.id}),()=>render());
