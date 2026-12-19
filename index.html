@@ -3,21 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>คลินิกง่าย – ระบบหน้าจอคลินิกสำหรับคุณหมอ</title>
+<title>คลินิกง่าย – ระบบบริหารงานคลินิก</title>
 <style>
 :root{
   --pri:#0b4f8a;--pri-d:#083a66;--pri-l:#e3eef8;
   --ok:#11652f;--ok-l:#dcf3e3;
   --bad:#a1211a;--bad-l:#fde4e1;
   --warn:#6b4500;--warn-l:#fff2c9;
-  --bg:#f1f5f8;--card:#fff;--ink:#14202b;--mute:#44525f;--line:#c3cfda;
-  --radius:14px;
+  --bg:#f3f5f7;--card:#fff;--ink:#1a2330;--mute:#4a5766;--line:#d5dce3;--line-strong:#8492a1;
+  --radius:6px;
 }
 *{box-sizing:border-box}
 html{font-size:20px}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sarabun","Leelawadee UI","Leelawadee","Thonburi","Tahoma",system-ui,sans-serif;line-height:1.55;width:100%;overflow-x:clip}
-h1{font-size:1.7rem;margin:.2rem 0 1rem;line-height:1.3}
-h2{font-size:1.3rem;margin:1.6rem 0 .8rem}
+h1{font-size:1.55rem;font-weight:700;color:var(--pri-d);margin:.1rem 0 1rem;line-height:1.3;padding-bottom:.5rem;border-bottom:1px solid var(--line)}
+h2{font-size:1.2rem;font-weight:700;color:var(--ink);margin:1.6rem 0 .7rem}
+.pagehead{margin-bottom:.4rem}.pagehead h1{margin-bottom:.2rem}.pagehead p{margin:0;color:var(--mute)}
+h2.sec{font-size:1.05rem;color:var(--mute);letter-spacing:.2px;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+svg.i{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
 h3{font-size:1.1rem;margin:.2rem 0 .4rem}
 h1:focus{outline:none}
 a{color:var(--pri)}
@@ -28,34 +31,36 @@ img{max-width:100%}
 .skip:focus{left:.5rem;top:.5rem}
 
 /* top bar */
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--pri-d);color:#fff;padding:.6rem 1.2rem;position:sticky;top:0;z-index:20;width:100%}
-.brand{font-size:1.4rem;font-weight:800;letter-spacing:.3px;min-width:0}
-.brand small{display:block;font-size:.75rem;font-weight:400;opacity:.9}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--pri-d);color:#fff;padding:.5rem 1.2rem;border-bottom:3px solid var(--pri);position:sticky;top:0;z-index:20;width:100%}
+.brand{display:flex;align-items:center;gap:.7rem;font-size:1.3rem;font-weight:700;letter-spacing:.2px;min-width:0;line-height:1.25}
+.brand small{display:block;font-size:.75rem;font-weight:400;opacity:.85;letter-spacing:.3px}
+.brand .logo{display:grid;place-items:center;width:2.4rem;height:2.4rem;border:1px solid rgba(255,255,255,.55);border-radius:var(--radius);flex:none}
+.brand .logo svg.i{width:1.5rem;height:1.5rem;vertical-align:0}
 .topright{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;justify-content:flex-end}
 .today{font-size:.9rem}
 .fontbtns{display:flex;gap:.3rem}
-.fontbtns button{background:#fff;color:var(--pri-d);border:0;border-radius:10px;min-width:2.6rem;min-height:2.4rem;font-weight:800;font-size:.9rem;cursor:pointer}
+.fontbtns button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);min-width:2.6rem;min-height:2.4rem;font-weight:800;font-size:.9rem;cursor:pointer}
 
 /* layout */
 .layout{display:grid;grid-template-columns:minmax(230px,max-content) minmax(0,1fr);min-height:calc(100vh - 70px);width:100%}
-nav#nav{background:#fff;border-right:2px solid var(--line);padding:.6rem .6rem 1rem;min-width:0}
+nav#nav{background:#fff;border-right:1px solid var(--line);padding:.6rem .6rem 1rem;min-width:0}
 nav#nav .navlabel{font-size:.85rem;color:var(--mute);margin:.9rem .5rem .2rem;font-weight:700}
 nav#nav .navgroup:first-child .navlabel{margin-top:.2rem}
 nav#nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.1rem}
-.navbtn{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;background:#fff;border:2px solid transparent;border-radius:10px;padding:.4rem .7rem;font:inherit;font-size:1rem;line-height:1.3;white-space:nowrap;color:var(--ink);cursor:pointer;min-height:2.75rem}
-.navbtn.main{font-size:1.1rem;font-weight:700}
-.navbtn:hover{background:var(--pri-l)}
-.navbtn[aria-current="page"]{background:var(--pri);color:#fff;border-color:var(--pri-d)}
-.navbtn .ic{font-size:1.3rem;width:1.6rem;text-align:center}
+.navbtn{display:flex;align-items:center;gap:.65rem;width:100%;text-align:left;background:#fff;border:0;border-left:4px solid transparent;border-radius:0 var(--radius) var(--radius) 0;padding:.4rem .7rem;font:inherit;font-size:1rem;line-height:1.3;white-space:nowrap;color:var(--ink);cursor:pointer;min-height:2.75rem}
+.navbtn.main{font-weight:600}
+.navbtn:hover{background:#eef3f8}
+.navbtn[aria-current="page"]{background:var(--pri-l);color:var(--pri-d);border-left-color:var(--pri);font-weight:700}
+.navbtn svg.ic{width:1.25rem;height:1.25rem;color:var(--pri);vertical-align:0}
 main{padding:1.4rem 1.6rem 4rem;width:100%;max-width:none;min-width:0}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:3rem;padding:.55rem 1.1rem;font:inherit;font-size:1rem;font-weight:700;border-radius:12px;border:2px solid var(--pri);background:#fff;color:var(--pri);cursor:pointer;text-decoration:none;line-height:1.2}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:3rem;padding:.55rem 1.1rem;font:inherit;font-size:1rem;font-weight:600;border-radius:var(--radius);border:1px solid var(--pri);background:#fff;color:var(--pri);cursor:pointer;text-decoration:none;line-height:1.2}
 .btn:hover{background:var(--pri-l)}
 .btn.primary{background:var(--pri);color:#fff}
 .btn.primary:hover{background:var(--pri-d)}
-.btn.success{background:var(--ok);border-color:var(--ok);color:#fff}
-.btn.success:hover{background:#0b4d23}
+.btn.success{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.success:hover{background:var(--pri-d)}
 .btn.danger{background:#fff;border-color:var(--bad);color:var(--bad)}
 .btn.danger:hover{background:var(--bad-l)}
 .btn.danger.solid{background:var(--bad);color:#fff}
@@ -66,48 +71,37 @@ main{padding:1.4rem 1.6rem 4rem;width:100%;max-width:none;min-width:0}
 .row-end{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}
 
 /* cards */
-.card{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem;margin-bottom:1rem}
-.hero{position:relative;border-radius:var(--radius);overflow:hidden;background:#dfeaf3;margin-bottom:1rem}
-.hero img{display:block;width:100%;height:clamp(160px,28vw,300px);object-fit:cover}
-.hero-text{position:absolute;left:0;right:0;bottom:0;padding:1rem 1.3rem;background:linear-gradient(transparent,rgba(5,30,55,.88));color:#fff}
-.hero-text h1{margin:0;color:#fff;font-size:1.8rem}
-.hero-text p{margin:.2rem 0 0;font-size:1.05rem}
-.bigmenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
-.menucard{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;text-align:left;background:#fff;border:3px solid var(--pri);border-radius:18px;padding:1.2rem;font:inherit;color:var(--ink);cursor:pointer;min-height:9rem}
-.menucard:hover{background:var(--pri-l)}
-.menucard .mi{font-size:2.4rem;line-height:1}
-.menucard .mt{font-size:1.35rem;font-weight:800;color:var(--pri-d)}
-.menucard .md{font-size:.95rem;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem;margin-bottom:1rem}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem}
-.stat{background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:.9rem 1rem}
-.stat .n{font-size:2.1rem;font-weight:800;color:var(--pri-d);line-height:1.1}
-.stat .l{font-size:.95rem;color:var(--mute)}
-.stat.hl{border-color:var(--warn);background:var(--warn-l)}
+.stat{background:#fff;border:1px solid var(--line);border-top:3px solid var(--pri);border-radius:var(--radius);padding:.7rem 1rem}
+.stat .n{font-size:1.9rem;font-weight:700;color:var(--pri-d);line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.9rem;color:var(--mute);font-weight:600}
+.stat.hl{border-top-color:#b7791f}
 .stat.hl .n{color:var(--warn)}
 
 /* search */
 .bigsearch label{display:block;font-weight:700;margin-bottom:.4rem;font-size:1.1rem}
 .bigsearch .row{display:flex;gap:.6rem}
-.bigsearch input{flex:1;min-width:0;font:inherit;font-size:1.3rem;padding:.7rem 1rem;border:3px solid var(--pri);border-radius:14px;min-height:3.6rem}
+.bigsearch input{flex:1;min-width:0;font:inherit;font-size:1.3rem;padding:.7rem 1rem;border:1px solid var(--pri);border-radius:var(--radius);min-height:3.6rem}
 .cards{list-style:none;padding:0;margin:0;display:grid;gap:.7rem}
-.pcard,.vrow{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:.9rem 1.1rem;font:inherit;color:var(--ink);cursor:pointer}
+.pcard,.vrow{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1.1rem;font:inherit;color:var(--ink);cursor:pointer}
 .pcard:hover,.vrow:hover{border-color:var(--pri);background:#f7fbff}
 .pname{font-size:1.3rem;font-weight:800;color:var(--pri-d)}
 .pmeta{color:var(--mute)}
-.allergy-tag{display:inline-block;background:var(--bad);color:#fff;border-radius:8px;padding:.1rem .6rem;font-weight:700;font-size:.95rem}
-.allergy-box{background:var(--bad-l);border:3px solid var(--bad);color:#6d120d;border-radius:var(--radius);padding:.7rem 1rem;font-weight:700;font-size:1.1rem;margin:.6rem 0}
-.allergy-box.none{background:var(--ok-l);border-color:var(--ok);color:#0b4d23}
+.allergy-tag{display:inline-flex;align-items:center;gap:.25rem;background:var(--bad);color:#fff;border-radius:4px;padding:.1rem .6rem;font-weight:700;font-size:.95rem}
+.allergy-box{display:flex;align-items:center;gap:.5rem;background:var(--bad-l);border:1px solid var(--bad);border-left:6px solid var(--bad);color:#6d120d;border-radius:var(--radius);padding:.7rem 1rem;font-weight:700;font-size:1.1rem;margin:.6rem 0}
+.allergy-box.none{background:var(--ok-l);border-color:var(--ok);border-left-color:var(--ok);color:#0b4d23}
 .infogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.4rem 1.2rem;margin:.4rem 0}
 .infogrid div span{display:block;font-size:.85rem;color:var(--mute)}
 .infogrid div b{font-size:1.05rem}
-.visit{border-left:8px solid var(--pri)}
+.visit{border-left:4px solid var(--pri)}
 .visit .vhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;align-items:center}
 .visit dl{display:grid;grid-template-columns:max-content 1fr;gap:.2rem 1rem;margin:.6rem 0}
 .visit dt{color:var(--mute);font-weight:700}
 .visit dd{margin:0;white-space:pre-wrap}
 
 /* badges */
-.badge{display:inline-block;border-radius:999px;padding:.1rem .8rem;font-weight:700;font-size:.9rem;border:2px solid currentColor;white-space:nowrap}
+.badge{display:inline-block;border-radius:4px;padding:.05rem .6rem;font-weight:600;font-size:.88rem;border:1px solid currentColor;white-space:nowrap}
 .b0{background:var(--warn-l);color:var(--warn)}
 .b1{background:#dbeafe;color:#0b3d77}
 .b2{background:var(--ok-l);color:var(--ok)}
@@ -116,20 +110,20 @@ main{padding:1.4rem 1.6rem 4rem;width:100%;max-width:none;min-width:0}
 
 /* chips */
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 1rem}
-.chip{font:inherit;font-size:1rem;font-weight:700;border:2px solid var(--pri);background:#fff;color:var(--pri);border-radius:999px;padding:.4rem 1rem;min-height:2.8rem;cursor:pointer}
+.chip{font:inherit;font-size:1rem;font-weight:700;border:1px solid var(--pri);background:#fff;color:var(--pri);border-radius:4px;padding:.4rem 1rem;min-height:2.8rem;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--pri);color:#fff}
 .steps{color:var(--mute);font-size:1.05rem;margin:-.4rem 0 .8rem}
 
 /* toolbar + data table */
 .toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;margin-bottom:1rem}
 .tsearch{display:flex;gap:.5rem;flex:1 1 320px;min-width:0}
-.tsearch input,.toolbar select{font:inherit;font-size:1rem;padding:.5rem .8rem;border:2px solid #7d8b98;border-radius:12px;min-height:3rem}
+.tsearch input,.toolbar select{font:inherit;font-size:1rem;padding:.5rem .8rem;border:1px solid var(--line-strong);border-radius:var(--radius);min-height:3rem}
 .tsearch input{flex:1;min-width:0}
 .sortsel{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);font-weight:700}
-.tablewrap{background:#fff;border:2px solid var(--line);border-radius:var(--radius);overflow:auto;width:100%}
+.tablewrap{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:auto;width:100%}
 table.data{width:100%;border-collapse:collapse;font-size:.95rem}
 table.data th,table.data td{padding:.6rem .7rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-table.data thead th{background:#e8eff5;position:sticky;top:0}
+table.data thead th{background:#eef2f6;position:sticky;top:0;font-weight:700;color:var(--pri-d);border-bottom:2px solid var(--line-strong)}
 .sortbtn{font:inherit;font-weight:800;background:none;border:0;color:var(--pri-d);cursor:pointer;padding:.2rem;text-align:left}
 table.data tbody tr:nth-child(even){background:#f8fafc}
 table.data td.clip{max-width:18rem}
@@ -143,32 +137,32 @@ table.data td.clip{max-width:18rem}
 .spinner{width:2rem;height:2rem;border:4px solid var(--pri-l);border-top-color:var(--pri);border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}}
-.empty{text-align:center;padding:1.5rem;background:#fff;border:2px dashed var(--line);border-radius:var(--radius)}
-.empty img{width:200px;max-width:60%;height:auto;border-radius:16px}
-.empty p{font-size:1.15rem;color:var(--mute);margin:.6rem 0 0}
-.errorbox{background:var(--bad-l);border:2px solid var(--bad);color:#6d120d;border-radius:var(--radius);padding:1rem;font-weight:700}
+.empty{text-align:center;padding:1.4rem;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+.empty p{font-size:1.05rem;color:var(--mute);margin:0}
+.errorbox{display:flex;align-items:flex-start;gap:.5rem;background:var(--bad-l);border:1px solid var(--bad);border-left:6px solid var(--bad);color:#6d120d;border-radius:var(--radius);padding:1rem;font-weight:700}
 
 /* prescriptions + billing */
 .rxlist{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
-.rx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.8rem;align-items:start;background:#fff;border:2px solid var(--line);border-radius:var(--radius);padding:.8rem 1rem}
+.rx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.8rem;align-items:start;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:.8rem 1rem}
 .rx input[type=checkbox]{width:1.8rem;height:1.8rem;margin-top:.3rem}
 .rx .rxname{font-size:1.2rem;font-weight:800}
 .rx .rxuse{font-size:1.1rem;color:#0b3d77;font-weight:700}
 .bill{overflow-x:auto}
 .bill table{width:100%;border-collapse:collapse;font-size:1.05rem}
 .bill th,.bill td{padding:.55rem .5rem;border-bottom:1px solid var(--line);text-align:left}
-.bill .tot td{font-weight:800}
+.bill .num,.bill th.num{text-align:right}
+.bill .tot td{font-weight:700}
 .bill tr.sub th{background:var(--bg);font-size:1rem;padding-top:.8rem}
 .grand{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--pri-d);color:#fff;border-radius:var(--radius);padding:1rem 1.3rem;margin:1rem 0;font-size:1.3rem;font-weight:700}
-.grand b{font-size:2.3rem}
+.grand b{font-size:2.1rem;font-variant-numeric:tabular-nums}
 .methods{border:0;padding:0;margin:1rem 0;display:flex;flex-wrap:wrap;gap:.6rem;min-width:0}
 .methods legend{font-weight:800;margin-bottom:.5rem;font-size:1.1rem}
-.methods label{display:flex;align-items:center;gap:.5rem;border:2px solid var(--pri);border-radius:12px;padding:.6rem 1rem;min-height:3.2rem;cursor:pointer;font-weight:700;background:#fff}
+.methods label{display:flex;align-items:center;gap:.5rem;border:1px solid var(--pri);border-radius:var(--radius);padding:.6rem 1rem;min-height:3.2rem;cursor:pointer;font-weight:700;background:#fff}
 .methods input{width:1.4rem;height:1.4rem}
 .methods label:has(input:checked){background:var(--pri);color:#fff}
 .inline-field{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:.8rem 0}
 .inline-field label{font-weight:800;font-size:1.1rem}
-.inline-field input{font:inherit;font-size:1.2rem;padding:.5rem .8rem;border:2px solid #7d8b98;border-radius:12px;width:12rem;max-width:100%;min-height:3rem}
+.inline-field input{font:inherit;font-size:1.2rem;padding:.5rem .8rem;border:1px solid var(--line-strong);border-radius:var(--radius);width:12rem;max-width:100%;min-height:3rem}
 
 /* sticker preview */
 .stickers{display:flex;flex-wrap:wrap;gap:.8rem}
@@ -180,30 +174,41 @@ table.data td.clip{max-width:18rem}
 .st-warn{margin-top:4px;font-weight:700;border-top:1px dotted #000;padding-top:2px}
 
 /* receipt */
-.receipt{max-width:14cm;background:#fff;color:#000;padding:.6cm;border:1px solid #999;font-size:12pt}
-.receipt h2{text-align:center;margin:0;font-size:16pt}
-.receipt .c{text-align:center;margin:0 0 6px}
-.receipt table{width:100%;border-collapse:collapse;margin:6px 0}
-.receipt th,.receipt td{border-bottom:1px solid #999;padding:3px 4px;text-align:left}
-.receipt .r{text-align:right}
-.receipt .gt td{font-size:14pt;font-weight:800;border-top:2px solid #000}
-.receipt .addr{text-align:center;margin:0;font-size:10.5pt;line-height:1.35;white-space:pre-line}
-.receipt .doc{margin:8px 0 0}
+.receipt{max-width:15cm;background:#fff;color:#000;padding:.7cm .8cm;border:1px solid #999;font-size:11.5pt;line-height:1.4}
+.receipt .rc-head{text-align:center;border-bottom:3px double #000;padding-bottom:6px}
+.receipt h2{margin:0;font-size:15pt;color:#000;font-weight:700}
+.receipt .addr{margin:0;font-size:10pt;white-space:pre-line}
+.receipt .rc-title{text-align:center;font-size:13.5pt;font-weight:700;letter-spacing:1px;margin:8px 0 6px}
+.receipt table{width:100%;border-collapse:collapse}
+.receipt .rc-meta{margin:0 0 8px;font-size:10.5pt}
+.receipt .rc-meta th{text-align:left;font-weight:400;color:#333;padding:1px 6px 1px 0;white-space:nowrap;width:1%}
+.receipt .rc-meta td{padding:1px 12px 1px 0}
+.receipt .rc-items th{background:#eee;border-top:1px solid #000;border-bottom:1px solid #000;padding:4px 5px;text-align:left;font-weight:700}
+.receipt .rc-items td{padding:3px 5px;border-bottom:1px solid #ccc}
+.receipt .r,.receipt .rc-items th.r{text-align:right;font-variant-numeric:tabular-nums}
+.receipt .rc-items tr.sub td{border-bottom:0;padding-top:1px;padding-bottom:1px}
+.receipt .rc-items tr.sub.first td{border-top:1px solid #000;padding-top:4px}
+.receipt .rc-items tr.gt td{font-size:12.5pt;font-weight:700;border-top:1px solid #000;border-bottom:3px double #000;padding:4px 5px}
+.receipt .rc-pay{margin:8px 0 0}
+.receipt .doc{margin:2px 0 0}
+.receipt .rc-sign{display:flex;flex-direction:column;align-items:center;width:6.5cm;margin:26px 0 0 auto;font-size:10.5pt}
+.receipt .rc-sign .line{display:block;width:100%;border-bottom:1px dotted #000;height:1px;margin-bottom:3px}
+.receipt .rc-foot{text-align:center;margin:12px 0 0;font-size:10pt;border-top:1px solid #ccc;padding-top:4px}
 .setgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
 .setgrid .preview{position:sticky;top:1rem}
 .setgrid .preview .receipt{max-width:100%}
 .fieldgroup{border:0;padding:0;margin:0 0 .4rem}
 .setcards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:1rem}
-.setcard{display:flex;align-items:center;gap:1rem;width:100%;height:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:1.2rem;font:inherit;color:var(--ink);cursor:pointer}
+.setcard{display:flex;align-items:center;gap:1rem;width:100%;height:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem;font:inherit;color:var(--ink);cursor:pointer}
 .setcard:hover{border-color:var(--pri);background:var(--pri-l)}
 .setcard:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
-.setcard .ic{font-size:2.4rem;line-height:1;flex:none}
+.setcard svg.ic{width:2.2rem;height:2.2rem;color:var(--pri);stroke-width:1.5;vertical-align:0}
 .setcard .tx{flex:1;display:flex;flex-direction:column;gap:.25rem;min-width:0}
-.setcard .tx b{font-size:1.25rem}
+.setcard .tx b{font-size:1.15rem;color:var(--pri-d)}
 .setcard .d{color:var(--mute);font-size:.98rem}
 .setcard .s{font-weight:700;color:var(--pri-d);font-size:.95rem;overflow-wrap:anywhere}
-.setcard .go{font-size:2rem;color:var(--pri);flex:none}
-.okbox{background:var(--ok-l);border:2px solid var(--ok);color:#0f4d1f;border-radius:var(--radius);padding:1rem;font-weight:700}
+.setcard svg.go{width:1.5rem;height:1.5rem;color:var(--pri);vertical-align:0}
+.okbox{background:var(--ok-l);border:1px solid var(--ok);border-left:6px solid var(--ok);color:#0f4d1f;border-radius:var(--radius);padding:1rem;font-weight:700}
 .dbcounts{width:auto;min-width:16rem;border-collapse:collapse;margin:.4rem 0 1rem}
 .dbcounts td{padding:.25rem .8rem .25rem 0;border-bottom:1px solid var(--line)}
 .dbcounts td.num{text-align:right;font-weight:800}
@@ -214,17 +219,17 @@ table.data td.clip{max-width:18rem}
 @media (max-width:900px){.setgrid{grid-template-columns:1fr}.setgrid .preview{position:static}}
 
 /* dialogs */
-dialog{border:0;border-radius:18px;padding:0;width:min(720px,96vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog{border:0;border-radius:8px;padding:0;width:min(720px,96vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(10,25,40,.55)}
 .dlg-head{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.3rem;background:var(--pri-d);color:#fff;position:sticky;top:0;z-index:2}
 .dlg-head h2{margin:0;font-size:1.3rem}
-.dlg-x{background:#fff;color:var(--pri-d);border:0;border-radius:10px;width:2.6rem;height:2.6rem;font-size:1.4rem;font-weight:800;cursor:pointer}
+.dlg-x{background:#fff;color:var(--pri-d);border:0;border-radius:var(--radius);width:2.6rem;height:2.6rem;font-size:1.4rem;font-weight:800;cursor:pointer}
 .dlg-body{padding:1rem 1.3rem}
 .dlg-foot{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap;padding:1rem 1.3rem;border-top:2px solid var(--line);background:#f6f9fb;position:sticky;bottom:0}
 .field{margin-bottom:1rem}
 .field>label,.field .lbl{display:block;font-weight:800;margin-bottom:.3rem}
 .req{color:var(--bad);font-weight:700;font-size:.85rem}
-.field input:not([type=checkbox]),.field select,.field textarea{width:100%;font:inherit;font-size:1.05rem;padding:.55rem .8rem;border:2px solid #7d8b98;border-radius:12px;min-height:3rem;background:#fff;color:var(--ink)}
+.field input:not([type=checkbox]),.field select,.field textarea{width:100%;font:inherit;font-size:1.05rem;padding:.55rem .8rem;border:1px solid var(--line-strong);border-radius:var(--radius);min-height:3rem;background:#fff;color:var(--ink)}
 .field textarea{min-height:5.5rem;resize:vertical}
 .field input[aria-invalid=true],.field select[aria-invalid=true],.field textarea[aria-invalid=true]{border-color:var(--bad);background:#fff8f7}
 .field .err{color:var(--bad);font-weight:700;margin:.2rem 0 0;font-size:.95rem}
@@ -235,21 +240,21 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
 
 /* toasts */
 #toasts{position:fixed;right:1rem;bottom:1rem;display:flex;flex-direction:column;gap:.5rem;z-index:1000;max-width:min(480px,92vw)}
-.toast{padding:.9rem 1.2rem;border-radius:14px;font-weight:700;font-size:1.05rem;box-shadow:0 8px 24px rgba(0,0,0,.25);color:#fff;background:var(--ok)}
+.toast{display:flex;align-items:center;gap:.5rem;padding:.8rem 1.1rem;border-radius:var(--radius);font-weight:600;font-size:1.05rem;box-shadow:0 8px 24px rgba(0,0,0,.25);color:#fff;background:var(--ok)}
 .toast.err{background:var(--bad)}
 
 #printArea{display:none}
 
-@media (max-width:980px){.bigmenu{grid-template-columns:1fr}}
 @media (max-width:860px){
   html{font-size:18px}
   .layout{display:block}
-  nav#nav{border-right:0;border-bottom:2px solid var(--line);padding:.5rem;overflow-x:auto;position:sticky;top:62px;z-index:15;width:100%;white-space:nowrap}
+  nav#nav{border-right:0;border-bottom:1px solid var(--line);padding:.5rem;overflow-x:auto;position:sticky;top:62px;z-index:15;width:100%;white-space:nowrap}
   nav#nav .navlabel{display:none}
   nav#nav ul{flex-direction:row;gap:.4rem;display:inline-flex}
   nav#nav .navgroup{display:inline-block;vertical-align:top}
   .navbtn{white-space:nowrap;width:auto;padding:.5rem .8rem}
   main{padding:1rem .8rem 4rem}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
   .today{display:none}
   .bigsearch .row{flex-direction:column}
   table.data thead{display:none}
@@ -275,9 +280,10 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
 </style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
 <a class="skip" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
 <header class="topbar">
-  <div class="brand" id="brand">🏥 คลินิกง่าย<small>ระบบหน้าจอคลินิกสำหรับคุณหมอ</small></div>
+  <div class="brand" id="brand"><span class="logo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-clinic"></use></svg></span><span>คลินิกง่าย<small>ระบบบริหารงานคลินิก</small></span></div>
   <div class="topright">
     <span class="today" id="today"></span>
     <div class="fontbtns" role="group" aria-label="ปรับขนาดตัวอักษร">
@@ -295,7 +301,7 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
   <form id="fform" novalidate>
     <div class="dlg-head"><h2 id="fdlgTitle">แบบฟอร์ม</h2><button type="button" class="dlg-x" data-close aria-label="ปิด">×</button></div>
     <div class="dlg-body"><div id="falert" class="formalert" role="alert"></div><div id="ffields"></div></div>
-    <div class="dlg-foot"><button type="button" class="btn" data-close>ยกเลิก</button><button type="submit" class="btn success big" id="fsave">💾 บันทึก</button></div>
+    <div class="dlg-foot"><button type="button" class="btn" data-close>ยกเลิก</button><button type="submit" class="btn success big" id="fsave">บันทึก</button></div>
   </form>
 </dialog>
 
@@ -345,14 +351,14 @@ const F={
     {k:'visit_id',l:'การตรวจ',t:'ref',ref:'visits',r:1},
     {k:'medicine_id',l:'ยา',t:'ref',ref:'medicines',r:1},
     {k:'quantity',l:'จำนวน',t:'integer',r:1},
-    {k:'usage_instruction',l:'วิธีใช้ (พิมพ์บนสติ๊กเกอร์)',t:'text',r:1,hint:'เลือกยาแล้วระบบจะเติมวิธีใช้มาตรฐานให้'},
+    {k:'usage_instruction',l:'วิธีใช้ (พิมพ์บนฉลากยา)',t:'text',r:1,hint:'เลือกยาแล้วระบบจะเติมวิธีใช้มาตรฐานให้'},
     {k:'meal_timing',l:'เวลาทาน',t:'select',o:['ก่อนอาหาร','หลังอาหาร','ก่อนนอน','เมื่อมีอาการ','ใช้ภายนอก']},
-    {k:'sticker_printed',l:'พิมพ์สติ๊กเกอร์แล้ว',t:'bool',yes:'✔ พิมพ์แล้ว',no:'ยังไม่พิมพ์'}],
+    {k:'sticker_printed',l:'พิมพ์ฉลากแล้ว',t:'bool',yes:'พิมพ์แล้ว',no:'ยังไม่พิมพ์'}],
   charge_items:[
     {k:'item_name',l:'ชื่อรายการ',t:'text',r:1,hint:'เช่น ค่าทำแผล ค่าฉีดยา ค่าใบรับรองแพทย์'},
     {k:'price',l:'ราคาต่อหน่วย (บาท)',t:'number',r:1},
     {k:'unit',l:'หน่วย',t:'text',hint:'เช่น ครั้ง ฉบับ ชิ้น'},
-    {k:'active',l:'เปิดใช้งาน (แสดงให้เลือกตอนคิดเงิน)',t:'bool',yes:'✔ ใช้งาน',no:'ปิดใช้'}],
+    {k:'active',l:'เปิดใช้งาน (แสดงให้เลือกตอนคิดเงิน)',t:'bool',yes:'ใช้งาน',no:'ปิดใช้'}],
   visit_charges:[
     {k:'visit_id',l:'การตรวจ',t:'ref',ref:'visits',r:1},
     {k:'charge_item_id',l:'รายการค่าใช้จ่าย',t:'ref',ref:'charge_items',r:1},
@@ -370,14 +376,14 @@ const F={
     {k:'paid_at',l:'เวลาชำระ',t:'datetime',r:1}]
 };
 const META={
-  patients:{name:'ผู้ป่วย',icon:'🧑',add:'เพิ่มผู้ป่วย',list:['hn','full_name','gender','phone','drug_allergy','chronic_disease'],sort:'id'},
-  medicines:{name:'รายการยา',icon:'💊',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage'],sort:'drug_name',order:'asc'},
-  visits:{name:'การตรวจ (เวชระเบียน)',icon:'🩺',add:'เพิ่มการตรวจ',list:['visit_date','patient_id','diagnosis','service_fee','status'],sort:'visit_date'},
-  prescriptions:{name:'รายการสั่งยา (สติ๊กเกอร์ยา)',icon:'🏷️',add:'เพิ่มรายการสั่งยา',list:['visit_id','medicine_id','quantity','usage_instruction','meal_timing','sticker_printed'],sort:'id'},
-  payments:{name:'การชำระเงิน',icon:'🧾',add:'เพิ่มการชำระเงิน',list:['receipt_no','visit_id','medicine_total','service_total','other_total','discount','grand_total','method','paid_at'],sort:'paid_at'},
-  charge_items:{name:'รายการค่าใช้จ่าย',icon:'🧮',add:'เพิ่มรายการค่าใช้จ่าย',list:['item_name','price','unit','active'],sort:'item_name',order:'asc',
+  patients:{name:'ผู้ป่วย',icon:'user',add:'เพิ่มผู้ป่วย',list:['hn','full_name','gender','phone','drug_allergy','chronic_disease'],sort:'id'},
+  medicines:{name:'รายการยา',icon:'pill',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage'],sort:'drug_name',order:'asc'},
+  visits:{name:'การตรวจ (เวชระเบียน)',icon:'clipboard',add:'เพิ่มการตรวจ',list:['visit_date','patient_id','diagnosis','service_fee','status'],sort:'visit_date'},
+  prescriptions:{name:'รายการสั่งยา (ฉลากยา)',icon:'list',add:'เพิ่มรายการสั่งยา',list:['visit_id','medicine_id','quantity','usage_instruction','meal_timing','sticker_printed'],sort:'id'},
+  payments:{name:'การชำระเงิน',icon:'receipt',add:'เพิ่มการชำระเงิน',list:['receipt_no','visit_id','medicine_total','service_total','other_total','discount','grand_total','method','paid_at'],sort:'paid_at'},
+  charge_items:{name:'รายการค่าใช้จ่าย',icon:'calc',add:'เพิ่มรายการค่าใช้จ่าย',list:['item_name','price','unit','active'],sort:'item_name',order:'asc',
     intro:'รายการที่เก็บเงินจากผู้ป่วยนอกจากค่ายาและค่าแพทย์ เลือกใช้ได้ที่หน้าคิดเงิน รายการที่เลิกใช้ให้ปิดใช้งานแทนการลบ'},
-  visit_charges:{name:'ค่าใช้จ่ายของการตรวจ',icon:'🧮',add:'เพิ่มค่าใช้จ่าย',list:['visit_id','charge_item_id','quantity','unit_price'],sort:'id'}
+  visit_charges:{name:'ค่าใช้จ่ายของการตรวจ',icon:'calc',add:'เพิ่มค่าใช้จ่าย',list:['visit_id','charge_item_id','quantity','unit_price'],sort:'id'}
 };
 META.medicines.intro='ราคาต่อหน่วยในหน้านี้ใช้คิดค่ายาที่หน้าคิดเงิน';
 // Which left-menu group each table belongs to (tables not listed are reached from other pages).
@@ -386,6 +392,7 @@ const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
+const ico=(n,c='')=>`<svg class="i ${c}" aria-hidden="true" focusable="false"><use href="#i-${n}"></use></svg>`;
 function todaySQL(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
 function nowSQL(){const d=new Date();return `${todaySQL()} ${pad(d.getHours())}:${pad(d.getMinutes())}:00`}
 function genReceipt(){const d=new Date();return `RC${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`}
@@ -395,8 +402,8 @@ const money=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maxi
 function ageOf(bd){if(!bd)return '';const b=new Date(bd+'T00:00:00');if(isNaN(b))return '';const n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a+' ปี'}
 function qs(o){return Object.entries(o).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&')}
 const LOADING='<div class="loading" role="status"><span class="spinner" aria-hidden="true"></span> กำลังโหลดข้อมูล กรุณารอสักครู่...</div>';
-const emptyHTML=msg=>`<div class="empty"><img src="assets/empty-search.png" alt="" width="200" height="200"><p>${msg}</p></div>`;
-const errHTML=msg=>`<div class="errorbox" role="alert">⚠ ${esc(msg)}</div>`;
+const emptyHTML=msg=>`<div class="empty"><p>${msg}</p></div>`;
+const errHTML=msg=>`<div class="errorbox" role="alert">${ico('alert')}<span>${esc(msg)}</span></div>`;
 function badge(s){const i=STATUSES.indexOf(s);return `<span class="badge b${i<0?'n':i}">${esc(s||'-')}</span>`}
 
 async function api(path,opt={}){
@@ -427,29 +434,29 @@ function refText(t,id){
   return `${thDT(r.visit_date)} · ${p?p.full_name:'ผู้ป่วย #'+r.patient_id} · ${r.diagnosis||''}`;
 }
 function fmtCell(f,v){
-  if(f.t==='bool')return v?`<span class="badge bp">${esc(f.yes||'✔ ใช่')}</span>`:`<span class="badge bn">${esc(f.no||'ไม่ใช่')}</span>`;
+  if(f.t==='bool')return v?`<span class="badge bp">${esc(f.yes||'ใช่')}</span>`:`<span class="badge bn">${esc(f.no||'ไม่ใช่')}</span>`;
   if(v==null||v==='')return '-';
   if(f.t==='date')return thDate(v);
   if(f.t==='datetime')return thDT(v);
   if(f.t==='number')return money(v);
   if(f.t==='ref')return esc(refText(f.ref,v));
   if(f.k==='status')return badge(v);
-  if(f.k==='drug_allergy')return `<span class="allergy-tag">⚠ ${esc(v)}</span>`;
+  if(f.k==='drug_allergy')return `<span class="allergy-tag">${ico('alert')} ${esc(v)}</span>`;
   return esc(v);
 }
 
 function toast(msg,type='ok'){
   const el=document.createElement('div');el.className='toast '+(type==='err'?'err':'');
-  el.textContent=(type==='err'?'⚠ ':'✔ ')+msg;$('#toasts').append(el);setTimeout(()=>el.remove(),5000);
+  el.innerHTML=ico(type==='err'?'alert':'check')+`<span>${esc(msg)}</span>`;$('#toasts').append(el);setTimeout(()=>el.remove(),5000);
 }
 
 /* ---------- navigation ---------- */
-const NAV_MAIN=[['home','🏠','หน้าแรก'],['search','🔍','ค้นเวชระเบียน'],['sticker','🏷️','พิมพ์สติ๊กเกอร์ยา'],['bill','💵','คิดเงิน']];
+const NAV_MAIN=[['home','home','หน้าหลัก'],['search','search','ค้นเวชระเบียน'],['sticker','label','พิมพ์ฉลากยา'],['bill','cash','คิดเงิน']];
 function buildNav(){
-  const li=(key,ic,txt,cls='')=>`<li><button type="button" class="navbtn ${cls}" data-nav="${key}"><span class="ic" aria-hidden="true">${ic}</span>${txt}</button></li>`;
+  const li=(key,ic,txt,cls='')=>`<li><button type="button" class="navbtn ${cls}" data-nav="${key}">${ico(ic,'ic')}<span>${txt}</span></button></li>`;
   $('#nav').innerHTML=`<div class="navgroup"><div class="navlabel">งานหลัก</div><ul>${NAV_MAIN.map(n=>li(n[0],n[1],n[2],'main')).join('')}</ul></div>
-  <div class="navgroup"><div class="navlabel">จัดการข้อมูล</div><ul>${NAV_DATA.map(t=>li('t:'+t,META[t].icon,META[t].name.replace(' (สติ๊กเกอร์ยา)','').replace(' (เวชระเบียน)',''))).join('')}</ul></div>
-  <div class="navgroup"><div class="navlabel">ระบบ</div><ul>${li('settings','⚙️','ตั้งค่า')}</ul></div>`;
+  <div class="navgroup"><div class="navlabel">จัดการข้อมูล</div><ul>${NAV_DATA.map(t=>li('t:'+t,META[t].icon,META[t].name.replace(' (ฉลากยา)','').replace(' (เวชระเบียน)',''))).join('')}</ul></div>
+  <div class="navgroup"><div class="navlabel">ระบบ</div><ul>${li('settings','sliders','ตั้งค่า')}</ul></div>`;
   $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const k=b.dataset.nav;k.startsWith('t:')?go('table',{t:k.slice(2)}):go(k)});
 }
 let view={name:'home',p:{}};
@@ -477,32 +484,40 @@ async function render(focus=false){
 
 /* ---------- home ---------- */
 async function renderHome(m){
-  m.innerHTML=`<section class="hero"><img src="assets/clinic-header.png" alt="ภาพประกอบคลินิกที่อบอุ่น สะอาด น่าไว้ใจ" width="1600" height="900">
-  <div class="hero-text"><h1 tabindex="-1">ยินดีต้อนรับสู่ ${esc(SET.clinic_name)}</h1><p>วันนี้ ${thDate(todaySQL())} · เลือกงานที่ต้องการได้เลย</p></div></section>
-  <h2>เลือกงานที่ต้องการ</h2>
-  <div class="bigmenu">
-    <button type="button" class="menucard" data-go="search"><span class="mi" aria-hidden="true">🔍</span><span class="mt">ค้นเวชระเบียน</span><span class="md">ค้นด้วยชื่อ เบอร์โทร หรือเลข HN แล้วดูประวัติการตรวจ</span></button>
-    <button type="button" class="menucard" data-go="sticker"><span class="mi" aria-hidden="true">🏷️</span><span class="mt">พิมพ์สติ๊กเกอร์ยา</span><span class="md">สั่งยาและพิมพ์ฉลากพร้อมวิธีใช้</span></button>
-    <button type="button" class="menucard" data-go="bill"><span class="mi" aria-hidden="true">💵</span><span class="mt">คิดเงิน</span><span class="md">รวมค่ายากับค่าบริการ แล้วพิมพ์ใบเสร็จ</span></button>
-  </div>
-  <h2>ภาพรวมของคลินิก</h2><div id="stats">${LOADING}</div>`;
-  m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  m.innerHTML=`<div class="pagehead"><h1 tabindex="-1">หน้าหลัก</h1><p>${esc(SET.clinic_name)} · ประจำวันที่ ${thDate(todaySQL())}</p></div>
+  <section aria-labelledby="sumh"><h2 id="sumh" class="sec">ภาพรวม</h2><div id="stats">${LOADING}</div></section>
+  <section aria-labelledby="qh"><h2 id="qh" class="sec">ผู้ป่วยที่รอดำเนินการ</h2><div id="queue">${LOADING}</div></section>`;
   try{
     const c=q=>api('api/'+q).then(d=>d.total??0);
     const [p,md,w0,w1,pay]=await Promise.all([c('patients?limit=1'),c('medicines?limit=1'),c('visits?'+qs({status:'รอตรวจ',limit:1})),c('visits?'+qs({status:'ตรวจแล้ว รอจ่ายยา',limit:1})),c('payments?limit=1')]);
-    $('#stats').innerHTML=`<div class="stats">
-      <div class="stat hl"><div class="n">${w0}</div><div class="l">ผู้ป่วยรอตรวจ</div></div>
-      <div class="stat hl"><div class="n">${w1}</div><div class="l">รอจ่ายยา / รอคิดเงิน</div></div>
-      <div class="stat"><div class="n">${p}</div><div class="l">ผู้ป่วยทั้งหมด</div></div>
-      <div class="stat"><div class="n">${md}</div><div class="l">รายการยา</div></div>
-      <div class="stat"><div class="n">${pay}</div><div class="l">ใบเสร็จทั้งหมด</div></div></div>`;
+    const st=(n,l,hl)=>`<div class="stat${hl?' hl':''}"><div class="l">${l}</div><div class="n">${Number(n).toLocaleString('th-TH')}</div></div>`;
+    $('#stats').innerHTML=`<div class="stats">${st(w0,'รอตรวจ',1)}${st(w1,'รอจ่ายยา / รอชำระเงิน',1)}${st(p,'ผู้ป่วยทั้งหมด')}${st(md,'รายการยา')}${st(pay,'ใบเสร็จทั้งหมด')}</div>`;
   }catch(e){$('#stats').innerHTML=errHTML(e.message)}
+  try{
+    const [a,b]=await Promise.all([STATUSES[0],STATUSES[1]].map(s=>api('api/visits?'+qs({status:s,limit:100,sort:'visit_date',order:'asc'}))));
+    await loadRefs(['patients']);
+    const rows=[...a.rows,...b.rows].sort((x,y)=>String(x.visit_date).localeCompare(String(y.visit_date)));
+    const q=$('#queue');if(!q)return;
+    if(!rows.length){q.innerHTML=emptyHTML('ไม่มีผู้ป่วยที่รอดำเนินการ');return}
+    q.innerHTML=`<div class="tablewrap"><table class="data"><caption class="sr-only">ผู้ป่วยที่รอดำเนินการ เรียงตามเวลาที่มาตรวจ</caption>
+      <thead><tr><th scope="col">เวลาที่มา</th><th scope="col">เลข HN</th><th scope="col">ชื่อ-นามสกุล</th><th scope="col">การวินิจฉัย</th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th></tr></thead><tbody>
+      ${rows.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};const waitDoc=v.status===STATUSES[0];
+        return `<tr><td data-label="เวลาที่มา">${thDT(v.visit_date)}</td><td data-label="เลข HN">${esc(p.hn||'-')}</td>
+        <td data-label="ชื่อ-นามสกุล">${esc(p.full_name||'-')}${p.drug_allergy?` <span class="allergy-tag">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}</td>
+        <td data-label="การวินิจฉัย">${esc(v.diagnosis||'-')}</td><td data-label="สถานะ">${badge(v.status)}</td>
+        <td data-label="ดำเนินการ" class="actions">${waitDoc?`<button type="button" class="btn small" data-qp="${v.patient_id}">เปิดเวชระเบียน</button>`
+          :`<button type="button" class="btn small" data-qs="${v.id}">ฉลากยา</button><button type="button" class="btn small primary" data-qb="${v.id}">คิดเงิน</button>`}</td></tr>`}).join('')}
+      </tbody></table></div>`;
+    q.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>go('patient',{id:b.dataset.qp}));
+    q.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>go('sticker',{vid:b.dataset.qs}));
+    q.querySelectorAll('[data-qb]').forEach(b=>b.onclick=()=>go('bill',{vid:b.dataset.qb}));
+  }catch(e){const q=$('#queue');if(q)q.innerHTML=errHTML(e.message)}
 }
 
 /* ---------- search ---------- */
 let lastQ='';
 function renderSearch(m){
-  m.innerHTML=`<h1 tabindex="-1">🔍 ค้นเวชระเบียน</h1>
+  m.innerHTML=`<h1 tabindex="-1">ค้นเวชระเบียน</h1>
   <form id="sf" class="bigsearch card" role="search">
     <label for="sq">พิมพ์ ชื่อ-นามสกุล, เบอร์โทร หรือ เลข HN</label>
     <div class="row"><input id="sq" type="search" autocomplete="off" value="${esc(lastQ)}" placeholder="เช่น สมชาย หรือ 081 หรือ HN0001">
@@ -526,14 +541,14 @@ async function doSearch(){
     <ul class="cards">${d.rows.map(p=>`<li><button type="button" class="pcard" data-id="${p.id}">
       <span class="pname">${esc(p.full_name)}</span>
       <span class="pmeta">HN ${esc(p.hn)} · ${esc(p.gender||'')}${p.birth_date?' · อายุ '+ageOf(p.birth_date):''}${p.phone?' · โทร '+esc(p.phone):''}</span>
-      ${p.drug_allergy?`<span class="allergy-tag">⚠ แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}
+      ${p.drug_allergy?`<span class="allergy-tag">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}
     </button></li>`).join('')}</ul>`;
     sr.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>go('patient',{id:b.dataset.id}));
   }catch(e){sr.innerHTML=errHTML(e.message)}
 }
 
 /* ---------- patient record ---------- */
-function allergyBox(p){return p.drug_allergy?`<div class="allergy-box" role="note">⚠ แพ้ยา: ${esc(p.drug_allergy)}</div>`:`<div class="allergy-box none">✔ ไม่มีประวัติแพ้ยา</div>`}
+function allergyBox(p){return p.drug_allergy?`<div class="allergy-box" role="note">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</div>`:`<div class="allergy-box none">${ico('check')} ไม่มีประวัติแพ้ยา</div>`}
 function patientBanner(p,v){
   return `<section class="card" aria-label="ข้อมูลผู้ป่วย">
     <div class="pname">${esc(p.full_name)}</div>
@@ -556,19 +571,19 @@ async function renderPatient(m,id){
       <div><span>ที่อยู่</span><b>${esc(p.address||'-')}</b></div>
     </div>
     ${allergyBox(p)}
-    <div class="btnrow"><button type="button" class="btn" id="editp">✏️ แก้ไขข้อมูลผู้ป่วย</button><button type="button" class="btn success big" id="newv">+ บันทึกการตรวจครั้งใหม่</button></div>
+    <div class="btnrow"><button type="button" class="btn" id="editp">แก้ไขข้อมูลผู้ป่วย</button><button type="button" class="btn success big" id="newv">+ บันทึกการตรวจครั้งใหม่</button></div>
   </section>
   <h2>ประวัติการตรวจ (${vs.total} ครั้ง)</h2>
   <div id="vlist">${vs.rows.length?vs.rows.map(v=>`<article class="card visit">
-    <div class="vhead"><h3>🩺 ${thDT(v.visit_date)}</h3>${badge(v.status)}</div>
+    <div class="vhead"><h3>${thDT(v.visit_date)}</h3>${badge(v.status)}</div>
     <dl><dt>อาการสำคัญ</dt><dd>${esc(v.symptoms)}</dd>
     <dt>สัญญาณชีพ</dt><dd>${esc(v.vital_signs||'-')}</dd>
     <dt>การวินิจฉัย</dt><dd><b>${esc(v.diagnosis)}</b></dd>
     <dt>ค่าบริการแพทย์</dt><dd>${money(v.service_fee)} บาท</dd>
     ${v.note?`<dt>หมายเหตุ/นัด</dt><dd>${esc(v.note)}</dd>`:''}</dl>
-    <div class="btnrow"><button type="button" class="btn small" data-ev="${v.id}">✏️ แก้ไข</button>
-    <button type="button" class="btn small" data-st="${v.id}">🏷️ สั่งยา / สติ๊กเกอร์</button>
-    <button type="button" class="btn small" data-bill="${v.id}">💵 คิดเงิน</button></div></article>`).join(''):emptyHTML('ยังไม่มีประวัติการตรวจ กดปุ่ม “บันทึกการตรวจครั้งใหม่”')}</div>`;
+    <div class="btnrow"><button type="button" class="btn small" data-ev="${v.id}">แก้ไข</button>
+    <button type="button" class="btn small" data-st="${v.id}">สั่งยา / ฉลากยา</button>
+    <button type="button" class="btn small" data-bill="${v.id}">คิดเงิน</button></div></article>`).join(''):emptyHTML('ยังไม่มีประวัติการตรวจ กดปุ่ม “บันทึกการตรวจครั้งใหม่”')}</div>`;
   $('#back').onclick=()=>go('search');
   $('#editp').onclick=()=>openForm('patients',p,{},()=>render());
   $('#newv').onclick=()=>openForm('visits',null,newVisitDefaults({patient_id:p.id}),()=>render());
@@ -580,7 +595,7 @@ async function renderPatient(m,id){
 /* ---------- visit picker (sticker / bill) ---------- */
 const pickStatus={sticker:'ตรวจแล้ว รอจ่ายยา',bill:'ตรวจแล้ว รอจ่ายยา'};
 async function renderPicker(m,mode){
-  const title=mode==='sticker'?'🏷️ พิมพ์สติ๊กเกอร์ยา':'💵 คิดเงิน';
+  const title=mode==='sticker'?'พิมพ์ฉลากยา':'คิดเงิน';
   const st=pickStatus[mode];
   m.innerHTML=`<h1 tabindex="-1">${title}</h1>
   <p class="steps">ขั้นที่ 1: เลือกผู้ป่วยที่ต้องการ${mode==='sticker'?'จ่ายยา':'คิดเงิน'}</p>
@@ -594,7 +609,7 @@ async function renderPicker(m,mode){
     pl.innerHTML=`<ul class="cards">${d.rows.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};return `<li><button type="button" class="vrow" data-v="${v.id}">
       <span class="pname">${esc(p.full_name||'ผู้ป่วย #'+v.patient_id)} ${badge(v.status)}</span>
       <span class="pmeta">HN ${esc(p.hn||'-')} · ${thDT(v.visit_date)} · วินิจฉัย: ${esc(v.diagnosis)}</span>
-      ${p.drug_allergy?`<span class="allergy-tag">⚠ แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}</button></li>`}).join('')}</ul>
+      ${p.drug_allergy?`<span class="allergy-tag">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}</button></li>`}).join('')}</ul>
       ${d.total>d.rows.length?`<p>แสดง ${d.rows.length} จาก ${d.total} รายการล่าสุด</p>`:''}`;
     pl.querySelectorAll('.vrow').forEach(b=>b.onclick=()=>go(mode,{vid:b.dataset.v}));
   }catch(e){$('#pl').innerHTML=errHTML(e.message)}
@@ -618,20 +633,20 @@ async function renderSticker(m,vid){
   const [p,pr]=await Promise.all([api('api/patients/'+encodeURIComponent(v.patient_id)),api('api/prescriptions?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),loadRefs(['medicines'])]);
   const rows=pr.rows;
   m.innerHTML=`<p><button type="button" class="btn" id="back">← เลือกผู้ป่วยคนอื่น</button></p>
-  <h1 tabindex="-1">🏷️ สั่งยาและพิมพ์สติ๊กเกอร์</h1>
-  <p class="steps">ขั้นที่ 2: ตรวจรายการยา เลือกรายการที่จะพิมพ์ แล้วกด “พิมพ์สติ๊กเกอร์”</p>
+  <h1 tabindex="-1">สั่งยาและพิมพ์ฉลากยา</h1>
+  <p class="steps">ขั้นที่ 2: ตรวจรายการยา เลือกรายการที่จะพิมพ์ แล้วกด “พิมพ์ฉลาก”</p>
   ${patientBanner(p,v)}
   <div class="btnrow" style="margin-bottom:1rem"><button type="button" class="btn success big" id="addrx">+ เพิ่มยา</button>
-  ${rows.length?`<button type="button" class="btn primary big" id="prt">🖨 พิมพ์สติ๊กเกอร์ที่เลือก</button>`:''}
-  <button type="button" class="btn big" id="tobill">💵 ไปคิดเงิน →</button></div>
+  ${rows.length?`<button type="button" class="btn primary big" id="prt">พิมพ์ฉลากที่เลือก</button>`:''}
+  <button type="button" class="btn big" id="tobill">ไปคิดเงิน →</button></div>
   ${rows.length?`<ul class="rxlist">${rows.map(r=>{const md=REF.medicines.get(Number(r.medicine_id))||{};return `<li class="rx">
-    <input type="checkbox" id="ck${r.id}" data-ck="${r.id}" ${r.sticker_printed?'':'checked'} aria-label="เลือกพิมพ์สติ๊กเกอร์ ${esc(md.drug_name||'')}">
+    <input type="checkbox" id="ck${r.id}" data-ck="${r.id}" ${r.sticker_printed?'':'checked'} aria-label="เลือกพิมพ์ฉลาก ${esc(md.drug_name||'')}">
     <label for="ck${r.id}"><span class="rxname">${esc(md.drug_name||'ยา #'+r.medicine_id)} ${esc(md.strength||'')}</span> · จำนวน <b>${esc(r.quantity)} ${esc(md.unit||'')}</b><br>
       <span class="rxuse">${esc(r.usage_instruction)}</span>${r.meal_timing?` · ${esc(r.meal_timing)}`:''}<br>
-      ${r.sticker_printed?'<span class="badge bp">✔ พิมพ์สติ๊กเกอร์แล้ว</span>':'<span class="badge bn">ยังไม่พิมพ์</span>'}
+      ${r.sticker_printed?'<span class="badge bp">พิมพ์ฉลากแล้ว</span>':'<span class="badge bn">ยังไม่พิมพ์</span>'}
       ${md.warning?` <span class="pmeta">คำเตือน: ${esc(md.warning)}</span>`:''}</label>
-    <div class="btnrow"><button type="button" class="btn small" data-e="${r.id}">✏️ แก้ไข</button><button type="button" class="btn small danger" data-d="${r.id}">🗑 ลบ</button></div></li>`}).join('')}</ul>
-  <h2>ตัวอย่างสติ๊กเกอร์</h2><div class="stickers">${rows.map(r=>stickerHTML(r,p,v)).join('')}</div>`
+    <div class="btnrow"><button type="button" class="btn small" data-e="${r.id}">แก้ไข</button><button type="button" class="btn small danger" data-d="${r.id}">ลบ</button></div></li>`}).join('')}</ul>
+  <h2>ตัวอย่างฉลากยา</h2><div class="stickers">${rows.map(r=>stickerHTML(r,p,v)).join('')}</div>`
   :emptyHTML('ยังไม่มีรายการยาสำหรับการตรวจนี้ กดปุ่ม “+ เพิ่มยา”')}`;
   $('#back').onclick=()=>go('sticker');
   $('#tobill').onclick=()=>go('bill',{vid});
@@ -645,7 +660,7 @@ async function renderSticker(m,vid){
     printHTML(`<div class="stickers">${rows.filter(r=>ids.includes(r.id)).map(r=>stickerHTML(r,p,v)).join('')}</div>`);
     try{
       await Promise.all(ids.map(id=>api('api/prescriptions/'+id,{method:'PUT',body:{sticker_printed:true}})));
-      toast(`พิมพ์สติ๊กเกอร์ ${ids.length} รายการ และบันทึกสถานะแล้ว`);
+      toast(`พิมพ์ฉลาก ${ids.length} รายการ และบันทึกสถานะแล้ว`);
     }catch(e){toast(e.message,'err')}
     render();
   };
@@ -653,18 +668,26 @@ async function renderSticker(m,vid){
 
 /* ---------- billing ---------- */
 function receiptHTML(pay,p,v,lines,s=SET){
-  const contact=[s.clinic_phone&&'โทร '+s.clinic_phone,s.clinic_tax_id&&'เลขประจำตัวผู้เสียภาษี '+s.clinic_tax_id].filter(Boolean).join(' · ');
-  const doc=s.doctor_name?`<p class="doc">แพทย์ผู้ตรวจ: ${esc(s.doctor_name)}${s.doctor_license?' (ใบอนุญาตเลขที่ '+esc(s.doctor_license)+')':''}</p>`:'';
-  return `<div class="receipt"><h2>${esc(s.clinic_name)}</h2>${s.clinic_address?`<p class="addr">${esc(s.clinic_address)}</p>`:''}${contact?`<p class="addr">${esc(contact)}</p>`:''}<p class="c">ใบเสร็จรับเงิน</p>
-  <p>เลขที่: <b>${esc(pay.receipt_no)}</b><br>วันที่: ${thDT(pay.paid_at)}<br>ผู้ป่วย: <b>${esc(p.full_name)}</b> (HN ${esc(p.hn)})</p>
-  <table><thead><tr><th>รายการ</th><th class="r">จำนวน</th><th class="r">บาท</th></tr></thead><tbody>
-  ${lines.map(l=>`<tr><td>${esc(l.name)}</td><td class="r">${esc(l.qty)} ${esc(l.unit)}</td><td class="r">${money(l.sub)}</td></tr>`).join('')}
-  <tr><td>ค่าบริการแพทย์</td><td class="r">1</td><td class="r">${money(pay.service_total)}</td></tr>
-  <tr><td colspan="2">รวมค่ายา</td><td class="r">${money(pay.medicine_total)}</td></tr>
-  ${Number(pay.other_total)?`<tr><td colspan="2">รวมค่าใช้จ่ายอื่น</td><td class="r">${money(pay.other_total)}</td></tr>`:''}
-  ${Number(pay.discount)?`<tr><td colspan="2">ส่วนลด</td><td class="r">-${money(pay.discount)}</td></tr>`:''}
-  <tr class="gt"><td colspan="2">ยอดรวมสุทธิ</td><td class="r">${money(pay.grand_total)}</td></tr></tbody></table>
-  <p>ชำระโดย: ${esc(pay.method)}</p>${doc}${s.receipt_footer?`<p class="c">${esc(s.receipt_footer)}</p>`:''}</div>`;
+  const contact=[s.clinic_phone&&'โทร '+s.clinic_phone,s.clinic_tax_id&&'เลขประจำตัวผู้เสียภาษี '+s.clinic_tax_id].filter(Boolean).join('  ');
+  const doc=s.doctor_name?`<p class="doc">แพทย์ผู้ตรวจ: ${esc(s.doctor_name)}${s.doctor_license?' (ใบอนุญาตประกอบวิชาชีพเลขที่ '+esc(s.doctor_license)+')':''}</p>`:'';
+  const sumRow=(l,v,cls='')=>`<tr class="${cls}"><td colspan="3" class="r">${l}</td><td class="r">${v}</td></tr>`;
+  return `<div class="receipt">
+  <div class="rc-head"><h2>${esc(s.clinic_name)}</h2>${s.clinic_address?`<p class="addr">${esc(s.clinic_address)}</p>`:''}${contact?`<p class="addr">${esc(contact)}</p>`:''}</div>
+  <div class="rc-title">ใบเสร็จรับเงิน</div>
+  <table class="rc-meta"><tbody>
+    <tr><th>เลขที่</th><td><b>${esc(pay.receipt_no)}</b></td><th>วันที่</th><td>${thDT(pay.paid_at)}</td></tr>
+    <tr><th>ได้รับเงินจาก</th><td><b>${esc(p.full_name)}</b></td><th>เลข HN</th><td>${esc(p.hn)}</td></tr></tbody></table>
+  <table class="rc-items"><thead><tr><th class="r" style="width:2.2em">ลำดับ</th><th>รายการ</th><th class="r">จำนวน</th><th class="r">จำนวนเงิน (บาท)</th></tr></thead><tbody>
+  ${lines.map((l,i)=>`<tr><td class="r">${i+1}</td><td>${esc(l.name)}</td><td class="r">${esc(l.qty)} ${esc(l.unit)}</td><td class="r">${money(l.sub)}</td></tr>`).join('')}
+  <tr><td class="r">${lines.length+1}</td><td>ค่าบริการทางการแพทย์</td><td class="r">1</td><td class="r">${money(pay.service_total)}</td></tr>
+  ${sumRow('รวมค่ายา',money(pay.medicine_total),'sub first')}
+  ${Number(pay.other_total)?sumRow('รวมค่าใช้จ่ายอื่น',money(pay.other_total),'sub'):''}
+  ${sumRow('ค่าบริการทางการแพทย์',money(pay.service_total),'sub')}
+  ${Number(pay.discount)?sumRow('หักส่วนลด',`-${money(pay.discount)}`,'sub'):''}
+  ${sumRow('ยอดรวมสุทธิ',money(pay.grand_total),'gt')}</tbody></table>
+  <p class="rc-pay">ชำระโดย: ${esc(pay.method)}</p>${doc}
+  <div class="rc-sign"><span class="line"></span><span>ผู้รับเงิน</span></div>
+  ${s.receipt_footer?`<p class="rc-foot">${esc(s.receipt_footer)}</p>`:''}</div>`;
 }
 async function renderBill(m,vid){
   m.innerHTML=LOADING;
@@ -680,27 +703,27 @@ async function renderBill(m,vid){
   const head=t=>`<tr class="sub"><th colspan="${paid?4:5}">${t}</th></tr>`;
   const itemTable=`<div class="card bill"><h2 style="margin-top:0">รายการค่าใช้จ่าย</h2><table>
     <thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">ราคา/หน่วย</th><th class="num">รวม (บาท)</th>${paid?'':'<th><span class="sr-only">ลบ</span></th>'}</tr></thead><tbody>
-    ${head('💊 ค่ายา')}${lines.length?lines.map(l=>row(l,false)).join(''):`<tr><td colspan="${paid?4:5}">ไม่มีรายการยา</td></tr>`}
+    ${head('ค่ายา')}${lines.length?lines.map(l=>row(l,false)).join(''):`<tr><td colspan="${paid?4:5}">ไม่มีรายการยา</td></tr>`}
     <tr class="tot"><td colspan="3">รวมค่ายา</td><td class="num">${money(medTotal)}</td>${paid?'':'<td></td>'}</tr>
-    ${head('🧮 ค่าใช้จ่ายอื่น')}${extras.length?extras.map(l=>row(l,true)).join(''):`<tr><td colspan="${paid?4:5}">ไม่มีค่าใช้จ่ายอื่น</td></tr>`}
+    ${head('ค่าใช้จ่ายอื่น')}${extras.length?extras.map(l=>row(l,true)).join(''):`<tr><td colspan="${paid?4:5}">ไม่มีค่าใช้จ่ายอื่น</td></tr>`}
     ${paid?'':`<tr><td colspan="5"><button type="button" class="btn" id="addvc">+ เพิ่มค่าใช้จ่าย</button></td></tr>`}
     <tr class="tot"><td colspan="3">รวมค่าใช้จ่ายอื่น</td><td class="num">${money(otherTotal)}</td>${paid?'':'<td></td>'}</tr>
     <tr class="tot"><td colspan="3">ค่าบริการแพทย์</td><td class="num">${money(svc)}</td>${paid?'':'<td></td>'}</tr></tbody></table></div>`;
   m.innerHTML=`<p><button type="button" class="btn" id="back">← เลือกผู้ป่วยคนอื่น</button></p>
-  <h1 tabindex="-1">💵 คิดเงิน</h1>
+  <h1 tabindex="-1">คิดเงิน</h1>
   <p class="steps">ขั้นที่ 2: ตรวจยอด ใส่ส่วนลด (ถ้ามี) เลือกวิธีชำระ แล้วกด “รับเงินและพิมพ์ใบเสร็จ”</p>
   ${patientBanner(p,v)}${itemTable}
-  <div class="btnrow" style="margin-bottom:1rem"><button type="button" class="btn" id="edv">✏️ แก้ไขค่าบริการแพทย์</button><button type="button" class="btn" id="tost">🏷️ แก้ไขรายการยา</button></div>
-  ${paid?`<section class="card" style="border-color:var(--ok)"><h2 style="margin-top:0">✔ ชำระเงินเรียบร้อยแล้ว</h2>
+  <div class="btnrow" style="margin-bottom:1rem"><button type="button" class="btn" id="edv">แก้ไขค่าบริการแพทย์</button><button type="button" class="btn" id="tost">แก้ไขรายการยา</button></div>
+  ${paid?`<section class="card" style="border-color:var(--ok)"><h2 style="margin-top:0">ชำระเงินเรียบร้อยแล้ว</h2>
     <p>ใบเสร็จเลขที่ <b>${esc(paid.receipt_no)}</b> · ${thDT(paid.paid_at)} · ${esc(paid.method)}</p>
     <div class="grand"><span>ยอดที่ชำระ</span><b>${money(paid.grand_total)} บาท</b></div>
-    <button type="button" class="btn primary big" id="reprint">🖨 พิมพ์ใบเสร็จอีกครั้ง</button></section>`
+    <button type="button" class="btn primary big" id="reprint">พิมพ์ใบเสร็จอีกครั้ง</button></section>`
   :`<form id="payf" class="card" novalidate>
     <div class="inline-field"><label for="disc">ส่วนลด (บาท)</label><input id="disc" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
     <fieldset class="methods"><legend>วิธีชำระเงิน</legend>${METHODS.map((x,i)=>`<label><input type="radio" name="method" value="${esc(x)}" ${i===0?'checked':''}> ${esc(x)}</label>`).join('')}</fieldset>
     <div class="grand" aria-live="polite"><span>ยอดรวมสุทธิ</span><b><span id="gt">${money(total)}</span> บาท</b></div>
     <div id="payerr" role="alert"></div>
-    <button type="submit" class="btn success big" id="paybtn">✔ รับเงินและพิมพ์ใบเสร็จ</button></form>`}`;
+    <button type="submit" class="btn success big" id="paybtn">รับเงินและพิมพ์ใบเสร็จ</button></form>`}`;
   $('#back').onclick=()=>go('bill');
   $('#tost').onclick=()=>go('sticker',{vid});
   $('#edv').onclick=()=>openForm('visits',v,{},()=>render());
@@ -732,7 +755,7 @@ async function renderBill(m,vid){
       toast('บันทึกการชำระเงินเรียบร้อยแล้ว');
       printHTML(receiptHTML(pay||body,p,v,allLines));
       render();
-    }catch(err){$('#payerr').innerHTML=errHTML(err.message);toast(err.message,'err');btn.disabled=false;btn.textContent='✔ รับเงินและพิมพ์ใบเสร็จ'}
+    }catch(err){$('#payerr').innerHTML=errHTML(err.message);toast(err.message,'err');btn.disabled=false;btn.textContent='รับเงินและพิมพ์ใบเสร็จ'}
   };
 }
 
@@ -759,17 +782,17 @@ function renderTableView(m,t){
   const M=META[t];
   const st=LS[t]||(LS[t]={q:'',sort:M.sort,order:M.order||'desc',offset:0,limit:15});
   const cols=M.list.map(k=>F[t].find(f=>f.k===k));
-  m.innerHTML=`${SET_PAGES.some(c=>c.go[1].t===t)?BACK_SETTINGS:''}<h1 tabindex="-1">${M.icon} ${M.name}</h1>${M.intro?`<p class="steps">${esc(M.intro)}</p>`:''}
+  m.innerHTML=`${SET_PAGES.some(c=>c.go[1].t===t)?BACK_SETTINGS:''}<h1 tabindex="-1">${M.name}</h1>${M.intro?`<p class="steps">${esc(M.intro)}</p>`:''}
   <div class="toolbar">
     <form id="tf" class="tsearch" role="search"><label for="tq" class="sr-only">ค้นหา${M.name}</label>
       <input id="tq" type="search" placeholder="พิมพ์คำค้นหา..." value="${esc(st.q)}"><button class="btn primary" type="submit">ค้นหา</button></form>
     <label class="sortsel">เรียงตาม<select id="ts">${[{k:'id',l:'ลำดับที่บันทึก'},...cols].map(c=>`<option value="${c.k}" ${c.k===st.sort?'selected':''}>${esc(c.l)}</option>`).join('')}</select></label>
-    <button type="button" class="btn" id="to">${st.order==='asc'?'⬆ น้อยไปมาก':'⬇ มากไปน้อย'}</button>
+    <button type="button" class="btn" id="to">${st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย'}</button>
     <button type="button" class="btn success" id="tadd">+ ${M.add}</button>
   </div><div id="tl" aria-live="polite"></div>`;
   $('#tf').onsubmit=e=>{e.preventDefault();st.q=$('#tq').value.trim();st.offset=0;loadTable(t)};
   $('#ts').onchange=e=>{st.sort=e.target.value;st.offset=0;loadTable(t)};
-  $('#to').onclick=()=>{st.order=st.order==='asc'?'desc':'asc';$('#to').textContent=st.order==='asc'?'⬆ น้อยไปมาก':'⬇ มากไปน้อย';loadTable(t)};
+  $('#to').onclick=()=>{st.order=st.order==='asc'?'desc':'asc';$('#to').textContent=st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย';loadTable(t)};
   $('#tadd').onclick=()=>openForm(t,null,addDefaults(t),()=>loadTable(t));
   wireBackSettings(m);
   loadTable(t);
@@ -789,10 +812,10 @@ async function loadTable(t){
     tl.innerHTML=`<div class="tablewrap"><table class="data"><caption class="sr-only">ตาราง${M.name}</caption>
     <thead><tr>${cols.map(c=>`<th scope="col" aria-sort="${aria(c.k)}"><button type="button" class="sortbtn" data-sort="${c.k}">${esc(c.l)}${arrow(c.k)}</button></th>`).join('')}<th scope="col">จัดการ</th></tr></thead>
     <tbody>${d.rows.map(r=>`<tr>${cols.map(c=>`<td data-label="${esc(c.l)}" class="${c.t==='number'?'num':'clip'}">${fmtCell(c,r[c.k])}</td>`).join('')}
-      <td data-label="จัดการ" class="actions"><button type="button" class="btn small" data-e="${r.id}">✏️ แก้ไข</button><button type="button" class="btn small danger" data-d="${r.id}">🗑 ลบ</button></td></tr>`).join('')}</tbody></table></div>
+      <td data-label="จัดการ" class="actions"><button type="button" class="btn small" data-e="${r.id}">แก้ไข</button><button type="button" class="btn small danger" data-d="${r.id}">ลบ</button></td></tr>`).join('')}</tbody></table></div>
     <div class="pager"><span>หน้า ${page} จาก ${pages} · ทั้งหมด ${d.total} รายการ</span>
     <span class="btnrow"><button type="button" class="btn" id="pp" ${page<=1?'disabled':''}>← ก่อนหน้า</button><button type="button" class="btn" id="pn" ${page>=pages?'disabled':''}>ถัดไป →</button></span></div>`;
-    tl.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;if(st.sort===k)st.order=st.order==='asc'?'desc':'asc';else{st.sort=k;st.order='asc'}st.offset=0;$('#ts').value=k;$('#to').textContent=st.order==='asc'?'⬆ น้อยไปมาก':'⬇ มากไปน้อย';loadTable(t)});
+    tl.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;if(st.sort===k)st.order=st.order==='asc'?'desc':'asc';else{st.sort=k;st.order='asc'}st.offset=0;$('#ts').value=k;$('#to').textContent=st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย';loadTable(t)});
     tl.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openForm(t,d.rows.find(r=>r.id==b.dataset.e),{},()=>loadTable(t)));
     tl.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const r=d.rows.find(x=>x.id==b.dataset.d);delRow(t,r,rowTitle(t,r),()=>loadTable(t))});
     $('#pp').onclick=()=>{st.offset=Math.max(0,st.offset-st.limit);loadTable(t)};
@@ -859,7 +882,7 @@ async function openForm(t,row,defs={},after){
     const sel=form.elements.charge_item_id,price=form.elements.unit_price;
     sel.addEventListener('change',()=>{const it=REF.charge_items.get(Number(sel.value));if(it)price.value=it.price});
   }
-  const btn=$('#fsave');btn.disabled=false;btn.textContent='💾 บันทึก';
+  const btn=$('#fsave');btn.disabled=false;btn.textContent='บันทึก';
   $('#fdlg').showModal();
   const first=form.querySelector('.dlg-body input,.dlg-body select,.dlg-body textarea');if(first)first.focus();
 }
@@ -892,14 +915,14 @@ $('#fform').addEventListener('submit',async e=>{
     $('#fdlg').close();formCtx=null;
     toast(row?'แก้ไขข้อมูลเรียบร้อยแล้ว':'บันทึกข้อมูลใหม่เรียบร้อยแล้ว');
     if(after)after(saved);
-  }catch(err){$('#falert').innerHTML=errHTML(err.message);toast(err.message,'err');btn.disabled=false;btn.textContent='💾 บันทึก';$('#falert').scrollIntoView({block:'nearest'})}
+  }catch(err){$('#falert').innerHTML=errHTML(err.message);toast(err.message,'err');btn.disabled=false;btn.textContent='บันทึก';$('#falert').scrollIntoView({block:'nearest'})}
 });
 document.querySelectorAll('#fdlg [data-close]').forEach(b=>b.onclick=()=>{$('#fdlg').close();formCtx=null});
 
 /* ---------- settings ---------- */
 const SET={...window.ClinicSampleData.SETTINGS_DEFAULTS};
 const SET_FIELDS=[
-  {g:'ข้อมูลคลินิก',k:'clinic_name',l:'ชื่อคลินิก',t:'text',r:1,hint:'แสดงที่หัวเว็บ สติ๊กเกอร์ยา และใบเสร็จ'},
+  {g:'ข้อมูลคลินิก',k:'clinic_name',l:'ชื่อคลินิก',t:'text',r:1,hint:'แสดงที่หัวเว็บ ฉลากยา และใบเสร็จ'},
   {g:'ข้อมูลคลินิก',k:'clinic_address',l:'ที่อยู่คลินิก',t:'longtext',hint:'แสดงบนใบเสร็จ เว้นว่างได้'},
   {g:'ข้อมูลคลินิก',k:'clinic_phone',l:'เบอร์โทรคลินิก',t:'text',tel:1},
   {g:'ข้อมูลคลินิก',k:'clinic_tax_id',l:'เลขประจำตัวผู้เสียภาษี',t:'text',hint:'เว้นว่างได้ ถ้าไม่ต้องการให้แสดงบนใบเสร็จ'},
@@ -910,8 +933,8 @@ const SET_FIELDS=[
 ];
 const SET_MAX={clinic_name:120,clinic_address:500,clinic_phone:60,clinic_tax_id:30,doctor_name:120,doctor_license:60,receipt_footer:300};
 function applyBrand(){
-  $('#brand').innerHTML=`🏥 ${esc(SET.clinic_name)}<small>ระบบหน้าจอคลินิกสำหรับคุณหมอ</small>`;
-  document.title=`${SET.clinic_name} – ระบบหน้าจอคลินิกสำหรับคุณหมอ`;
+  $('#brand').innerHTML=`<span class="logo">${ico('clinic')}</span><span>${esc(SET.clinic_name)}<small>ระบบบริหารงานคลินิก</small></span>`;
+  document.title=`${SET.clinic_name} – ระบบบริหารงานคลินิก`;
 }
 async function loadSettings(){
   try{Object.assign(SET,await api('api/settings'))}catch(e){/* keep defaults; pages still work */}
@@ -929,22 +952,22 @@ function previewReceipt(s){
 }
 /* ---------- settings: menu cards ---------- */
 const SET_PAGES=[
-  {ic:'⚙️',title:'ข้อมูลคลินิก',desc:'ชื่อคลินิก ที่อยู่ เบอร์โทร แพทย์ผู้ตรวจ ค่าบริการเริ่มต้น และข้อความท้ายใบเสร็จ',go:['setclinic',{}],
+  {ic:'clinic',title:'ข้อมูลคลินิก',desc:'ชื่อคลินิก ที่อยู่ เบอร์โทร แพทย์ผู้ตรวจ ค่าบริการเริ่มต้น และข้อความท้ายใบเสร็จ',go:['setclinic',{}],
     sum:async()=>SET.clinic_name+(SET.doctor_name?' · '+SET.doctor_name:'')},
-  {ic:'💊',title:'รายการยา',desc:'ชื่อยา ความแรง หน่วย ราคา วิธีใช้มาตรฐาน และจำนวนคงเหลือ',go:['table',{t:'medicines'}],
+  {ic:'pill',title:'รายการยา',desc:'ชื่อยา ความแรง หน่วย ราคา วิธีใช้มาตรฐาน และจำนวนคงเหลือ',go:['table',{t:'medicines'}],
     sum:async()=>`มียา ${(await api('api/medicines?limit=1')).total.toLocaleString('th-TH')} รายการ`},
-  {ic:'🧮',title:'รายการค่าใช้จ่าย',desc:'ค่าบริการอื่นที่เก็บจากผู้ป่วย เช่น ค่าทำแผล ค่าฉีดยา ค่าใบรับรองแพทย์',go:['table',{t:'charge_items'}],
+  {ic:'calc',title:'รายการค่าใช้จ่าย',desc:'ค่าบริการอื่นที่เก็บจากผู้ป่วย เช่น ค่าทำแผล ค่าฉีดยา ค่าใบรับรองแพทย์',go:['table',{t:'charge_items'}],
     sum:async()=>{const [a,on]=await Promise.all([api('api/charge_items?limit=1'),api('api/charge_items?limit=1&active=true')]);return `มี ${a.total} รายการ · เปิดใช้ ${on.total} รายการ`}},
-  {ic:'🗄️',title:'ฐานข้อมูล',desc:'ดูว่าระบบใช้ฐานข้อมูลไหนอยู่ และเปลี่ยนการเชื่อมต่อ (เฉพาะเครื่องที่รันเซิร์ฟเวอร์)',go:['dbsettings',{}],
-    sum:async()=>{try{const d=await api('api/system/db');return d.connected?`✔ ${d.version} · ${d.host}:${d.port}/${d.database}`:'✖ เชื่อมต่อไม่ได้'}catch(e){return 'โหมดตัวอย่าง: ข้อมูลเก็บในเบราว์เซอร์นี้'}}}
+  {ic:'db',title:'ฐานข้อมูล',desc:'ดูว่าระบบใช้ฐานข้อมูลไหนอยู่ และเปลี่ยนการเชื่อมต่อ (เฉพาะเครื่องที่รันเซิร์ฟเวอร์)',go:['dbsettings',{}],
+    sum:async()=>{try{const d=await api('api/system/db');return d.connected?`${d.version} · ${d.host}:${d.port}/${d.database}`:'เชื่อมต่อไม่ได้'}catch(e){return 'โหมดตัวอย่าง: ข้อมูลเก็บในเบราว์เซอร์นี้'}}}
 ];
 function renderSettingsHub(m){
-  m.innerHTML=`<h1 tabindex="-1">⚙️ ตั้งค่า</h1>
+  m.innerHTML=`<h1 tabindex="-1">ตั้งค่า</h1>
   <p class="steps">เลือกหัวข้อที่ต้องการตั้งค่า</p>
   <ul class="setcards">${SET_PAGES.map((c,i)=>`<li><button type="button" class="setcard" data-setpage="${i}">
-    <span class="ic" aria-hidden="true">${c.ic}</span>
+    ${ico(c.ic,'ic')}
     <span class="tx"><b>${esc(c.title)}</b><span class="d">${esc(c.desc)}</span><span class="s" id="setsum${i}">&nbsp;</span></span>
-    <span class="go" aria-hidden="true">›</span></button></li>`).join('')}</ul>`;
+    ${ico('chev','go')}</button></li>`).join('')}</ul>`;
   m.querySelectorAll('[data-setpage]').forEach(b=>b.onclick=()=>{const c=SET_PAGES[b.dataset.setpage];go(c.go[0],c.go[1])});
   SET_PAGES.forEach(async(c,i)=>{let t;try{t=await c.sum()}catch(e){t=''}const el=document.getElementById('setsum'+i);if(el&&t)el.textContent=t});
 }
@@ -953,13 +976,13 @@ function wireBackSettings(m){const b=m.querySelector('[data-backset]');if(b)b.on
 
 function renderSettings(m){
   const groups=[...new Set(SET_FIELDS.map(f=>f.g))];
-  m.innerHTML=`${BACK_SETTINGS}<h1 tabindex="-1">⚙️ ข้อมูลคลินิก</h1>
+  m.innerHTML=`${BACK_SETTINGS}<h1 tabindex="-1">ข้อมูลคลินิก</h1>
   <p class="steps">ข้อมูลในหน้านี้ใช้กับทุกเครื่องในคลินิก กด “บันทึกการตั้งค่า” แล้วจะมีผลทันที</p>
   <div class="setgrid">
     <form id="setf" class="card" novalidate>
       ${groups.map(g=>`<fieldset class="fieldgroup"><legend>${esc(g)}</legend>${SET_FIELDS.filter(f=>f.g===g).map(f=>fieldHTML(f,SET[f.k])).join('')}</fieldset>`).join('')}
       <div id="setalert"></div>
-      <div class="btnrow"><button type="submit" class="btn primary big" id="setsave">💾 บันทึกการตั้งค่า</button></div>
+      <div class="btnrow"><button type="submit" class="btn primary big" id="setsave">บันทึกการตั้งค่า</button></div>
     </form>
     <section class="preview" aria-labelledby="prevh"><h2 id="prevh" style="margin-top:0">ตัวอย่างใบเสร็จ</h2><div id="setprev">${previewReceipt(SET)}</div></section>
   </div>
@@ -985,7 +1008,7 @@ function renderSettings(m){
       Object.assign(SET,await api('api/settings',{method:'PUT',body:data}));
       applyBrand();toast('บันทึกการตั้งค่าเรียบร้อยแล้ว');
     }catch(err){$('#setalert').innerHTML=errHTML(err.message);toast(err.message,'err')}
-    btn.disabled=false;btn.textContent='💾 บันทึกการตั้งค่า';
+    btn.disabled=false;btn.textContent='บันทึกการตั้งค่า';
   });
 }
 
@@ -993,7 +1016,7 @@ function renderSettings(m){
 const DB_TYPES={postgres:{l:'PostgreSQL',port:5432},mysql:{l:'MySQL',port:3306}};
 const TABLE_TH={patients:'ผู้ป่วย',medicines:'รายการยา',visits:'การตรวจ',prescriptions:'รายการสั่งยา',payments:'การชำระเงิน',charge_items:'รายการค่าใช้จ่าย',visit_charges:'ค่าใช้จ่ายของการตรวจ'};
 function renderDbSettings(m){
-  m.innerHTML=`${BACK_SETTINGS}<h1 tabindex="-1">🗄️ ฐานข้อมูล</h1>
+  m.innerHTML=`${BACK_SETTINGS}<h1 tabindex="-1">ฐานข้อมูล</h1>
   <p class="steps">ฐานข้อมูลที่ทุกเครื่องในคลินิกใช้อยู่ตอนนี้</p>
   <section class="card" aria-label="ฐานข้อมูล"><div id="dbbody">${LOADING}</div></section>`;
   wireBackSettings(m);
@@ -1009,7 +1032,7 @@ async function loadDbSection(){
 }
 function dbStatusHTML(st){
   const kv=(k,v)=>`<div><span>${k}</span><b>${esc(v)}</b></div>`;
-  return `<p>${st.connected?'<span class="badge b2">✔ เชื่อมต่ออยู่</span>':'<span class="badge b0">✖ เชื่อมต่อไม่ได้</span>'}</p>
+  return `<p>${st.connected?'<span class="badge b2">เชื่อมต่ออยู่</span>':'<span class="badge b0">เชื่อมต่อไม่ได้</span>'}</p>
   ${st.error?errHTML(st.error):''}
   <div class="infogrid">${kv('ประเภท',st.version||DB_TYPES[st.type].l)}${kv('เครื่อง (host)',st.host+':'+st.port)}${kv('ชื่อฐานข้อมูล',st.database)}${kv('ผู้ใช้',st.user)}</div>
   ${st.connected?`<table class="dbcounts"><caption class="hint" style="text-align:left">จำนวนข้อมูลในแต่ละตาราง</caption><tbody>${Object.entries(st.tables).map(([t,n])=>`<tr><td>${esc(TABLE_TH[t]||t)}</td><td class="num">${Number(n).toLocaleString('th-TH')}</td></tr>`).join('')}</tbody></table>`:''}`;
@@ -1027,7 +1050,7 @@ function dbFormHTML(st){
     ${f('db_password','รหัสผ่าน',`<input id="db_password" name="password" type="password" autocomplete="new-password" placeholder="เว้นว่าง = ใช้รหัสผ่านเดิม">`)}
     <div class="field"><label class="checkline"><input type="checkbox" id="db_seed" name="seed"> ถ้าฐานข้อมูลใหม่ยังว่าง ให้ใส่ข้อมูลตัวอย่าง</label></div>
     <div id="dbmsg" role="status" aria-live="polite"></div>
-    <div class="btnrow"><button type="button" class="btn" id="dbtest">🔌 ทดสอบการเชื่อมต่อ</button><button type="submit" class="btn primary" id="dbsave" disabled>💾 บันทึกและสลับฐานข้อมูล</button></div>
+    <div class="btnrow"><button type="button" class="btn" id="dbtest">ทดสอบการเชื่อมต่อ</button><button type="submit" class="btn primary" id="dbsave" disabled>บันทึกและสลับฐานข้อมูล</button></div>
   </form>`;
 }
 function wireDbForm(st){
@@ -1045,7 +1068,7 @@ function wireDbForm(st){
     try{
       const r=await api('api/system/db/test',{method:'POST',body:v});
       const n=r.existingTables.length,all=Object.keys(TABLE_TH).length;
-      msg.innerHTML=`<div class="okbox" role="status">✔ เชื่อมต่อได้ (${esc(r.version)}) · ${n?`พบตารางของคลินิก ${n} จาก ${all} ตาราง`:'ฐานข้อมูลนี้ยังไม่มีตารางของคลินิก ระบบจะสร้างให้เมื่อบันทึก'}</div>`;
+      msg.innerHTML=`<div class="okbox" role="status">${ico('check')} เชื่อมต่อได้ (${esc(r.version)}) · ${n?`พบตารางของคลินิก ${n} จาก ${all} ตาราง`:'ฐานข้อมูลนี้ยังไม่มีตารางของคลินิก ระบบจะสร้างให้เมื่อบันทึก'}</div>`;
       tested=sig(v);save.disabled=false;
     }catch(e){msg.innerHTML=errHTML(e.message)}
     testBtn.disabled=false;
@@ -1060,7 +1083,7 @@ function wireDbForm(st){
       toast(r.seeded?'สลับฐานข้อมูลและใส่ข้อมูลตัวอย่างเรียบร้อยแล้ว':'สลับฐานข้อมูลเรียบร้อยแล้ว');
       for(const k of Object.keys(REF))REF[k]=new Map();
       await loadSettings();render();
-    }catch(err){msg.innerHTML=errHTML(err.message);toast(err.message,'err');save.textContent='💾 บันทึกและสลับฐานข้อมูล';testBtn.disabled=false}
+    }catch(err){msg.innerHTML=errHTML(err.message);toast(err.message,'err');save.textContent='บันทึกและสลับฐานข้อมูล';testBtn.disabled=false}
   });
 }
 
