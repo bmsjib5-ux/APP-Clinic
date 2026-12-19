@@ -42,7 +42,8 @@ img{max-width:100%}
 .fontbtns button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);min-width:2.6rem;min-height:2.4rem;font-weight:800;font-size:.9rem;cursor:pointer}
 
 /* layout */
-.layout{display:grid;grid-template-columns:minmax(230px,max-content) minmax(0,1fr);min-height:calc(100vh - 70px);width:100%}
+body{display:flex;flex-direction:column;min-height:100vh}
+.layout{display:grid;grid-template-columns:minmax(230px,max-content) minmax(0,1fr);flex:1 0 auto;width:100%}
 nav#nav{background:#fff;border-right:1px solid var(--line);padding:.6rem .6rem 1rem;min-width:0}
 nav#nav .navlabel{font-size:.85rem;color:var(--mute);margin:.9rem .5rem .2rem;font-weight:700}
 nav#nav .navgroup:first-child .navlabel{margin-top:.2rem}
@@ -116,7 +117,11 @@ main{padding:1.4rem 1.6rem 4rem;width:100%;max-width:none;min-width:0}
 
 /* toolbar + data table */
 .toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;margin-bottom:1rem}
-.tsearch{display:flex;gap:.5rem;flex:1 1 320px;min-width:0}
+.tsearch{display:flex;gap:.5rem;flex:1 1 260px;min-width:0}
+.toolbar select{max-width:15rem}
+.tablehead{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 .8rem;padding-bottom:.4rem}
+.tablehead h1{border:0;margin:0;padding:0}
+.tablehead+.steps{margin:-.3rem 0 .7rem}
 .tsearch input,.toolbar select{font:inherit;font-size:1rem;padding:.5rem .8rem;border:1px solid var(--line-strong);border-radius:var(--radius);min-height:3rem}
 .tsearch input{flex:1;min-width:0}
 .sortsel{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);font-weight:700}
@@ -127,6 +132,12 @@ table.data thead th{background:#eef2f6;position:sticky;top:0;font-weight:700;col
 .sortbtn{font:inherit;font-weight:800;background:none;border:0;color:var(--pri-d);cursor:pointer;padding:.2rem;text-align:left}
 table.data tbody tr:nth-child(even){background:#f8fafc}
 table.data td.clip{max-width:18rem}
+#tl table.data th,#tl table.data td{padding:.3rem .6rem;vertical-align:middle}
+#tl table.data td.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tl table.data .btn.small{min-height:2.1rem;padding:.15rem .75rem}
+#tl table.data .sortbtn{padding-top:.2rem;padding-bottom:.2rem}
+main:has(#tl .tablewrap){padding-bottom:.8rem}
+#tl .pager{margin-top:.5rem}
 .actions{white-space:nowrap}
 .actions .btn{margin:.1rem}
 .pager{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
@@ -267,7 +278,7 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
   table.data tr{border-bottom:3px solid var(--line);padding:.4rem 0}
   table.data td{border:0;display:flex;gap:.6rem;padding:.3rem .8rem;overflow-wrap:anywhere}
   table.data td::before{content:attr(data-label);font-weight:800;color:var(--mute);min-width:7.5rem;flex-shrink:0}
-  table.data td.clip{max-width:none}
+  table.data td.clip,#tl table.data td.clip{max-width:none;white-space:normal;overflow:visible}
   .actions{white-space:normal;flex-wrap:wrap}
   .rx{grid-template-columns:auto minmax(0,1fr)}
   .rx .btnrow{grid-column:1/-1}
@@ -783,11 +794,23 @@ function addDefaults(t){
   if(t==='visit_charges')return {quantity:1};
   return {};
 }
+let curTable=null;
+function fitRows(){
+  const wrap=$('#tl .tablewrap');if(!wrap||innerWidth<=860)return 0;
+  const rows=[...wrap.querySelectorAll('tbody tr')];if(!rows.length)return 0;
+  const rowH=Math.max(...rows.map(r=>r.offsetHeight)),pager=$('#tl .pager');
+  const used=wrap.getBoundingClientRect().top+scrollY+wrap.querySelector('thead').offsetHeight+(wrap.offsetHeight-wrap.clientHeight)
+    +pager.offsetHeight+parseFloat(getComputedStyle(pager).marginTop)+parseFloat(getComputedStyle($('main')).paddingBottom)+2;
+  return Math.max(3,Math.floor((innerHeight-used)/rowH));
+}
+let fitTimer;
+function refitTable(){clearTimeout(fitTimer);fitTimer=setTimeout(()=>{if(curTable&&$('#tl .tablewrap'))loadTable(curTable)},200)}
+addEventListener('resize',refitTable);
 function renderTableView(m,t){
-  const M=META[t];
+  const M=META[t];curTable=t;
   const st=LS[t]||(LS[t]={q:'',sort:M.sort,order:M.order||'desc',offset:0,limit:15});
   const cols=M.list.map(k=>F[t].find(f=>f.k===k));
-  m.innerHTML=`${SET_PAGES.some(c=>c.go[1].t===t)?BACK_SETTINGS:''}<h1 tabindex="-1">${M.name}</h1>${M.intro?`<p class="steps">${esc(M.intro)}</p>`:''}
+  m.innerHTML=`<div class="tablehead"><h1 tabindex="-1">${M.name}</h1>${SET_PAGES.some(c=>c.go[1].t===t)?'<button type="button" class="btn" data-backset>← กลับไปหน้าตั้งค่า</button>':''}</div>${M.intro?`<p class="steps">${esc(M.intro)}</p>`:''}
   <div class="toolbar">
     <form id="tf" class="tsearch" role="search"><label for="tq" class="sr-only">ค้นหา${M.name}</label>
       <input id="tq" type="search" placeholder="พิมพ์คำค้นหา..." value="${esc(st.q)}"><button class="btn primary" type="submit">ค้นหา</button></form>
@@ -802,7 +825,7 @@ function renderTableView(m,t){
   wireBackSettings(m);
   loadTable(t);
 }
-async function loadTable(t){
+async function loadTable(t,fitted){
   const tl=$('#tl');if(!tl)return;
   const M=META[t],st=LS[t];const cols=M.list.map(k=>F[t].find(f=>f.k===k));
   tl.innerHTML=LOADING;
@@ -820,6 +843,14 @@ async function loadTable(t){
       <td data-label="จัดการ" class="actions"><button type="button" class="btn small" data-e="${r.id}">แก้ไข</button><button type="button" class="btn small danger" data-d="${r.id}">ลบ</button></td></tr>`).join('')}</tbody></table></div>
     <div class="pager"><span>หน้า ${page} จาก ${pages} · ทั้งหมด ${d.total} รายการ</span>
     <span class="btnrow"><button type="button" class="btn" id="pp" ${page<=1?'disabled':''}>← ก่อนหน้า</button><button type="button" class="btn" id="pn" ${page>=pages?'disabled':''}>ถัดไป →</button></span></div>`;
+    tl.querySelectorAll('td.clip').forEach(td=>td.title=td.textContent.trim());
+    const fit=fitRows();
+    if(fit&&fit!==st.limit){
+      const shownAll=d.total<=st.limit&&d.total<=fit;
+      st.offset=Math.floor(st.offset/fit)*fit;st.limit=fit;
+      if(!fitted&&!shownAll)return loadTable(t,true);
+      if(shownAll)$('#tl .pager span').textContent=`หน้า 1 จาก 1 · ทั้งหมด ${d.total} รายการ`;
+    }
     tl.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;if(st.sort===k)st.order=st.order==='asc'?'desc':'asc';else{st.sort=k;st.order='asc'}st.offset=0;$('#ts').value=k;$('#to').textContent=st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย';loadTable(t)});
     tl.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openForm(t,d.rows.find(r=>r.id==b.dataset.e),{},()=>loadTable(t)));
     tl.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const r=d.rows.find(x=>x.id==b.dataset.d);delRow(t,r,rowTitle(t,r),()=>loadTable(t))});
@@ -1094,7 +1125,7 @@ function wireDbForm(st){
 
 /* ---------- font size + init ---------- */
 let fs=20;
-function setFs(n){fs=Math.min(28,Math.max(16,n));document.documentElement.style.fontSize=fs+'px'}
+function setFs(n){fs=Math.min(28,Math.max(16,n));document.documentElement.style.fontSize=fs+'px';if(typeof refitTable==='function')refitTable()}
 $('#fsUp').onclick=()=>setFs(fs+2);$('#fsDown').onclick=()=>setFs(fs-2);
 $('#today').textContent='วันที่ '+thDate(todaySQL());
 buildNav();
