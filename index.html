@@ -296,6 +296,39 @@ main:has(.fit .tablewrap){padding-bottom:.8rem}
 #dbmsg{margin:.4rem 0 1rem}
 .fieldgroup legend{font-weight:800;font-size:1.1rem;color:var(--pri-d);margin-bottom:.6rem;padding:0}
 @media (max-width:900px){.setgrid{grid-template-columns:1fr}.setgrid .preview{position:static}}
+@media (min-width:1101px){
+  main:has(.setgrid),main:has(#dbbody){padding-bottom:.8rem}
+  .setgrid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  .setgrid .preview{position:static}
+  #setf{margin:0;padding:.8rem 1.1rem 0}
+  #setf .fieldgroup{margin-bottom:.2rem}
+  #setf .fgroups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.4rem}
+  #setf .fgroups>.fieldgroup{min-width:0}
+  #setf .fgroups>.fieldgroup:first-child{grid-column:1/-1}
+  #setf .fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem}
+  #setf .fgroups>.fieldgroup:first-child .fgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #setf .fieldgroup legend{margin-bottom:.3rem;font-size:1.05rem}
+  #setf .field{margin-bottom:.55rem}
+  #setf textarea{min-height:3rem}
+  #setf .hint{margin:.1rem 0 0;font-size:.85rem}
+  .setsavebar{position:sticky;bottom:0;background:#fff;padding:.6rem 0 .8rem;border-top:1px solid var(--line)}
+  .setsavebar .btn.big{min-height:3rem;padding:.4rem 1.4rem}
+  .setgrid .preview h2{margin:0 0 .5rem;font-size:1.1rem}
+  #dbbody{margin:0}
+  main:has(#dbbody) .card{margin:0;padding:.9rem 1.2rem}
+  .dbcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:0 1.6rem;align-items:start}
+  .dbcols .dbform{border-top:0;margin-top:0;padding:0 0 0 1.6rem;border-left:1px solid var(--line)}
+  .dbcols .dbform{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1rem;align-content:start}
+  .dbcols .dbform .row2{display:contents}
+  .dbcols .dbform>h3,.dbcols .dbform>.hint,.dbcols .dbform>#dbmsg,.dbcols .dbform>.btnrow,.dbcols .dbform>.field:has(#db_seed){grid-column:1/-1}
+  .dbcols .dbform h3{margin:0 0 .2rem}
+  .dbcols .dbform .hint{margin:.1rem 0 .4rem}
+  .dbcols .dbform .field{margin-bottom:.55rem}
+  .dbcols .dbstat>p:first-child{margin-top:0}
+  .dbcols .dbcounts{margin-bottom:0}
+  .dbcols .dbcounts td{padding:.15rem .8rem .15rem 0}
+  #dbmsg{margin:.3rem 0 .6rem}
+}
 
 /* dialogs */
 dialog{border:0;border-radius:8px;padding:0;width:min(1280px,96vw);max-height:94vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -1096,23 +1129,23 @@ function renderSettingsHub(m){
   m.querySelectorAll('[data-setpage]').forEach(b=>b.onclick=()=>{const c=SET_PAGES[b.dataset.setpage];go(c.go[0],c.go[1])});
   SET_PAGES.forEach(async(c,i)=>{let t;try{t=await c.sum()}catch(e){t=''}const el=document.getElementById('setsum'+i);if(el&&t)el.textContent=t});
 }
-const BACK_SETTINGS='<p><button type="button" class="btn" data-backset>← กลับไปหน้าตั้งค่า</button></p>';
+const setHead=t=>`<div class="tablehead"><h1 tabindex="-1">${t}</h1><button type="button" class="btn" data-backset>← กลับไปหน้าตั้งค่า</button></div>`;
 function wireBackSettings(m){const b=m.querySelector('[data-backset]');if(b)b.onclick=()=>go('settings')}
 
 function renderSettings(m){
   const groups=[...new Set(SET_FIELDS.map(f=>f.g))];
-  m.innerHTML=`${BACK_SETTINGS}<h1 tabindex="-1">ข้อมูลคลินิก</h1>
+  m.innerHTML=`${setHead('ข้อมูลคลินิก')}
   <p class="steps">ข้อมูลในหน้านี้ใช้กับทุกเครื่องในคลินิก กด “บันทึกการตั้งค่า” แล้วจะมีผลทันที</p>
   <div class="setgrid">
-    <form id="setf" class="card" novalidate>
-      ${groups.map(g=>`<fieldset class="fieldgroup"><legend>${esc(g)}</legend>${SET_FIELDS.filter(f=>f.g===g).map(f=>fieldHTML(f,SET[f.k])).join('')}</fieldset>`).join('')}
+    <form id="setf" class="card fitcol" novalidate>
+      <div class="fgroups">${groups.map(g=>`<fieldset class="fieldgroup"><legend>${esc(g)}</legend><div class="fgrid">${SET_FIELDS.filter(f=>f.g===g).map(f=>fieldHTML(f,SET[f.k])).join('')}</div></fieldset>`).join('')}</div>
       <div id="setalert"></div>
-      <div class="btnrow"><button type="submit" class="btn primary big" id="setsave">บันทึกการตั้งค่า</button></div>
+      <div class="btnrow setsavebar"><button type="submit" class="btn primary big" id="setsave">บันทึกการตั้งค่า</button></div>
     </form>
-    <section class="preview" aria-labelledby="prevh"><h2 id="prevh" style="margin-top:0">ตัวอย่างใบเสร็จ</h2><div id="setprev">${previewReceipt(SET)}</div></section>
+    <section class="preview fitcol" aria-labelledby="prevh"><h2 id="prevh" style="margin-top:0">ตัวอย่างใบเสร็จ</h2><div id="setprev">${previewReceipt(SET)}</div></section>
   </div>
 `;
-  wireBackSettings(m);
+  wireBackSettings(m);fitCols();
   const f=$('#setf');
   f.addEventListener('input',()=>{$('#setprev').innerHTML=previewReceipt({...SET,...settingsFromForm(f)})});
   f.addEventListener('submit',async e=>{
@@ -1141,9 +1174,9 @@ function renderSettings(m){
 const DB_TYPES={postgres:{l:'PostgreSQL',port:5432},mysql:{l:'MySQL',port:3306}};
 const TABLE_TH={patients:'ผู้ป่วย',medicines:'รายการยา',visits:'การตรวจ',prescriptions:'รายการสั่งยา',payments:'การชำระเงิน',charge_items:'รายการค่าใช้จ่าย',visit_charges:'ค่าใช้จ่ายของการตรวจ'};
 function renderDbSettings(m){
-  m.innerHTML=`${BACK_SETTINGS}<h1 tabindex="-1">ฐานข้อมูล</h1>
+  m.innerHTML=`${setHead('ฐานข้อมูล')}
   <p class="steps">ฐานข้อมูลที่ทุกเครื่องในคลินิกใช้อยู่ตอนนี้</p>
-  <section class="card" aria-label="ฐานข้อมูล"><div id="dbbody">${LOADING}</div></section>`;
+  <section class="card fitcol" aria-label="ฐานข้อมูล"><div id="dbbody">${LOADING}</div></section>`;
   wireBackSettings(m);
   loadDbSection();
 }
@@ -1152,8 +1185,9 @@ async function loadDbSection(){
   let st;
   try{st=await api('api/system/db')}catch(e){box.innerHTML=`<p>${esc(e.message)}</p>`;return}
   if(!$('#dbbody'))return; // left the page meanwhile
-  box.innerHTML=dbStatusHTML(st)+(st.canEdit?dbFormHTML(st):`<p class="hint">แก้ไขการเชื่อมต่อได้เฉพาะเครื่องที่รันเซิร์ฟเวอร์ โดยเปิดผ่าน http://localhost${location.port?':'+location.port:''}</p>`);
+  box.innerHTML=`<div class="dbcols"><div class="dbstat">${dbStatusHTML(st)}</div>`+(st.canEdit?dbFormHTML(st)+'</div>':`<p class="hint">แก้ไขการเชื่อมต่อได้เฉพาะเครื่องที่รันเซิร์ฟเวอร์ โดยเปิดผ่าน http://localhost${location.port?':'+location.port:''}</p></div>`);
   if(st.canEdit)wireDbForm(st);
+  fitCols();
 }
 function dbStatusHTML(st){
   const kv=(k,v)=>`<div><span>${k}</span><b>${esc(v)}</b></div>`;
