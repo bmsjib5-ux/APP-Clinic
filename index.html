@@ -192,6 +192,16 @@ table.data td.clip{max-width:18rem}
 .setgrid .preview{position:sticky;top:1rem}
 .setgrid .preview .receipt{max-width:100%}
 .fieldgroup{border:0;padding:0;margin:0 0 .4rem}
+.setcards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:1rem}
+.setcard{display:flex;align-items:center;gap:1rem;width:100%;height:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:1.2rem;font:inherit;color:var(--ink);cursor:pointer}
+.setcard:hover{border-color:var(--pri);background:var(--pri-l)}
+.setcard:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.setcard .ic{font-size:2.4rem;line-height:1;flex:none}
+.setcard .tx{flex:1;display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.setcard .tx b{font-size:1.25rem}
+.setcard .d{color:var(--mute);font-size:.98rem}
+.setcard .s{font-weight:700;color:var(--pri-d);font-size:.95rem;overflow-wrap:anywhere}
+.setcard .go{font-size:2rem;color:var(--pri);flex:none}
 .okbox{background:var(--ok-l);border:2px solid var(--ok);color:#0f4d1f;border-radius:var(--radius);padding:1rem;font-weight:700}
 .dbcounts{width:auto;min-width:16rem;border-collapse:collapse;margin:.4rem 0 1rem}
 .dbcounts td{padding:.25rem .8rem .25rem 0;border-bottom:1px solid var(--line)}
@@ -438,13 +448,14 @@ function buildNav(){
   const li=(key,ic,txt,cls='')=>`<li><button type="button" class="navbtn ${cls}" data-nav="${key}"><span class="ic" aria-hidden="true">${ic}</span>${txt}</button></li>`;
   $('#nav').innerHTML=`<div class="navgroup"><div class="navlabel">งานหลัก</div><ul>${NAV_MAIN.map(n=>li(n[0],n[1],n[2],'main')).join('')}</ul></div>
   <div class="navgroup"><div class="navlabel">จัดการข้อมูล</div><ul>${NAV_DATA.map(t=>li('t:'+t,META[t].icon,META[t].name.replace(' (สติ๊กเกอร์ยา)','').replace(' (เวชระเบียน)',''))).join('')}</ul></div>
-  <div class="navgroup"><div class="navlabel">ตั้งค่า</div><ul>${li('settings','⚙️','ข้อมูลคลินิก')}${li('t:medicines',META.medicines.icon,'รายการยา')}${li('t:charge_items',META.charge_items.icon,'รายการค่าใช้จ่าย')}${li('dbsettings','🗄️','ฐานข้อมูล')}</ul></div>`;
+  <div class="navgroup"><div class="navlabel">ระบบ</div><ul>${li('settings','⚙️','ตั้งค่า')}</ul></div>`;
   $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const k=b.dataset.nav;k.startsWith('t:')?go('table',{t:k.slice(2)}):go(k)});
 }
 let view={name:'home',p:{}};
 function go(name,p={}){view={name,p};render(true);window.scrollTo(0,0)}
 async function render(focus=false){
-  const activeKey=view.name==='table'?'t:'+view.p.t:view.name==='patient'?'search':view.name;
+  const inSettings=SET_PAGES.some(c=>c.go[0]===view.name&&(view.name!=='table'||c.go[1].t===view.p.t));
+  const activeKey=inSettings?'settings':view.name==='table'?'t:'+view.p.t:view.name==='patient'?'search':view.name;
   document.querySelectorAll('[data-nav]').forEach(b=>b.dataset.nav===activeKey?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   const m=$('#main');
   try{
@@ -455,7 +466,8 @@ async function render(focus=false){
       case 'sticker':view.p.vid?await renderSticker(m,view.p.vid):await renderPicker(m,'sticker');break;
       case 'bill':view.p.vid?await renderBill(m,view.p.vid):await renderPicker(m,'bill');break;
       case 'table':renderTableView(m,view.p.t);break;
-      case 'settings':renderSettings(m);break;
+      case 'settings':renderSettingsHub(m);break;
+      case 'setclinic':renderSettings(m);break;
       case 'dbsettings':renderDbSettings(m);break;
     }
   }catch(e){m.innerHTML=`<h1 tabindex="-1">เกิดข้อผิดพลาด</h1>${errHTML(e.message)}<p><button class="btn" onclick="render()">ลองใหม่อีกครั้ง</button></p>`}
@@ -746,7 +758,7 @@ function renderTableView(m,t){
   const M=META[t];
   const st=LS[t]||(LS[t]={q:'',sort:M.sort,order:M.order||'desc',offset:0,limit:15});
   const cols=M.list.map(k=>F[t].find(f=>f.k===k));
-  m.innerHTML=`<h1 tabindex="-1">${M.icon} ${M.name}</h1>${M.intro?`<p class="steps">${esc(M.intro)}</p>`:''}
+  m.innerHTML=`${SET_PAGES.some(c=>c.go[1].t===t)?BACK_SETTINGS:''}<h1 tabindex="-1">${M.icon} ${M.name}</h1>${M.intro?`<p class="steps">${esc(M.intro)}</p>`:''}
   <div class="toolbar">
     <form id="tf" class="tsearch" role="search"><label for="tq" class="sr-only">ค้นหา${M.name}</label>
       <input id="tq" type="search" placeholder="พิมพ์คำค้นหา..." value="${esc(st.q)}"><button class="btn primary" type="submit">ค้นหา</button></form>
@@ -758,6 +770,7 @@ function renderTableView(m,t){
   $('#ts').onchange=e=>{st.sort=e.target.value;st.offset=0;loadTable(t)};
   $('#to').onclick=()=>{st.order=st.order==='asc'?'desc':'asc';$('#to').textContent=st.order==='asc'?'⬆ น้อยไปมาก':'⬇ มากไปน้อย';loadTable(t)};
   $('#tadd').onclick=()=>openForm(t,null,addDefaults(t),()=>loadTable(t));
+  wireBackSettings(m);
   loadTable(t);
 }
 async function loadTable(t){
@@ -913,9 +926,33 @@ function previewReceipt(s){
   pay.grand_total=pay.medicine_total+pay.service_total+pay.other_total;
   return receiptHTML(pay,{full_name:'ชื่อผู้ป่วย ตัวอย่าง',hn:'HN-0000'},{},[{name:'พาราเซตามอล 500 มก.',qty:10,unit:'เม็ด',sub:10},{name:'คลอร์เฟนิรามีน 4 มก.',qty:10,unit:'เม็ด',sub:5},{name:'ค่าทำแผล',qty:1,unit:'ครั้ง',sub:100}],s);
 }
+/* ---------- settings: menu cards ---------- */
+const SET_PAGES=[
+  {ic:'⚙️',title:'ข้อมูลคลินิก',desc:'ชื่อคลินิก ที่อยู่ เบอร์โทร แพทย์ผู้ตรวจ ค่าบริการเริ่มต้น และข้อความท้ายใบเสร็จ',go:['setclinic',{}],
+    sum:async()=>SET.clinic_name+(SET.doctor_name?' · '+SET.doctor_name:'')},
+  {ic:'💊',title:'รายการยา',desc:'ชื่อยา ความแรง หน่วย ราคา วิธีใช้มาตรฐาน และจำนวนคงเหลือ',go:['table',{t:'medicines'}],
+    sum:async()=>`มียา ${(await api('api/medicines?limit=1')).total.toLocaleString('th-TH')} รายการ`},
+  {ic:'🧮',title:'รายการค่าใช้จ่าย',desc:'ค่าบริการอื่นที่เก็บจากผู้ป่วย เช่น ค่าทำแผล ค่าฉีดยา ค่าใบรับรองแพทย์',go:['table',{t:'charge_items'}],
+    sum:async()=>{const [a,on]=await Promise.all([api('api/charge_items?limit=1'),api('api/charge_items?limit=1&active=true')]);return `มี ${a.total} รายการ · เปิดใช้ ${on.total} รายการ`}},
+  {ic:'🗄️',title:'ฐานข้อมูล',desc:'ดูว่าระบบใช้ฐานข้อมูลไหนอยู่ และเปลี่ยนการเชื่อมต่อ (เฉพาะเครื่องที่รันเซิร์ฟเวอร์)',go:['dbsettings',{}],
+    sum:async()=>{try{const d=await api('api/system/db');return d.connected?`✔ ${d.version} · ${d.host}:${d.port}/${d.database}`:'✖ เชื่อมต่อไม่ได้'}catch(e){return 'โหมดตัวอย่าง: ข้อมูลเก็บในเบราว์เซอร์นี้'}}}
+];
+function renderSettingsHub(m){
+  m.innerHTML=`<h1 tabindex="-1">⚙️ ตั้งค่า</h1>
+  <p class="steps">เลือกหัวข้อที่ต้องการตั้งค่า</p>
+  <ul class="setcards">${SET_PAGES.map((c,i)=>`<li><button type="button" class="setcard" data-setpage="${i}">
+    <span class="ic" aria-hidden="true">${c.ic}</span>
+    <span class="tx"><b>${esc(c.title)}</b><span class="d">${esc(c.desc)}</span><span class="s" id="setsum${i}">&nbsp;</span></span>
+    <span class="go" aria-hidden="true">›</span></button></li>`).join('')}</ul>`;
+  m.querySelectorAll('[data-setpage]').forEach(b=>b.onclick=()=>{const c=SET_PAGES[b.dataset.setpage];go(c.go[0],c.go[1])});
+  SET_PAGES.forEach(async(c,i)=>{let t;try{t=await c.sum()}catch(e){t=''}const el=document.getElementById('setsum'+i);if(el&&t)el.textContent=t});
+}
+const BACK_SETTINGS='<p><button type="button" class="btn" data-backset>← กลับไปหน้าตั้งค่า</button></p>';
+function wireBackSettings(m){const b=m.querySelector('[data-backset]');if(b)b.onclick=()=>go('settings')}
+
 function renderSettings(m){
   const groups=[...new Set(SET_FIELDS.map(f=>f.g))];
-  m.innerHTML=`<h1 tabindex="-1">⚙️ ข้อมูลคลินิก</h1>
+  m.innerHTML=`${BACK_SETTINGS}<h1 tabindex="-1">⚙️ ข้อมูลคลินิก</h1>
   <p class="steps">ข้อมูลในหน้านี้ใช้กับทุกเครื่องในคลินิก กด “บันทึกการตั้งค่า” แล้วจะมีผลทันที</p>
   <div class="setgrid">
     <form id="setf" class="card" novalidate>
@@ -926,6 +963,7 @@ function renderSettings(m){
     <section class="preview" aria-labelledby="prevh"><h2 id="prevh" style="margin-top:0">ตัวอย่างใบเสร็จ</h2><div id="setprev">${previewReceipt(SET)}</div></section>
   </div>
 `;
+  wireBackSettings(m);
   const f=$('#setf');
   f.addEventListener('input',()=>{$('#setprev').innerHTML=previewReceipt({...SET,...settingsFromForm(f)})});
   f.addEventListener('submit',async e=>{
@@ -954,9 +992,10 @@ function renderSettings(m){
 const DB_TYPES={postgres:{l:'PostgreSQL',port:5432},mysql:{l:'MySQL',port:3306}};
 const TABLE_TH={patients:'ผู้ป่วย',medicines:'รายการยา',visits:'การตรวจ',prescriptions:'รายการสั่งยา',payments:'การชำระเงิน',charge_items:'รายการค่าใช้จ่าย',visit_charges:'ค่าใช้จ่ายของการตรวจ'};
 function renderDbSettings(m){
-  m.innerHTML=`<h1 tabindex="-1">🗄️ ฐานข้อมูล</h1>
+  m.innerHTML=`${BACK_SETTINGS}<h1 tabindex="-1">🗄️ ฐานข้อมูล</h1>
   <p class="steps">ฐานข้อมูลที่ทุกเครื่องในคลินิกใช้อยู่ตอนนี้</p>
   <section class="card" aria-label="ฐานข้อมูล"><div id="dbbody">${LOADING}</div></section>`;
+  wireBackSettings(m);
   loadDbSection();
 }
 async function loadDbSection(){
