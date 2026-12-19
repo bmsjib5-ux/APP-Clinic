@@ -158,6 +158,9 @@ table.data td.clip{max-width:18rem}
 .fit table.data th,.fit table.data td{padding:.3rem .6rem;vertical-align:middle}
 .fit table.data td.clip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fit table.data .btn.small{min-height:2.1rem;padding:.15rem .75rem}
+table.data tbody tr.grp th{background:#e6eef5;color:var(--pri-d);font-weight:800;border-top:2px solid var(--pri);border-bottom:1px solid var(--line-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.data tr.grp .hn{display:inline-block;background:var(--pri-d);color:#fff;border-radius:4px;padding:0 .45rem;margin-right:.35rem;font-size:.88rem}
+table.data tr.grp .grpn{font-weight:600;color:var(--mute);font-size:.85rem;margin-left:.4rem}
 .fit table.data .sortbtn{padding-top:.2rem;padding-bottom:.2rem}
 main:has(.fit .tablewrap){padding-bottom:.8rem}
 .fit .pager{margin-top:.5rem}
@@ -554,6 +557,8 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   table.data,table.data tbody,table.data tr,table.data td{display:block;width:100%}
   table.data tr{border-bottom:3px solid var(--line);padding:.4rem 0}
   table.data td{border:0;display:flex;gap:.6rem;padding:.3rem .8rem;overflow-wrap:anywhere}
+  table.data tr.grp{padding:0;border-bottom:0}
+  table.data tr.grp th{display:block;width:100%;white-space:normal;padding:.45rem .8rem}
   table.data td::before{content:attr(data-label);font-weight:800;color:var(--mute);min-width:7.5rem;flex-shrink:0}
   table.data td.clip,.fit table.data td.clip{max-width:none;white-space:normal;overflow:visible}
   .actions{white-space:normal;flex-wrap:wrap}
@@ -683,7 +688,7 @@ const META={
   patients:{name:'ผู้ป่วย',icon:'user',add:'เพิ่มผู้ป่วย',list:['hn','full_name','gender','phone','drug_allergy','chronic_disease'],sort:'id'},
   medicines:{name:'รายการยา',icon:'pill',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage'],sort:'drug_name',order:'asc'},
   visits:{name:'การตรวจ (เวชระเบียน)',icon:'clipboard',add:'เพิ่มการตรวจ',list:['visit_date','patient_id','diagnosis','service_fee','status'],sort:'visit_date'},
-  prescriptions:{name:'รายการสั่งยา (ฉลากยา)',icon:'list',add:'เพิ่มรายการสั่งยา',list:['visit_id','medicine_id','quantity','usage_instruction','meal_timing','sticker_printed'],sort:'id'},
+  prescriptions:{name:'รายการสั่งยา (ฉลากยา)',icon:'list',add:'เพิ่มรายการสั่งยา',list:['visit_id','medicine_id','quantity','usage_instruction','meal_timing','sticker_printed'],sort:'id',group:'hn'},
   payments:{name:'การชำระเงิน',icon:'receipt',add:'เพิ่มการชำระเงิน',list:['receipt_no','visit_id','medicine_total','service_total','other_total','discount','grand_total','method','paid_at'],sort:'paid_at'},
   charge_items:{name:'รายการค่าใช้จ่าย',icon:'calc',add:'เพิ่มรายการค่าใช้จ่าย',list:['item_name','price','unit','active'],sort:'item_name',order:'asc',
     intro:'รายการที่เก็บเงินจากผู้ป่วยนอกจากค่ายาและค่าแพทย์ เลือกใช้ได้ที่หน้าคิดเงิน รายการที่เลิกใช้ให้ปิดใช้งานแทนการลบ'},
@@ -1140,13 +1145,13 @@ function addDefaults(t){
   return {};
 }
 let curTable=null;
-function fitRows(box,min=3){
+function fitRows(box,min=3,px=false){
   const wrap=box&&box.querySelector('.tablewrap');if(!wrap||innerWidth<=860)return 0;
   const rows=[...wrap.querySelectorAll('tbody tr')];if(!rows.length)return 0;
   const rowH=Math.max(...rows.map(r=>r.offsetHeight)),pager=box.querySelector('.pager');
   const used=wrap.getBoundingClientRect().top+scrollY+wrap.querySelector('thead').offsetHeight+(wrap.offsetHeight-wrap.clientHeight)
     +pager.offsetHeight+parseFloat(getComputedStyle(pager).marginTop)+parseFloat(getComputedStyle($('main')).paddingBottom)+2;
-  return Math.max(min,Math.floor((innerHeight-used)/rowH));
+  return px?innerHeight-used:Math.max(min,Math.floor((innerHeight-used)/rowH));
 }
 let fitTimer;
 function refitTable(){clearTimeout(fitTimer);fitTimer=setTimeout(()=>{if(curTable&&$('#tl .tablewrap'))loadTable(curTable);if($('#queue .tablewrap'))renderQueue(true)},200)}
@@ -1175,25 +1180,47 @@ async function loadTable(t,fitted){
   const M=META[t],st=LS[t];const cols=M.list.map(k=>F[t].find(f=>f.k===k));
   tl.innerHTML=LOADING;
   try{
-    const needs=[...new Set(cols.filter(c=>c.t==='ref').map(c=>c.ref))];
+    const needs=[...new Set([...cols.filter(c=>c.t==='ref').map(c=>c.ref),...(M.group==='hn'?['visits']:[])])];
     const [d]=await Promise.all([api(`api/${t}?`+qs({q:st.q,sort:st.sort,order:st.order,limit:st.limit,offset:st.offset})),needs.length?loadRefs(needs):null]);
     if(!d.rows.length&&st.offset>0){st.offset=0;return loadTable(t)}
     if(!d.rows.length){tl.innerHTML=emptyHTML(st.q?`ไม่พบข้อมูลที่ตรงกับ “${esc(st.q)}”`:`ยังไม่มีข้อมูล${M.name} กดปุ่ม “+ ${M.add}” เพื่อเริ่มต้น`);return}
     const page=Math.floor(st.offset/st.limit)+1,pages=Math.max(1,Math.ceil(d.total/st.limit));
+    // Grouped pages (prescriptions): rows of one patient together under an HN heading,
+    // groups in the order the chosen sort first meets them; within a patient, one visit's rows stay together.
+    let groups=null;
+    if(M.group==='hn'){
+      const pat=r=>{const v=REF.visits.get(Number(r.visit_id));return v?REF.patients.get(Number(v.patient_id)):null};
+      const by=new Map();
+      for(const r of d.rows){const p=pat(r),k=p?'p'+p.id:'v'+r.visit_id;if(!by.has(k))by.set(k,{p,rows:[]});by.get(k).rows.push(r)}
+      for(const g of by.values()){const first=new Map();g.rows.forEach((r,i)=>{if(!first.has(r.visit_id))first.set(r.visit_id,i)});g.rows.sort((a,b)=>first.get(a.visit_id)-first.get(b.visit_id))}
+      groups=[...by.values()];
+    }
+    const rowHTML=r=>`<tr>${cols.map(c=>`<td data-label="${esc(c.l)}" class="${c.t==='number'?'num':'clip'}">${fmtCell(c,r[c.k])}</td>`).join('')}
+      <td data-label="จัดการ" class="actions"><button type="button" class="btn small" data-e="${r.id}">แก้ไข</button><button type="button" class="btn small danger" data-d="${r.id}">ลบ</button></td></tr>`;
+    const bodyHTML=groups?groups.map(g=>`<tr class="grp"><th scope="colgroup" colspan="${cols.length+1}">${g.p?`<span class="hn">HN ${esc(g.p.hn)}</span> ${esc(g.p.full_name)}`:'ไม่พบข้อมูลผู้ป่วย'} <span class="grpn">${g.rows.length} รายการ</span></th></tr>${g.rows.map(rowHTML).join('')}`).join(''):d.rows.map(rowHTML).join('');
     const aria=k=>st.sort===k?(st.order==='asc'?'ascending':'descending'):'none';
     const arrow=k=>st.sort===k?(st.order==='asc'?' ▲':' ▼'):'';
     tl.innerHTML=`<div class="tablewrap"><table class="data"><caption class="sr-only">ตาราง${M.name}</caption>
     <thead><tr>${cols.map(c=>`<th scope="col" class="c-${c.t}" aria-sort="${aria(c.k)}"><button type="button" class="sortbtn" data-sort="${c.k}" title="${esc(c.l)}">${esc(c.l)}${arrow(c.k)}</button></th>`).join('')}<th scope="col" class="c-act">จัดการ</th></tr></thead>
-    <tbody>${d.rows.map(r=>`<tr>${cols.map(c=>`<td data-label="${esc(c.l)}" class="${c.t==='number'?'num':'clip'}">${fmtCell(c,r[c.k])}</td>`).join('')}
-      <td data-label="จัดการ" class="actions"><button type="button" class="btn small" data-e="${r.id}">แก้ไข</button><button type="button" class="btn small danger" data-d="${r.id}">ลบ</button></td></tr>`).join('')}</tbody></table></div>
+    <tbody>${bodyHTML}</tbody></table></div>
     <div class="pager"><span>หน้า ${page} จาก ${pages} · ทั้งหมด ${d.total} รายการ</span>
     <span class="btnrow"><button type="button" class="btn" id="pp" ${page<=1?'disabled':''}>← ก่อนหน้า</button><button type="button" class="btn" id="pn" ${page>=pages?'disabled':''}>ถัดไป →</button></span></div>`;
     tl.querySelectorAll('td.clip').forEach(td=>td.title=td.textContent.trim());
-    const fit=fitRows(tl);
+    // A heading row takes a row's space, so a grouped page holds fewer items:
+    // take as many rows, in server order, as fit together with their patients' headings.
+    let fit=fitRows(tl);
+    if(fit&&groups){
+      const space=fitRows(tl,3,true),trs=[...tl.querySelectorAll('tbody tr')];
+      const rowH=Math.max(...trs.filter(r=>!r.classList.contains('grp')).map(r=>r.offsetHeight)),headH=Math.max(...trs.filter(r=>r.classList.contains('grp')).map(r=>r.offsetHeight));
+      const key=r=>{const v=REF.visits.get(Number(r.visit_id));return v?'p'+v.patient_id:'v'+r.visit_id};
+      const seen=new Set();let used=0,n=0;
+      for(const r of d.rows){const k=key(r),add=rowH+(seen.has(k)?0:headH);if(used+add>space)break;used+=add;seen.add(k);n++}
+      fit=Math.max(3,n<d.rows.length?n:n+Math.floor((space-used)/rowH));
+    }
     if(fit&&fit!==st.limit){
       const shownAll=d.total<=st.limit&&d.total<=fit;
-      st.offset=Math.floor(st.offset/fit)*fit;st.limit=fit;
-      if(!fitted&&!shownAll)return loadTable(t,true);
+      if(!groups)st.offset=Math.floor(st.offset/fit)*fit;st.limit=fit;
+      if((fitted|0)<(groups?2:1)&&!shownAll)return loadTable(t,(fitted|0)+1);
       if(shownAll)$('#tl .pager span').textContent=`หน้า 1 จาก 1 · ทั้งหมด ${d.total} รายการ`;
     }
     tl.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;if(st.sort===k)st.order=st.order==='asc'?'desc':'asc';else{st.sort=k;st.order='asc'}st.offset=0;$('#ts').value=k;$('#to').textContent=st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย';loadTable(t)});
