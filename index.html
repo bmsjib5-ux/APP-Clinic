@@ -216,6 +216,16 @@ body.qdmode{background:#06294a;overflow:hidden}
 #queue th.qh,#queue td.qcell{width:1%;padding-left:.45rem;padding-right:.2rem;text-align:center}
 table.data th.k-queue_no,table.data td.k-queue_no{text-align:center}
 #tl table.data th.k-queue_no{width:4.5rem}
+#tl table.data th.c-count{width:4.4rem}
+#tl table.t-visits th.k-patient_id{width:16%}
+#tl table.t-visits{min-width:1450px} /* many columns: on a narrower screen the table scrolls sideways inside its box */
+#tl table.t-visits :is(th,td).k-queue_no{position:sticky;left:0}#tl table.t-visits :is(th.c-act,td.actions){position:sticky;right:0}
+#tl table.t-visits td:is(.k-queue_no,.actions){background:#fff;z-index:1}#tl table.t-visits th:is(.k-queue_no,.c-act){z-index:3}
+#tl table.t-visits td.actions{box-shadow:-1px 0 0 var(--line)}
+#tl table.t-visits th.k-queue_no{width:3.8rem}#tl table.t-visits th.c-count{width:4rem}
+#tl table.t-visits th.k-visit_date{width:10rem}
+table.data th.c-count,table.data td.k-_rx,table.data td.k-_vc{text-align:center}
+.sortbtn.nosort{cursor:default}
 #queue td.qcell b,.qbox{display:inline-block;min-width:1.9rem;text-align:center;background:var(--pri-l);color:var(--pri-d);border-radius:4px;font-size:1.05rem;font-variant-numeric:tabular-nums}
 button.stbtn{font:inherit;cursor:pointer;padding:0;border:0;background:none;border-radius:4px}
 button.stbtn .badge{cursor:pointer}button.stbtn:hover .badge{filter:brightness(.94)}
@@ -831,8 +841,8 @@ const F={
     {k:'symptoms',l:'อาการสำคัญ (CC)',t:'longtext',r:1,g:'s1',w:2,sl:'CC'},
     {k:'hpi',l:'ประวัติปัจจุบัน (HPI)',t:'longtext',g:'s1',w:2,sl:'HPI'},
     {k:'pmh',l:'ประวัติอดีต (PMH)',t:'longtext',g:'s1',w:2,sl:'PMH'},
-    {k:'nursing_note',l:'บันทึกการพยาบาล',t:'longtext',g:'nurse',hl:1,ph:'พิมพ์ได้เลย เช่น นน 60, สส 150, T 37.2, BP 120/80, P 80, RR 20 แล้วช่องซักประวัติจะเติมให้เอง'},
-    {k:'physical_exam',l:'การตรวจร่างกาย (PE)',t:'longtext',g:'doc',ph:'ใส่สัญญาณชีพในนี้ได้ เช่น BP 130/85, P 88 ช่องซักประวัติจะเติมให้เอง'},
+    {k:'nursing_note',l:'บันทึกการพยาบาล',tl:'บันทึกพยาบาล',t:'longtext',g:'nurse',hl:1,ph:'พิมพ์ได้เลย เช่น นน 60, สส 150, T 37.2, BP 120/80, P 80, RR 20 แล้วช่องซักประวัติจะเติมให้เอง'},
+    {k:'physical_exam',l:'การตรวจร่างกาย (PE)',tl:'ตรวจร่างกาย',t:'longtext',g:'doc',ph:'ใส่สัญญาณชีพในนี้ได้ เช่น BP 130/85, P 88 ช่องซักประวัติจะเติมให้เอง'},
     {k:'diagnosis',l:'การวินิจฉัย',t:'text',g:'s2',dr:1},
     {k:'service_fee',tl:'ค่าแพทย์',l:'ค่าบริการแพทย์ (บาท)',fl:'ค่าแพทย์ (บาท)',t:'number',g:'s2',dr:1,sl:'ค่าแพทย์'},
     {k:'status',l:'สถานะ',t:'select',o:STATUSES,r:1,g:'s2'},
@@ -875,8 +885,10 @@ const F={
 const META={
   patients:{name:'ผู้ป่วย',title:'ทะเบียนผู้ป่วย',icon:'user',add:'เพิ่มผู้ป่วย',list:['hn','full_name','gender','phone','drug_allergy','chronic_disease'],sort:'id'},
   medicines:{name:'รายการยา',icon:'pill',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage'],sort:'drug_name',order:'asc'},
-  visits:{name:'การตรวจ (เวชระเบียน)',title:'ห้องตรวจ',icon:'clipboard',add:'เพิ่มการตรวจ',list:['queue_no','visit_date','patient_id','diagnosis','service_fee','status'],sort:'visit_date',
-    shown:[{k:'queue_no',l:'คิว',tl:'คิว',t:'integer'}]}, // queue_no is given by the server: listed, never in the form
+  visits:{name:'การตรวจ (เวชระเบียน)',title:'ห้องตรวจ',icon:'clipboard',add:'เพิ่มการตรวจ',list:['queue_no','visit_date','patient_id','nursing_note','physical_exam','diagnosis','_rx','_vc','service_fee','_total','status'],sort:'visit_date',
+    // queue_no is given by the server: listed, never in the form; _ columns are worked out from other tables (calc: no sorting)
+    shown:[{k:'queue_no',l:'คิว',tl:'คิว',t:'integer'},{k:'_rx',l:'จำนวนยา (รายการ)',tl:'ยา',t:'count',calc:1},{k:'_vc',l:'จำนวนค่าใช้จ่าย (รายการ)',tl:'ค่าใช้จ่าย',t:'count',calc:1},
+      {k:'_total',l:'ราคารวม (บาท)',tl:'ราคารวม',t:'number',calc:1}]}, // queue_no is given by the server: listed, never in the form
   prescriptions:{name:'รายการสั่งยา (ฉลากยา)',icon:'list',add:'เพิ่มรายการสั่งยา',list:['visit_id','medicine_id','quantity','usage_instruction','meal_timing','sticker_printed'],sort:'id',group:'hn'},
   payments:{name:'การชำระเงิน',icon:'receipt',add:'เพิ่มการชำระเงิน',list:['receipt_no','visit_id','medicine_total','service_total','other_total','discount','grand_total','method','paid_at'],sort:'paid_at'},
   charge_items:{name:'รายการค่าใช้จ่าย',icon:'calc',add:'เพิ่มรายการค่าใช้จ่าย',list:['item_name','price','unit','active'],sort:'item_name',order:'asc',
@@ -943,6 +955,19 @@ function refText(t,id){
   const p=REF.patients.get(Number(r.patient_id));
   return `${thDT(r.visit_date)} · ${p?p.full_name:'ผู้ป่วย #'+r.patient_id} · ${r.diagnosis||''}`;
 }
+// exam room list: how many drugs and other charges each visit has, and what it comes to
+async function addVisitTotals(rows){
+  const ids=rows.map(r=>r.id).join(','),get=(t,x={})=>api(`api/${t}?`+qs({visit_id_in:ids,limit:1000,...x})).then(d=>d.rows);
+  const [rx,vc,pay]=await Promise.all([get('prescriptions'),get('visit_charges'),get('payments',{sort:'paid_at',order:'desc'}),loadRefs(['medicines'])]);
+  for(const r of rows){
+    const mine=a=>a.filter(x=>Number(x.visit_id)===Number(r.id));
+    const myRx=mine(rx),myVc=mine(vc),paid=mine(pay)[0];
+    r._rx=myRx.length;r._vc=myVc.length;
+    r._total=paid?Number(paid.grand_total||0)
+      :myRx.reduce((a,x)=>a+Number(x.quantity||0)*Number((REF.medicines.get(Number(x.medicine_id))||{}).price_per_unit||0),0)
+       +myVc.reduce((a,x)=>a+Number(x.quantity||0)*Number(x.unit_price||0),0)+Number(r.service_fee||0);
+  }
+}
 function fmtCell(f,v){
   if(f.t==='bool')return v?`<span class="badge bp">${esc(f.yes||'ใช่')}</span>`:`<span class="badge bn">${esc(f.no||'ไม่ใช่')}</span>`;
   if(v==null||v==='')return '-';
@@ -953,6 +978,7 @@ function fmtCell(f,v){
   if(f.k==='status')return f.o===APPT_ST?apptBadge(v):badge(v);
   if(f.k==='queue_no')return `<b class="qbox">${esc(v)}</b>`; // same look as the home queue
   if(f.t==='time')return esc(String(v).slice(0,5))+' น.';
+  if(f.t==='count')return Number(v)?esc(v):'-';
   if(f.k==='drug_allergy')return `<span class="allergy-tag">${ico('alert')} ${esc(v)}</span>`;
   return esc(v);
 }
@@ -1437,7 +1463,7 @@ function renderTableView(m,t){
   <div class="toolbar">
     <form id="tf" class="tsearch" role="search"><label for="tq" class="sr-only">ค้นหา${M.title||M.name}</label>
       <input id="tq" type="search" placeholder="พิมพ์คำค้นหา..." value="${esc(st.q)}"><button class="btn primary" type="submit">ค้นหา</button></form>
-    <label class="sortsel">เรียงตาม<select id="ts">${[{k:'id',l:'ลำดับที่บันทึก'},...cols].map(c=>`<option value="${c.k}" ${c.k===st.sort?'selected':''}>${esc(c.l)}</option>`).join('')}</select></label>
+    <label class="sortsel">เรียงตาม<select id="ts">${[{k:'id',l:'ลำดับที่บันทึก'},...cols.filter(c=>!c.calc)].map(c=>`<option value="${c.k}" ${c.k===st.sort?'selected':''}>${esc(c.l)}</option>`).join('')}</select></label>
     <button type="button" class="btn" id="to">${st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย'}</button>
     <button type="button" class="btn success" id="tadd">+ ${M.add}</button>
   </div><div id="tl" class="fit" aria-live="polite"></div>`;
@@ -1460,6 +1486,7 @@ async function loadTable(t){
     if(extra===null){tl.innerHTML=emptyHTML(noneMsg);return}
     const [d,paidV]=await Promise.all([api(`api/${t}?`+qs({q:st.q,sort:st.sort,order:st.order,limit:st.limit,offset:st.offset,...extra})),PAID_LOCK[t]?paidVisitIds().catch(()=>new Set()):null,needs.length?loadRefs(needs):null]);
     const isPaid=r=>!!paidV&&paidV.has(Number(r.visit_id));
+    if(t==='visits'&&d.rows.length)await addVisitTotals(d.rows);
     if(!d.rows.length&&st.offset>0){st.offset=0;return loadTable(t)}
     if(!d.rows.length&&M.date&&rangeOn('t:'+t)){tl.innerHTML=emptyHTML(noneMsg);return}
     if(!d.rows.length){tl.innerHTML=emptyHTML(st.q?`ไม่พบข้อมูลที่ตรงกับ “${esc(st.q)}”`:`ยังไม่มีข้อมูล${M.name} กดปุ่ม “+ ${M.add}” เพื่อเริ่มต้น`);return}
@@ -1480,7 +1507,7 @@ async function loadTable(t){
     const aria=k=>st.sort===k?(st.order==='asc'?'ascending':'descending'):'none';
     const arrow=k=>st.sort===k?(st.order==='asc'?' ▲':' ▼'):'';
     tl.innerHTML=`<div class="tablewrap"><table class="data t-${t}"><caption class="sr-only">ตาราง${M.title||M.name}</caption>
-    <thead><tr>${cols.map(c=>`<th scope="col" class="c-${c.t} k-${c.k}" aria-sort="${aria(c.k)}"><button type="button" class="sortbtn" data-sort="${c.k}" title="${esc(c.l)}">${esc(c.tl||c.l)}${arrow(c.k)}</button></th>`).join('')}<th scope="col" class="c-act">จัดการ</th></tr></thead>
+    <thead><tr>${cols.map(c=>`${c.calc?`<th scope="col" class="c-${c.t} k-${c.k}" title="${esc(c.l)}"><span class="sortbtn nosort">${esc(c.tl||c.l)}</span></th>`:`<th scope="col" class="c-${c.t} k-${c.k}" aria-sort="${aria(c.k)}"><button type="button" class="sortbtn" data-sort="${c.k}" title="${esc(c.l)}">${esc(c.tl||c.l)}${arrow(c.k)}</button></th>`}`).join('')}<th scope="col" class="c-act">จัดการ</th></tr></thead>
     <tbody>${bodyHTML}</tbody></table></div>
     <div class="pager"><span>หน้า ${page} จาก ${pages} · ทั้งหมด ${d.total} รายการ</span>
     <span class="btnrow"><button type="button" class="btn" id="pp" ${page<=1?'disabled':''}>← ก่อนหน้า</button><button type="button" class="btn" id="pn" ${page>=pages?'disabled':''}>ถัดไป →</button></span></div>`;
