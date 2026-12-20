@@ -132,6 +132,11 @@
           "required": true
         },
         {
+          "name": "queue_no",
+          "label": "คิว",
+          "type": "integer"
+        },
+        {
           "name": "symptoms",
           "label": "อาการสำคัญ (CC)",
           "type": "longtext",

@@ -73,6 +73,7 @@ async function ensureTables(db, schema) {
   }
   if (schema.has('appointments') && schema.has('visits')) await moveVisitAppointments(db);
   if (schema.has('patients')) await migrateHnFormat(db);
+  if (schema.has('visits') && schema.get('visits').columns.has('queue_no')) await backfillQueueNos(db);
 }
 
 // Puts the sample data in only when every table is empty, all in one
@@ -94,6 +95,32 @@ async function moveVisitAppointments(db) {
     await db.query(`UPDATE ${q('visits')} SET ${q('appt_date')} = NULL WHERE ${q('id')} = ?`, [v.id]);
   }
   return rows.length;
+}
+
+// Queue number: the visit's place among that day's visits (1, 2, 3...), given once when it is saved.
+async function nextQueueNo(db, visitDate) {
+  const day = String(visitDate || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const q = db.quote;
+  const { rows } = await db.query(`SELECT MAX(${q('queue_no')}) AS n FROM ${q('visits')} WHERE ${q('visit_date')} LIKE ?`, [day + '%']);
+  return Number(rows[0].n || 0) + 1;
+}
+// Visits saved before queue numbers existed get them by arrival time within their day.
+async function backfillQueueNos(db) {
+  const q = db.quote;
+  const { rows } = await db.query(`SELECT ${q('id')}, ${q('visit_date')}, ${q('queue_no')} FROM ${q('visits')} ORDER BY ${q('visit_date')}, ${q('id')}`);
+  if (!rows.some(r => r.queue_no == null)) return 0;
+  const top = new Map();
+  for (const r of rows) if (r.queue_no != null) { const d = String(r.visit_date).slice(0, 10); top.set(d, Math.max(top.get(d) || 0, Number(r.queue_no))); }
+  let n = 0;
+  for (const r of rows) {
+    if (r.queue_no != null) continue;
+    const d = String(r.visit_date).slice(0, 10), next = (top.get(d) || 0) + 1;
+    top.set(d, next);
+    await db.query(`UPDATE ${q('visits')} SET ${q('queue_no')} = ? WHERE ${q('id')} = ?`, [next, r.id]);
+    n++;
+  }
+  return n;
 }
 
 async function seedIfEmpty(db, schema, data) {
@@ -333,6 +360,7 @@ async function checkPaidLock(db, table, before, after) {
 async function create(db, schema, table, body) {
   const t = tableOf(schema, table);
   if (table === 'patients' && body && (body.hn == null || String(body.hn).trim() === '')) body = { ...body, hn: await nextHn(db) };
+  if (table === 'visits' && body && body.queue_no == null && t.columns.has('queue_no')) body = { ...body, queue_no: await nextQueueNo(db, body.visit_date) };
   const { cols, vals } = pickColumns(db, t, body);
   checkRequired(t, cols, vals);
   const row = Object.fromEntries(cols.map((c, i) => [c, vals[i]]));
@@ -387,4 +415,4 @@ async function run(db, sql, vals) {
   }
 }
 
-module.exports = { nextHn, hnPrefix, ApiError, ensureTables, seedIfEmpty, syncIdCounters, createTableSql, list, get, create, update, remove, toDb, fromDb };
+module.exports = { nextQueueNo, nextHn, hnPrefix, ApiError, ensureTables, seedIfEmpty, syncIdCounters, createTableSql, list, get, create, update, remove, toDb, fromDb };

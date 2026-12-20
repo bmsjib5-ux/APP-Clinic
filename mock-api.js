@@ -25,6 +25,14 @@
     for (const name of window.ClinicSampleData.TABLE_ORDER) {
       if (!Array.isArray(db[name])) { db[name] = name === 'visit_charges' ? [] : fresh[name]; added = true; }
     }
+    // visits saved before queue numbers existed: number them by arrival time within the day, as the server does
+    if ((db.visits || []).some(v => v.queue_no == null)) {
+      const top = {};
+      db.visits.forEach(v => { if (v.queue_no != null) { const d = String(v.visit_date).slice(0, 10); top[d] = Math.max(top[d] || 0, +v.queue_no); } });
+      [...db.visits].sort((a, b) => String(a.visit_date).localeCompare(String(b.visit_date)) || a.id - b.id)
+        .forEach(v => { if (v.queue_no == null) { const d = String(v.visit_date).slice(0, 10); v.queue_no = top[d] = (top[d] || 0) + 1; } });
+      added = true;
+    }
     if (added) save();
     return db;
   }
@@ -103,6 +111,10 @@
         const pre = String((new Date().getFullYear() + 543) % 100).padStart(2, '0') + '-';
         const top = rows.map(r => /^\d{2}-(\d{5,})$/.exec(String(r.hn || ''))).filter(Boolean).reduce((m, x) => Math.max(m, +x[1]), 0);
         body = Object.assign({}, body, { hn: pre + String(top + 1).padStart(5, '0') });
+      }
+      if (table === 'visits' && body && body.queue_no == null) { // next queue number of that day
+        const d = String(body.visit_date || '').slice(0, 10);
+        body = Object.assign({}, body, { queue_no: rows.filter(r => String(r.visit_date).slice(0, 10) === d).reduce((m, r) => Math.max(m, +r.queue_no || 0), 0) + 1 });
       }
       if (table === 'patients' && rows.some(r => String(r.hn) === String(body.hn))) return json(409, { error: 'เลข HN นี้มีผู้ป่วยใช้แล้ว', code: 'DUPLICATE' });
       if (dupOf(body || {})) return json(409, DUP);

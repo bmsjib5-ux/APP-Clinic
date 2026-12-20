@@ -367,6 +367,26 @@ test('visits: drugs handed over is its own status; status_in lists the unpaid on
   assert.equal(unpaid.data.total, 2);
 });
 
+test('visits: each gets the day\'s next queue number', async () => {
+  const day = '2031-03-0' + (1 + Math.floor(Math.random() * 8)); // a day no other row uses
+  const p = await call('POST', 'api/patients', { full_name: 'ทดสอบ คิว', gender: 'หญิง' });
+  created.push(['patients', p.data.id]);
+  const first = await repo.nextQueueNo(db, day + ' 08:00:00');
+  const qs = [];
+  for (const t of ['08:00:00', '08:10:00', '08:20:00']) {
+    const v = await call('POST', 'api/visits', { patient_id: p.data.id, visit_date: `${day} ${t}`, symptoms: 'ไข้', status: 'รอตรวจ' });
+    created.push(['visits', v.data.id]); qs.push(v.data.queue_no);
+  }
+  assert.deepEqual(qs, [first, first + 1, first + 2]);
+  // another day starts again at 1 (if nothing else is there)
+  const other = await call('POST', 'api/visits', { patient_id: p.data.id, visit_date: '2031-04-30 09:00:00', symptoms: 'ไข้', status: 'รอตรวจ' });
+  created.push(['visits', other.data.id]);
+  assert.equal(other.data.queue_no, await repo.nextQueueNo(db, '2031-04-30') - 1);
+  // editing the visit keeps its number
+  const ed = await call('PUT', `api/visits/${other.data.id}`, { symptoms: 'ไอ' });
+  assert.equal(ed.data.queue_no, other.data.queue_no);
+});
+
 test('ensureTables adds a column the schema gained after the table was made', async () => {
   const name = 'zz_migrate_test';
   const t = (cols) => new Map([[name, { name, pk: 'id', columns: new Map(cols.map(c => [c, { name: c, type: 'text' }])) }]]);

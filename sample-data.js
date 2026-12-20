@@ -132,6 +132,10 @@
       };
     });
     visits.forEach(v => { delete v._daysAgo; });
+    // queue number: arrival order within the day
+    const perDay = {};
+    [...visits].sort((a, b) => String(a.visit_date).localeCompare(String(b.visit_date)) || a.id - b.id)
+      .forEach(v => { const d = v.visit_date.slice(0, 10); v.queue_no = perDay[d] = (perDay[d] || 0) + 1; });
 
     const charge_items = [
       ['ค่าทำแผล', 100, 'ครั้ง'],

@@ -145,6 +145,11 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
 .b1{background:#dbeafe;color:#0b3d77}
 .b2{background:var(--ok-l);color:var(--ok)}
 .bd{background:#e6f4f1;color:#0f5c52}
+.qno{display:inline-block;background:var(--pri-d);color:#fff;border-radius:4px;padding:0 .45rem;font-weight:700;font-size:.85em;white-space:nowrap;vertical-align:.1em;font-variant-numeric:tabular-nums}
+@media (max-width:1500px){#queue table.data th,#queue table.data td{padding-left:.45rem;padding-right:.45rem}}
+@media (min-width:861px) and (max-width:1400px){#queue .qn{display:none}} /* narrow: "07:30" and "⚠ เพนิซิลลิน" (full text in the tooltip) */
+#queue th.qh,#queue td.qcell{width:1%;padding-left:.45rem;padding-right:.2rem;text-align:center}
+#queue td.qcell b{display:inline-block;min-width:1.9rem;text-align:center;background:var(--pri-l);color:var(--pri-d);border-radius:4px;font-size:1.05rem;font-variant-numeric:tabular-nums}
 button.stbtn{font:inherit;cursor:pointer;padding:0;border:0;background:none;border-radius:4px}
 button.stbtn .badge{cursor:pointer}button.stbtn:hover .badge{filter:brightness(.94)}
 button.stbtn .badge::after{content:" ⇄";font-weight:700}
@@ -803,7 +808,8 @@ const F={
 const META={
   patients:{name:'ผู้ป่วย',icon:'user',add:'เพิ่มผู้ป่วย',list:['hn','full_name','gender','phone','drug_allergy','chronic_disease'],sort:'id'},
   medicines:{name:'รายการยา',icon:'pill',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage'],sort:'drug_name',order:'asc'},
-  visits:{name:'การตรวจ (เวชระเบียน)',icon:'clipboard',add:'เพิ่มการตรวจ',list:['visit_date','patient_id','diagnosis','service_fee','status'],sort:'visit_date'},
+  visits:{name:'การตรวจ (เวชระเบียน)',icon:'clipboard',add:'เพิ่มการตรวจ',list:['visit_date','queue_no','patient_id','diagnosis','service_fee','status'],sort:'visit_date',
+    shown:[{k:'queue_no',l:'คิว',tl:'คิว',t:'integer'}]}, // queue_no is given by the server: listed, never in the form
   prescriptions:{name:'รายการสั่งยา (ฉลากยา)',icon:'list',add:'เพิ่มรายการสั่งยา',list:['visit_id','medicine_id','quantity','usage_instruction','meal_timing','sticker_printed'],sort:'id',group:'hn'},
   payments:{name:'การชำระเงิน',icon:'receipt',add:'เพิ่มการชำระเงิน',list:['receipt_no','visit_id','medicine_total','service_total','other_total','discount','grand_total','method','paid_at'],sort:'paid_at'},
   charge_items:{name:'รายการค่าใช้จ่าย',icon:'calc',add:'เพิ่มรายการค่าใช้จ่าย',list:['item_name','price','unit','active'],sort:'item_name',order:'asc',
@@ -827,7 +833,7 @@ function todaySQL(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMon
 function nowSQL(){const d=new Date();return `${todaySQL()} ${pad(d.getHours())}:${pad(d.getMinutes())}:00`}
 function genReceipt(){const d=new Date();return `RC${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`}
 function thDate(s){if(!s)return '-';const [y,m,d]=String(s).slice(0,10).split('-');if(!m)return esc(s);return `${+d} ${TH_M[+m-1]} ${+y+543}`}
-function qTime(s){if(!s)return '-';s=String(s);const t=s.length>10?s.slice(11,16)+' น.':'';if(s.slice(0,10)===todaySQL())return t||'วันนี้';const [y,m,d]=s.slice(0,10).split('-');return `${+d} ${TH_M[+m-1]} ${t}`}
+function qTime(s){if(!s)return '-';s=String(s);const t=s.length>10?s.slice(11,16)+'<span class="qn"> น.</span>':'';if(s.slice(0,10)===todaySQL())return t||'วันนี้';const [y,m,d]=s.slice(0,10).split('-');return `${+d} ${TH_M[+m-1]} ${t}`}
 function thDT(s){if(!s)return '-';s=String(s);return thDate(s)+(s.length>10?` เวลา ${s.slice(11,16)} น.`:'')}
 const money=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 function ageOf(bd){if(!bd)return '';const b=new Date(bd+'T00:00:00');if(isNaN(b))return '';const n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a+' ปี'}
@@ -835,6 +841,9 @@ function qs(o){return Object.entries(o).filter(([,v])=>v!==''&&v!=null).map(([k,
 const LOADING='<div class="loading" role="status"><span class="spinner" aria-hidden="true"></span> กำลังโหลดข้อมูล กรุณารอสักครู่...</div>';
 const emptyHTML=msg=>`<div class="empty"><p>${msg}</p></div>`;
 const errHTML=msg=>`<div class="errorbox" role="alert">${ico('alert')}<span>${esc(msg)}</span></div>`;
+const colOf=(t,k)=>F[t].find(f=>f.k===k)||(META[t].shown||[]).find(f=>f.k===k);
+// the day's queue number, e.g. "คิว 5"
+const qNo=v=>v&&v.queue_no!=null&&v.queue_no!==''?`<span class="qno" title="คิวที่ ${esc(v.queue_no)} ของวัน${v.visit_date?' '+thDate(v.visit_date):''}">คิว ${esc(v.queue_no)}</span>`:'';
 function apptBadge(s){return `<span class="badge ${({'นัดไว้':'b1','มาตามนัด':'b2','ไม่มาตามนัด':'bx'})[s]||'bn'}">${esc(s||'-')}</span>`}
 function badge(s){return `<span class="badge ${({[ST_WAIT]:'b0',[ST_RX]:'b1',[ST_DISP]:'bd',[ST_PAID]:'b2'})[s]||'bn'}">${esc(s||'-')}</span>`}
 
@@ -927,10 +936,10 @@ function renderQueue(refit){
   const pages=Math.max(1,Math.ceil(rows.length/H.size));H.page=Math.min(H.page,pages-1);
   const shown=rows.slice(H.page*H.size,(H.page+1)*H.size);
   q.innerHTML=`<div class="tablewrap"><table class="data"><caption class="sr-only">ผู้ป่วยที่รอดำเนินการ เรียงตามเวลาที่มาตรวจ</caption>
-    <thead><tr><th scope="col">เวลาที่มา</th><th scope="col">เลข HN</th><th scope="col">ชื่อ-นามสกุล</th><th scope="col">การวินิจฉัย</th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th></tr></thead><tbody>
+    <thead><tr><th scope="col" class="qh">คิว</th><th scope="col">เวลามา</th><th scope="col">เลข HN</th><th scope="col">ชื่อ-นามสกุล</th><th scope="col">การวินิจฉัย</th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th></tr></thead><tbody>
     ${shown.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};const waitDoc=v.status===STATUSES[0];
-      return `<tr><td data-label="เวลาที่มา" class="nm" title="${esc(thDT(v.visit_date))}">${qTime(v.visit_date)}</td><td data-label="เลข HN" class="nm">${esc(p.hn||'-')}</td>
-      <td data-label="ชื่อ-นามสกุล" class="nm">${esc(p.full_name||'-')}${p.drug_allergy?` <span class="allergy-tag">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}</td>
+      return `<tr><td data-label="คิว" class="nm qcell">${v.queue_no!=null?`<b>${esc(v.queue_no)}</b>`:'-'}</td><td data-label="เวลาที่มา" class="nm" title="${esc(thDT(v.visit_date))}">${qTime(v.visit_date)}</td><td data-label="เลข HN" class="nm">${esc(p.hn||'-')}</td>
+      <td data-label="ชื่อ-นามสกุล" class="nm">${esc(p.full_name||'-')}${p.drug_allergy?` <span class="allergy-tag" title="แพ้ยา: ${esc(p.drug_allergy)}">${ico('alert')} <span class="qn">แพ้ยา: </span>${esc(p.drug_allergy)}</span>`:''}</td>
       <td data-label="การวินิจฉัย" class="clip">${esc(v.diagnosis||'-')}</td><td data-label="สถานะ" class="nm">${badge(v.status)}</td>
       <td data-label="ดำเนินการ" class="actions">${waitDoc?`<button type="button" class="btn small" data-qp="${v.patient_id}">เปิดเวชระเบียน</button>`
         :`<button type="button" class="btn small" data-qs="${v.id}">ฉลากยา</button><button type="button" class="btn small primary" data-qb="${v.id}">คิดเงิน</button>`}</td></tr>`}).join('')}
@@ -1008,7 +1017,7 @@ async function doSearch(){
 function allergyBox(p){return p.drug_allergy?`<div class="allergy-box" role="note">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</div>`:`<div class="allergy-box none">${ico('check')} ไม่มีประวัติแพ้ยา</div>`}
 function patientBanner(p,v,toggle){
   return `<section class="card" aria-label="ข้อมูลผู้ป่วย">
-    <div class="pname">${esc(p.full_name)}</div>
+    <div class="pname">${qNo(v)} ${esc(p.full_name)}</div>
     <div class="pmeta">HN ${esc(p.hn)} · ${esc(p.gender||'')}${p.birth_date?' · อายุ '+ageOf(p.birth_date):''}${p.phone?' · โทร '+esc(p.phone):''}</div>
     ${v?`<div class="pmeta">ตรวจเมื่อ ${thDT(v.visit_date)} · วินิจฉัย: <b>${esc(v.diagnosis||'-')}</b> · ${toggle&&(v.status===ST_RX||v.status===ST_DISP)
       ?`<button type="button" class="stbtn" id="stdisp" aria-pressed="${v.status===ST_DISP}" title="กดเพื่อเปลี่ยนเป็น “${v.status===ST_RX?ST_DISP:ST_RX}”">${badge(v.status)}</button>`:badge(v.status)}</div>`:''}
@@ -1075,12 +1084,13 @@ async function renderPicker(m,mode){
   <div id="pl">${LOADING}</div>`;
   m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{pickStatus[mode]=b.dataset.s;render()});
   wireRange(m,'pick:'+mode,()=>render());
+  const R=getRange('pick:'+mode),oneDay=!!R.from&&R.from===R.to; // one day: queue order
   try{
-    const [d]=await Promise.all([api('api/visits?'+qs({...(st==='ทั้งหมด'?{}:st==='รอชำระเงิน'?{status_in:UNPAID}:{status:st}),sort:'visit_date',order:'desc',limit:40,...rangeParams('pick:'+mode,'visit_date',1)})),loadRefs(['patients'])]);
+    const [d]=await Promise.all([api('api/visits?'+qs({...(st==='ทั้งหมด'?{}:st==='รอชำระเงิน'?{status_in:UNPAID}:{status:st}),sort:'visit_date',order:oneDay?'asc':'desc',limit:40,...rangeParams('pick:'+mode,'visit_date',1)})),loadRefs(['patients'])]);
     const pl=$('#pl');
     if(!d.rows.length){pl.innerHTML=emptyHTML(`ไม่มีผู้ป่วย${st==='ทั้งหมด'?'':`ในสถานะ “${esc(st)}”`} ช่วง ${rangeText('pick:'+mode)}`);return}
     pl.innerHTML=`<ul class="cards">${d.rows.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};return `<li><button type="button" class="vrow" data-v="${v.id}">
-      <span class="pname">${esc(p.full_name||'ผู้ป่วย #'+v.patient_id)} ${badge(v.status)}</span>
+      <span class="pname">${qNo(v)} ${esc(p.full_name||'ผู้ป่วย #'+v.patient_id)} ${badge(v.status)}</span>
       <span class="pmeta">HN ${esc(p.hn||'-')} · ${thDT(v.visit_date)} · วินิจฉัย: ${esc(v.diagnosis||'-')}</span>
       ${p.drug_allergy?`<span class="allergy-tag">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}</button></li>`}).join('')}</ul>
       ${d.total>d.rows.length?`<p>แสดง ${d.rows.length} จาก ${d.total} รายการล่าสุด</p>`:''}`;
@@ -1351,7 +1361,7 @@ addEventListener('resize',refitTable);
 function renderTableView(m,t){
   const M=META[t];curTable=t;
   const st=LS[t]||(LS[t]={q:'',sort:M.sort,order:M.order||'desc',offset:0,limit:15});
-  const cols=M.list.map(k=>F[t].find(f=>f.k===k));
+  const cols=M.list.map(k=>colOf(t,k));
   m.innerHTML=`<div class="tablehead"><h1 tabindex="-1">${M.name}</h1>${M.date?rangeHTML('t:'+t,M.date.future):''}${SET_PAGES.some(c=>c.go[1].t===t)?'<button type="button" class="btn" data-backset>← กลับไปหน้าตั้งค่า</button>':''}</div>${M.intro?`<p class="steps">${esc(M.intro)}</p>`:''}
   <div class="toolbar">
     <form id="tf" class="tsearch" role="search"><label for="tq" class="sr-only">ค้นหา${M.name}</label>
@@ -1370,7 +1380,7 @@ function renderTableView(m,t){
 }
 async function loadTable(t,fitted){
   const tl=$('#tl');if(!tl)return;
-  const M=META[t],st=LS[t];const cols=M.list.map(k=>F[t].find(f=>f.k===k));
+  const M=META[t],st=LS[t];const cols=M.list.map(k=>colOf(t,k));
   tl.innerHTML=LOADING;
   try{
     const needs=[...new Set([...cols.filter(c=>c.t==='ref').map(c=>c.ref),...(M.group==='hn'?['visits']:[])])];
@@ -1857,7 +1867,7 @@ async function openForm(t,row,defs={},after){
     }catch(e){autoHn=null}
   }
   formCtx={t,row,after,appt,autoHn};
-  $('#fdlgTitle').textContent=(row?'แก้ไข':'เพิ่ม')+META[t].name;
+  $('#fdlgTitle').textContent=(row?'แก้ไข':'เพิ่ม')+META[t].name+(t==='visits'&&row&&row.queue_no!=null?` · คิว ${row.queue_no}`:'');
   $('#falert').innerHTML='';
   const ff=$('#ffields');ff.classList.toggle('vform',t==='visits');ff.classList.toggle('has3',t==='visits'&&!!row);
   ff.innerHTML=t==='visits'?visitFormHTML(vals,!!row):fields.map(f=>fieldHTML(f,vals[f.k])).join('');
