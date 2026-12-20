@@ -352,6 +352,21 @@ test('HN: a new patient without one gets YY-NNNNN, the run carrying on across ye
   assert.equal((await call('PUT', `api/patients/${b.data.id}`, { hn: a.data.hn })).status, 409);
 });
 
+test('visits: drugs handed over is its own status; status_in lists the unpaid ones', async () => {
+  const p = await call('POST', 'api/patients', { full_name: 'ทดสอบ จ่ายยา', gender: 'ชาย' });
+  created.push(['patients', p.data.id]);
+  const ids = [];
+  for (const st of ['ตรวจแล้ว รอจ่ายยา', 'ตรวจแล้ว จ่ายยาแล้ว', 'รอตรวจ']) {
+    const v = await call('POST', 'api/visits', { patient_id: p.data.id, visit_date: '2026-12-19 10:00:00', symptoms: 'ไข้', diagnosis: 'ไข้หวัด', status: st });
+    assert.equal(v.status, 201);
+    created.push(['visits', v.data.id]); ids.push(v.data.id);
+  }
+  const put = await call('PUT', `api/visits/${ids[0]}`, { status: 'ตรวจแล้ว จ่ายยาแล้ว' });
+  assert.equal(put.data.status, 'ตรวจแล้ว จ่ายยาแล้ว');
+  const unpaid = await call('GET', `api/visits?patient_id=${p.data.id}&status_in=${encodeURIComponent('ตรวจแล้ว รอจ่ายยา,ตรวจแล้ว จ่ายยาแล้ว')}`);
+  assert.equal(unpaid.data.total, 2);
+});
+
 test('ensureTables adds a column the schema gained after the table was made', async () => {
   const name = 'zz_migrate_test';
   const t = (cols) => new Map([[name, { name, pk: 'id', columns: new Map(cols.map(c => [c, { name: c, type: 'text' }])) }]]);

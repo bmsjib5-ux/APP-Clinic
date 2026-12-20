@@ -144,6 +144,10 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
 .b0{background:var(--warn-l);color:var(--warn)}
 .b1{background:#dbeafe;color:#0b3d77}
 .b2{background:var(--ok-l);color:var(--ok)}
+.bd{background:#e6f4f1;color:#0f5c52}
+button.stbtn{font:inherit;cursor:pointer;padding:0;border:0;background:none;border-radius:4px}
+button.stbtn .badge{cursor:pointer}button.stbtn:hover .badge{filter:brightness(.94)}
+button.stbtn .badge::after{content:" ⇄";font-weight:700}
 .bp{background:var(--ok-l);color:var(--ok)}
 .bn{background:#eef1f4;color:#3c4752}
 .bx{background:var(--bad-l);color:var(--bad)}
@@ -717,7 +721,10 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 <script src="mock-api.js"></script>
 <script>
 'use strict';
-const STATUSES=['รอตรวจ','ตรวจแล้ว รอจ่ายยา','ชำระเงินแล้ว'];
+// the visit's way through the clinic; DISPENSED is set on the label page once the drugs are handed over
+const STATUSES=['รอตรวจ','ตรวจแล้ว รอจ่ายยา','ตรวจแล้ว จ่ายยาแล้ว','ชำระเงินแล้ว'];
+const [ST_WAIT,ST_RX,ST_DISP,ST_PAID]=STATUSES;
+const UNPAID=[ST_RX,ST_DISP].join(','); // seen by the doctor, not yet paid
 const APPT_ST=['นัดไว้','มาตามนัด','ไม่มาตามนัด','ยกเลิก'];
 const METHODS=['เงินสด','โอนเงิน / พร้อมเพย์','บัตรเครดิต'];
 const F={
@@ -829,7 +836,7 @@ const LOADING='<div class="loading" role="status"><span class="spinner" aria-hid
 const emptyHTML=msg=>`<div class="empty"><p>${msg}</p></div>`;
 const errHTML=msg=>`<div class="errorbox" role="alert">${ico('alert')}<span>${esc(msg)}</span></div>`;
 function apptBadge(s){return `<span class="badge ${({'นัดไว้':'b1','มาตามนัด':'b2','ไม่มาตามนัด':'bx'})[s]||'bn'}">${esc(s||'-')}</span>`}
-function badge(s){const i=STATUSES.indexOf(s);return `<span class="badge b${i<0?'n':i}">${esc(s||'-')}</span>`}
+function badge(s){return `<span class="badge ${({[ST_WAIT]:'b0',[ST_RX]:'b1',[ST_DISP]:'bd',[ST_PAID]:'b2'})[s]||'bn'}">${esc(s||'-')}</span>`}
 
 async function api(path,opt={}){
   const init={method:opt.method||'GET',headers:{'Accept':'application/json'}};
@@ -947,15 +954,15 @@ async function renderHome(m){
   try{
     const c=q=>api('api/'+q).then(d=>d.total??0);
     const VR=rangeParams('home','visit_date',1),day=getRange('home').q==='today'?'วันนี้':rangeOn('home')?'ในช่วงนี้':'ทั้งหมด';
-    const [p,w0,w1,pay,ap]=await Promise.all([c('patients?limit=1'),c('visits?'+qs({status:'รอตรวจ',limit:1,...VR})),c('visits?'+qs({status:'ตรวจแล้ว รอจ่ายยา',limit:1,...VR})),
+    const [p,w0,w1,pay,ap]=await Promise.all([c('patients?limit=1'),c('visits?'+qs({status:ST_WAIT,limit:1,...VR})),c('visits?'+qs({status_in:UNPAID,limit:1,...VR})),
       c('payments?'+qs({limit:1,...rangeParams('home','paid_at',1)})),c('appointments?'+qs({status:APPT_ST[0],limit:1,...rangeParams('home','appt_date')}))]);
     const st=(n,l,hl)=>`<div class="stat${hl?' hl':''}"><div class="l">${l}</div><div class="n">${Number(n).toLocaleString('th-TH')}</div></div>`;
     $('#stats').innerHTML=`<div class="stats">${st(w0,'รอตรวจ',1)}${st(w1,'รอจ่ายยา/ชำระเงิน',1)}${st(ap,'นัด'+day)}${st(pay,'ใบเสร็จ'+day)}${st(p,'ผู้ป่วยทั้งหมด')}</div>`;
   }catch(e){$('#stats').innerHTML=errHTML(e.message)}
   try{
     const VR=rangeParams('home','visit_date',1);
-    const [a,b,all0,all1]=await Promise.all([...[STATUSES[0],STATUSES[1]].map(s=>api('api/visits?'+qs({status:s,limit:100,sort:'visit_date',order:'asc',...VR}))),
-      ...[STATUSES[0],STATUSES[1]].map(s=>api('api/visits?'+qs({status:s,limit:1})))]);
+    const [a,b,all0,all1]=await Promise.all([...[{status:ST_WAIT},{status_in:UNPAID}].map(s=>api('api/visits?'+qs({...s,limit:100,sort:'visit_date',order:'asc',...VR}))),
+      ...[{status:ST_WAIT},{status_in:UNPAID}].map(s=>api('api/visits?'+qs({...s,limit:1})))]);
     await loadRefs(['patients']);
     const rows=[...a.rows,...b.rows].sort((x,y)=>String(x.visit_date).localeCompare(String(y.visit_date)));
     // pending patients from other days must not vanish quietly
@@ -999,11 +1006,12 @@ async function doSearch(){
 
 /* ---------- patient record ---------- */
 function allergyBox(p){return p.drug_allergy?`<div class="allergy-box" role="note">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</div>`:`<div class="allergy-box none">${ico('check')} ไม่มีประวัติแพ้ยา</div>`}
-function patientBanner(p,v){
+function patientBanner(p,v,toggle){
   return `<section class="card" aria-label="ข้อมูลผู้ป่วย">
     <div class="pname">${esc(p.full_name)}</div>
     <div class="pmeta">HN ${esc(p.hn)} · ${esc(p.gender||'')}${p.birth_date?' · อายุ '+ageOf(p.birth_date):''}${p.phone?' · โทร '+esc(p.phone):''}</div>
-    ${v?`<div class="pmeta">ตรวจเมื่อ ${thDT(v.visit_date)} · วินิจฉัย: <b>${esc(v.diagnosis||'-')}</b> · ${badge(v.status)}</div>`:''}
+    ${v?`<div class="pmeta">ตรวจเมื่อ ${thDT(v.visit_date)} · วินิจฉัย: <b>${esc(v.diagnosis||'-')}</b> · ${toggle&&(v.status===ST_RX||v.status===ST_DISP)
+      ?`<button type="button" class="stbtn" id="stdisp" aria-pressed="${v.status===ST_DISP}" title="กดเพื่อเปลี่ยนเป็น “${v.status===ST_RX?ST_DISP:ST_RX}”">${badge(v.status)}</button>`:badge(v.status)}</div>`:''}
     ${allergyBox(p)}</section>`;
 }
 // "BP 120/80 · T 37.0 · P 80 · RR 20 · BW 60 กก. · BMI 22.5"; old visits keep their free text.
@@ -1056,18 +1064,19 @@ async function renderPatient(m,id){
 }
 
 /* ---------- visit picker (sticker / bill) ---------- */
-const pickStatus={sticker:'ตรวจแล้ว รอจ่ายยา',bill:'ตรวจแล้ว รอจ่ายยา'};
+const pickStatus={sticker:ST_RX,bill:'รอชำระเงิน'};
+const PICK_CHIPS={sticker:[...STATUSES,'ทั้งหมด'],bill:['รอชำระเงิน',...STATUSES,'ทั้งหมด']}; // รอชำระเงิน = drugs handed over or not
 async function renderPicker(m,mode){
   const title=mode==='sticker'?'พิมพ์ฉลากยา':'คิดเงิน';
   const st=pickStatus[mode];
   m.innerHTML=`<div class="pagetop"><div class="tablehead"><h1 tabindex="-1">${title}</h1>${rangeHTML('pick:'+mode)}</div>
   <p class="steps">ขั้นที่ 1: เลือกผู้ป่วยที่ต้องการ${mode==='sticker'?'จ่ายยา':'คิดเงิน'}</p>
-  <div class="chips" role="group" aria-label="กรองตามสถานะ">${[...STATUSES,'ทั้งหมด'].map(s=>`<button type="button" class="chip" aria-pressed="${s===st}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+  <div class="chips" role="group" aria-label="กรองตามสถานะ">${PICK_CHIPS[mode].map(s=>`<button type="button" class="chip" aria-pressed="${s===st}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
   <div id="pl">${LOADING}</div>`;
   m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{pickStatus[mode]=b.dataset.s;render()});
   wireRange(m,'pick:'+mode,()=>render());
   try{
-    const [d]=await Promise.all([api('api/visits?'+qs({status:st==='ทั้งหมด'?'':st,sort:'visit_date',order:'desc',limit:40,...rangeParams('pick:'+mode,'visit_date',1)})),loadRefs(['patients'])]);
+    const [d]=await Promise.all([api('api/visits?'+qs({...(st==='ทั้งหมด'?{}:st==='รอชำระเงิน'?{status_in:UNPAID}:{status:st}),sort:'visit_date',order:'desc',limit:40,...rangeParams('pick:'+mode,'visit_date',1)})),loadRefs(['patients'])]);
     const pl=$('#pl');
     if(!d.rows.length){pl.innerHTML=emptyHTML(`ไม่มีผู้ป่วย${st==='ทั้งหมด'?'':`ในสถานะ “${esc(st)}”`} ช่วง ${rangeText('pick:'+mode)}`);return}
     pl.innerHTML=`<ul class="cards">${d.rows.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};return `<li><button type="button" class="vrow" data-v="${v.id}">
@@ -1100,7 +1109,7 @@ async function renderSticker(m,vid){
   ${rows.length?`<button type="button" class="btn primary" id="prt">พิมพ์ฉลากที่เลือก</button>`:''}
   <button type="button" class="btn" id="tobill">ไปคิดเงิน →</button><button type="button" class="btn" id="back">← เลือกผู้ป่วยคนอื่น</button></div></div>
   <p class="steps">ขั้นที่ 2: ตรวจรายการยา เลือกรายการที่จะพิมพ์ แล้วกด “พิมพ์ฉลาก”</p>
-  <div class="twocol"><div class="colmain">${patientBanner(p,v)}
+  <div class="twocol"><div class="colmain">${patientBanner(p,v,true)}
   ${rows.length?`<ul class="rxlist fitcol">${rows.map(r=>{const md=REF.medicines.get(Number(r.medicine_id))||{};return `<li class="rx">
     <input type="checkbox" id="ck${r.id}" data-ck="${r.id}" ${r.sticker_printed?'':'checked'} aria-label="เลือกพิมพ์ฉลาก ${esc(md.drug_name||'')}">
     <label for="ck${r.id}"><span class="rxname">${esc(md.drug_name||'ยา #'+r.medicine_id)} ${esc(md.strength||'')}</span> · จำนวน <b>${esc(r.quantity)} ${esc(md.unit||'')}</b><br>
@@ -1113,6 +1122,12 @@ async function renderSticker(m,vid){
   fitCols();
   $('#back').onclick=()=>go('sticker');
   $('#tobill').onclick=()=>go('bill',{vid});
+  const sd=$('#stdisp');
+  if(sd)sd.onclick=async()=>{ // drugs handed over (or undo a wrong click); a paid visit is not offered
+    const to=v.status===ST_RX?ST_DISP:ST_RX;sd.disabled=true;
+    try{await api('api/visits/'+encodeURIComponent(vid),{method:'PUT',body:{status:to}});toast(`เปลี่ยนสถานะเป็น “${to}” แล้ว`);render()}
+    catch(e){toast(e.message,'err');sd.disabled=false}
+  };
   $('#addrx').onclick=()=>openForm('prescriptions',null,{visit_id:Number(vid),sticker_printed:false,meal_timing:'หลังอาหาร'},()=>render());
   m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openForm('prescriptions',rows.find(r=>r.id==b.dataset.e),{},()=>render()));
   m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>x.id==b.dataset.d);delRow('prescriptions',r,refText('medicines',r.medicine_id))});
