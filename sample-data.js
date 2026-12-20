@@ -69,6 +69,12 @@
       ['ผื่นนูนคันทั่วตัว หลังทานอาหารทะเล 2 ชั่วโมง ไม่หอบ', 'ผื่นลมพิษทั่วตัว ไม่มีปากบวม', ''],
       ['แสบร้อนกลางอก จุกเสียดหลังอาหาร 2 สัปดาห์', 'กดเจ็บเล็กน้อยใต้ลิ้นปี่', '']
     ];
+    // the follow-up date the note names ("นัด 1 เดือน", "1 สัปดาห์"), counted from the visit day
+    const apptOf = (daysAgo, note) => {
+      const m = /(\d+)\s*(สัปดาห์|เดือน)/.exec(note || ''); if (!m) return null;
+      const d = day(daysAgo); if (m[2] === 'สัปดาห์') d.setDate(d.getDate() + 7 * m[1]); else d.setMonth(d.getMonth() + Number(m[1]));
+      return ymd(d);
+    };
     const chronic = id => patients.find(p => p.id === id).chronic_disease || 'ปฏิเสธโรคประจำตัว';
     const screening = (i, pid) => ({ weight: body[pid][0], height: body[pid][1], hpi: notes[i][0], physical_exam: notes[i][1], nursing_note: notes[i][2], pmh: chronic(pid) });
     // [patient_id, daysAgo, hh, mm, symptoms, vitals, diagnosis, fee, status, note]
@@ -86,7 +92,7 @@
       [1, 30, 9, 0, 'ตรวจติดตามความดัน', 'BP 146/90, P 82', 'ความดันโลหิตสูง', 200, P, 'นัด 1 เดือน'],
       [7, 45, 16, 30, 'ผื่นคัน ลมพิษ หลังทานอาหารทะเล', 'BP 116/72, T 36.9', 'ลมพิษเฉียบพลัน', 150, P, ''],
       [3, 60, 13, 45, 'ปวดท้องใต้ลิ้นปี่ แสบร้อนกลางอก', 'BP 122/80, T 36.8', 'กรดไหลย้อน', 150, P, 'งดกาแฟ อาหารเผ็ด']
-    ].map((r, i) => ({ id: i + 1, patient_id: r[0], visit_date: dt(r[1], r[2], r[3]), symptoms: r[4], diagnosis: r[8] === W ? null : r[6], service_fee: r[7], status: r[8], note: r[9], _daysAgo: r[1], ...vitals(r[5]), ...screening(i, r[0]) }));
+    ].map((r, i) => ({ id: i + 1, patient_id: r[0], visit_date: dt(r[1], r[2], r[3]), symptoms: r[4], diagnosis: r[8] === W ? null : r[6], service_fee: r[7], status: r[8], note: r[9], appt_date: apptOf(r[1], r[9]), _daysAgo: r[1], ...vitals(r[5]), ...screening(i, r[0]) }));
 
     const AF = 'หลังอาหาร', BF = 'ก่อนอาหาร', PRN = 'เมื่อมีอาการ', EXT = 'ใช้ภายนอก';
     // [visit_id, medicine_id, quantity, meal_timing, printed]

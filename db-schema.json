@@ -165,8 +165,13 @@
         },
         {
           "name": "note",
-          "label": "หมายเหตุ / นัดครั้งถัดไป",
+          "label": "เหตุที่นัด / การปฏิบัติตัว",
           "type": "longtext"
+        },
+        {
+          "name": "appt_date",
+          "label": "วันที่นัดครั้งถัดไป",
+          "type": "date"
         },
         {
           "name": "weight",

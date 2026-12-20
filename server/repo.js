@@ -238,11 +238,42 @@ async function checkUnique(db, table, row, selfId) {
   if (rows.length) throw new ApiError(409, u.msg, 'DUPLICATE');
 }
 
+// Once a visit is paid its receipt is final: its charges (drugs, other charges, the doctor's fee)
+// cannot be added, changed or removed. Label fields such as usage text stay editable.
+const PAID_LOCK = {
+  prescriptions: ['visit_id', 'medicine_id', 'quantity'],
+  visit_charges: ['visit_id', 'charge_item_id', 'quantity', 'unit_price'],
+  visits: ['service_fee']
+};
+const PAID_MSG = 'การตรวจนี้ชำระเงินและออกใบเสร็จแล้ว จึงเพิ่ม แก้ไข หรือลบค่าใช้จ่ายไม่ได้';
+async function isPaid(db, visitId) {
+  if (visitId == null || visitId === '') return false;
+  const q = db.quote;
+  const { rows } = await db.query(`SELECT ${q('id')} FROM ${q('payments')} WHERE ${q('visit_id')} = ? LIMIT 1`, [Number(visitId)]);
+  return rows.length > 0;
+}
+const sameValue = (a, b) => {
+  const empty = v => v == null || v === '';
+  if (empty(a) || empty(b)) return empty(a) && empty(b);
+  return (Number.isFinite(+a) && Number.isFinite(+b)) ? +a === +b : String(a) === String(b);
+};
+async function checkPaidLock(db, table, before, after) {
+  const cols = PAID_LOCK[table];
+  if (!cols) return;
+  if (before && after && cols.every(c => !(c in after) || sameValue(before[c], after[c]))) return; // nothing that costs money changes
+  const visits = table === 'visits' ? [before && before.id] : [before && before.visit_id, after && after.visit_id];
+  for (const v of new Set(visits.filter(x => x != null && x !== '').map(Number))) {
+    if (await isPaid(db, v)) throw new ApiError(409, PAID_MSG, 'PAID');
+  }
+}
+
 async function create(db, schema, table, body) {
   const t = tableOf(schema, table);
   const { cols, vals } = pickColumns(db, t, body);
   checkRequired(t, cols, vals);
-  await checkUnique(db, table, Object.fromEntries(cols.map((c, i) => [c, vals[i]])));
+  const row = Object.fromEntries(cols.map((c, i) => [c, vals[i]]));
+  await checkUnique(db, table, row);
+  await checkPaidLock(db, table, null, row);
   const q = db.quote;
   const sql = `INSERT INTO ${q(table)} (${cols.map(q).join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`;
   const res = await run(db, db.dialect === 'pg' ? sql + ` RETURNING ${q('id')}` : sql, vals);
@@ -257,6 +288,7 @@ async function update(db, schema, table, id, body) {
   for (const [i, k] of cols.entries()) {
     if (t.columns.get(k).required && (vals[i] === null || vals[i] === '')) throw new ApiError(400, `กรุณากรอก "${k}"`, 'REQUIRED');
   }
+  await checkPaidLock(db, table, before, Object.fromEntries(cols.map((c, i) => [c, vals[i]])));
   if (UNIQUE[table] && UNIQUE[table].cols.some(c => cols.includes(c))) {
     await checkUnique(db, table, Object.assign({}, before, Object.fromEntries(cols.map((c, i) => [c, vals[i]]))), id);
   }
@@ -268,7 +300,8 @@ async function update(db, schema, table, id, body) {
 }
 
 async function remove(db, schema, table, id) {
-  await get(db, schema, table, id);
+  const before = await get(db, schema, table, id);
+  if (table !== 'visits') await checkPaidLock(db, table, before, null); // a paid visit itself is kept by its receipt row
   await run(db, `DELETE FROM ${db.quote(table)} WHERE ${db.quote('id')} = ?`, [Number(id)]);
   return { ok: true };
 }

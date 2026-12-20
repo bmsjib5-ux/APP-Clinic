@@ -407,7 +407,20 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
 .vsec2 .vgrid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1.15fr);align-items:end}
 .lgnote{font-size:.8rem;font-weight:600;color:var(--mute)}
 .vgrid .w2{grid-column:span 2}
-.vsec2 .vgrid .w2{grid-column:1/-1}
+/* appointment beside PMH: count + unit gives the date; the reason / self-care below */
+.vappt{display:flex;flex-direction:column;min-width:0}
+.vappt .appthead{display:flex;align-items:baseline;gap:.5rem;min-width:0}
+.vappt .appthead .lbl{flex:none}
+.vappt .apptday{margin-left:auto;font-size:.82rem;font-weight:700;color:var(--pri-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vappt .apptday.warn{color:var(--bad)}
+.vappt .apptrow{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .35rem;min-width:0}
+.vappt .apptin{display:flex;align-items:center;gap:.3rem;flex:none}
+.vappt #f_appt_n{width:3.8rem;padding-left:.45rem;padding-right:.2rem}
+.vappt #f_appt_u{width:auto;padding-right:1.6rem}
+.vappt #f_appt_date{flex:1 1 9rem;min-width:0;padding-left:.45rem;padding-right:.3rem}
+.vappt>.field{margin:.2rem 0 0}
+.vappt .err:empty{display:none}
+.vappt .apptrow input,.vappt .apptrow select{min-height:2.6rem}
 #fdlg:has(#ffields.vform){max-height:98vh}
 #fdlg:has(#ffields.vform) .dlg-body{padding-top:.5rem}
 #fdlg:has(#ffields.vform) .dlg-foot{padding:.45rem 1.3rem}
@@ -446,6 +459,9 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 .rxsum dt{color:var(--mute)}.rxsum dd{margin:0;text-align:right;font-weight:700}
 .rxsum .rxtot{font-size:1.05rem;color:var(--pri-d);font-weight:800;border-top:1px solid var(--line);padding-top:.2rem}
 .rxlock{margin:0;font-weight:700;color:var(--ok,#2f6a2c);font-size:.9rem}
+.paidnote{display:flex;gap:.5rem;align-items:flex-start;margin:0 0 .8rem;padding:.6rem .8rem;border:1px solid var(--warn);background:var(--warn-l);color:var(--warn);border-radius:var(--radius);font-weight:700}
+.paidnote svg{flex:none;margin-top:.15rem}
+#ffields input[readonly]{background:#eef1f4;color:var(--mute)}
 .vrxmsg{margin:.2rem 0 .2rem;font-size:.85rem;font-weight:600;color:var(--ok,#2f6a2c);min-height:1.1em}
 .vrxmsg.bad{color:var(--danger,#b42318)}
 .vrxmsg.idle{color:var(--mute);font-weight:400}
@@ -471,9 +487,11 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 #fdlg:has(#ffields.vform) #ffields{flex:1 1 auto;min-height:0}
 @media (min-width:1101px){
   .vright .vsec1{flex:1 1 auto;display:flex;flex-direction:column}
-  .vsec1 .vgrid{flex:1 1 auto;grid-template-rows:auto auto auto minmax(3.5rem,1fr) minmax(3.5rem,1fr)}
+  .vsec1 .vgrid{flex:1 1 auto;grid-template-rows:auto auto auto minmax(3.5rem,1fr) minmax(7rem,auto)}
   .vsec1 .vgrid>.field.wide{display:flex;flex-direction:column}
   .vsec1 .vgrid>.field.wide textarea{flex:1 1 0;height:0!important;min-height:2.7rem}
+  .vappt>.field{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+  .vappt>.field textarea{flex:1 1 0;height:0!important;min-height:2.2rem}
 }
 @media (max-width:1100px){#ffields.vform{grid-template-columns:1fr}.vright{order:-1}.vcol{margin-bottom:.6rem}.vnote,.vnote .field,.vnote textarea{flex:none}.vnote textarea{height:7rem}}
 @media (min-width:1101px) and (max-height:860px){
@@ -499,19 +517,37 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   .vsec1 .vgrid>.field:not(.w2) input,.vsec1 #f_bmi{padding-left:.4rem;padding-right:.3rem;font-size:.92rem}
   .vsec1 #f_bmi{font-size:.8rem;line-height:1.15}
   .vsec1 .vgrid>.field:not(.w2)>label,.vsec1 .vgrid>.field:not(.w2) .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}
+  #ffields:not(.has3) .vsec1 .vgrid{grid-template-rows:auto auto minmax(3rem,1fr) auto}
+  #ffields:not(.has3) .vsec1 .vgrid>.vappt{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"head note" "row note" "err note";column-gap:.9rem;align-items:start}
+  #ffields:not(.has3) .vappt .appthead{grid-area:head}
+  #ffields:not(.has3) .vappt .apptrow{grid-area:row;flex-wrap:nowrap}
+  #ffields:not(.has3) .vappt>.err{grid-area:err}
+  #ffields:not(.has3) .vappt #f_appt_date{flex:none;width:10.5rem}
+  #ffields:not(.has3) .vappt>.field{grid-area:note;margin:0}
+  #ffields:not(.has3) .vappt>.field textarea{height:2.6rem!important;min-height:2.6rem;flex:none}
   #ffields:not(.has3) .lshort{display:inline}
   #ffields:not(.has3) .lfull{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #ffields:not(.has3) .field.wide .lshort{display:none}
+  #ffields:not(.has3) .field.wide .lfull{position:static;width:auto;height:auto;overflow:visible;clip:auto}
   #ffields.vform .vright textarea{height:3rem}
   .setcard .d{display:none}
   /* phrase chips keep to two rows and scroll inside, so the note box keeps its room */
   .vnote textarea{min-height:3.6rem!important}
   .vnote .qp{flex:none;max-height:4.6rem;overflow-y:auto;align-content:flex-start}
 }
-/* very short (a 1366x768 laptop's browser is about 1366x657): diagnosis, fee, status and note on one row */
+/* very short (a 1366x768 laptop's browser is about 1366x657): the appointment on one line */
 @media (min-width:1101px) and (max-height:700px){
-  #ffields:not(.has3) .vsec2 .vgrid{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.5fr)}
-  #ffields:not(.has3) .vsec2 .vgrid>.w2{grid-column:auto}
-  #ffields:not(.has3) .vsec2 #f_note{height:2.5rem;min-height:2.5rem}
+  #ffields:not(.has3) .vsec1 .vgrid>.vappt{grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"head row note";align-items:center}
+  #ffields:not(.has3) .vappt .appthead{flex-direction:column;align-items:flex-start;gap:0}
+  #ffields:not(.has3) .vappt .apptday{margin-left:0;font-size:.7rem;line-height:1.1;white-space:normal;max-width:6.6rem}
+  #ffields:not(.has3) .vappt .appthead .lbl{font-size:.8rem}
+  #ffields:not(.has3) .vappt .apptpre{display:none}
+  #ffields:not(.has3) .vappt .apptrow input,#ffields:not(.has3) .vappt .apptrow select{font-size:.85rem}
+  #ffields:not(.has3) .vappt #f_appt_n{width:2.7rem;padding-left:.35rem}
+  #ffields:not(.has3) .vappt #f_appt_u{padding-left:.35rem;padding-right:1.2rem}
+  #ffields:not(.has3) .vappt #f_appt_date{width:7.7rem;padding-left:.35rem;padding-right:.15rem}
+  #ffields:not(.has3) .vappt>.field>label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #ffields:not(.has3) .vappt>.field textarea{height:2.5rem!important;min-height:2.5rem}
   #ffields.vform .field>label,#ffields.vform .field .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 /* 1101-1499px wide, or wider but short (1536x730 = a 1920 laptop at 125%), with section 3:
@@ -519,9 +555,22 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 @media (min-width:1101px) and (max-width:1499px),(min-width:1500px) and (max-height:860px){
   #ffields.vform.has3{grid-template-columns:minmax(0,.72fr) minmax(0,1.18fr) minmax(0,1fr);gap:0 .7rem}
   #ffields.has3 .vsec{padding-left:.65rem;padding-right:.65rem}
-  #ffields.has3 .vsec1 .vgrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto auto minmax(2.6rem,1fr) minmax(2.6rem,1fr);gap:0 .5rem}
-  #ffields.has3 .vsec1 .vgrid>.field,#ffields.has3 .vsec1 .vgrid>.field:has(#f_bmi),#ffields.has3 .vsec1 .vgrid>.field:has(#f_bp){grid-column:auto}
-  #ffields.has3 .vsec1 .vgrid>.field.w2,#ffields.has3 .vsec1 .vgrid>.field:nth-child(1),#ffields.has3 .vsec1 .vgrid>.field:nth-child(2){grid-column:span 2}
+  #ffields.has3 .vsec1 .vgrid{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto auto minmax(2.6rem,1fr) auto;gap:0 .5rem}
+  #ffields.has3 .vsec1 .vgrid>.field,#ffields.has3 .vsec1 .vgrid>.field:has(#f_bmi),#ffields.has3 .vsec1 .vgrid>.field:has(#f_bp){grid-column:span 3}
+  #ffields.has3 .vsec1 .vgrid>.field.w2{grid-column:span 4}
+  #ffields.has3 .vsec1 .vgrid>.field.w2:nth-child(-n+2){grid-column:span 6}
+  #ffields.has3 .vsec1 .vgrid>.field.w2.vappt{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"head note" "row note" "err note";column-gap:.6rem;align-items:start}
+  #ffields.has3 .vappt .appthead{grid-area:head}
+  #ffields.has3 .vappt .apptrow{grid-area:row;flex-wrap:nowrap}
+  #ffields.has3 .vappt>.err{grid-area:err}
+  #ffields.has3 .vappt .apptpre{display:none}
+  #ffields.has3 .vappt .apptrow input,#ffields.has3 .vappt .apptrow select{font-size:.85rem}
+  #ffields.has3 .vappt #f_appt_n{width:2.7rem;padding-left:.35rem}
+  #ffields.has3 .vappt #f_appt_date{flex:none;width:7.7rem;padding-left:.35rem;padding-right:.15rem}
+  #ffields.has3 .vappt #f_appt_u{padding-left:.35rem;padding-right:1.2rem}
+  #ffields.has3 .vappt>.field{grid-area:note;margin:0}
+  #ffields.has3 .vappt>.field>label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}
+  #ffields.has3 .vappt>.field textarea{height:2.5rem!important;min-height:2.5rem;flex:none}
   #ffields.has3 .vsec legend{font-size:.95rem}
   #ffields.has3 .vnote legend{font-size:1.05rem}
   #ffields.has3 .lgnote{font-size:.72rem}
@@ -543,7 +592,6 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   #ffields.has3 .vsec2 .lgnote{display:none}
   #ffields.has3 .vsec2 .vgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr) minmax(0,1.1fr)}
   #ffields.has3 .vsec2 .field>label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}
-  #ffields.has3 .vsec2 #f_note{height:2.6rem}
   #ffields.has3 .rxwrap{min-height:3.5rem}
   #ffields.has3 .rxadd select,#ffields.has3 .rxadd input,#ffields.has3 .rxadd .btn.small{min-height:2.1rem}
   #ffields.has3 .vrxmsg{margin:.1rem 0}
@@ -672,22 +720,23 @@ const F={
   // s1 = ซักประวัติ, s2 = การวินิจฉัยของแพทย์ (right column).
   visits:[
     {k:'patient_id',l:'ผู้ป่วย',t:'ref',ref:'patients',r:1,g:'s1',w:2},
-    {k:'visit_date',l:'วันเวลาที่ตรวจ',t:'datetime',r:1,g:'s1',w:2},
+    {k:'visit_date',l:'วันเวลาที่ตรวจ',t:'datetime',r:1,g:'s1',w:2,sl:'วันที่ตรวจ'},
     {k:'weight',l:'น้ำหนัก (กก.)',t:'number',g:'s1',sl:'นน. (กก.)'},
     {k:'height',l:'ส่วนสูง (ซม.)',t:'number',g:'s1',sl:'สส. (ซม.)'},
     {k:'temperature',l:'อุณหภูมิ (°C)',t:'number',g:'s1',sl:'T (°C)'},
     {k:'bp',l:'ความดัน (BP)',t:'text',g:'s1',ph:'120/80',sl:'BP'},
     {k:'pulse',l:'ชีพจร (/นาที)',t:'integer',g:'s1',sl:'PR'},
     {k:'resp_rate',l:'หายใจ (/นาที)',t:'integer',g:'s1',sl:'RR'},
-    {k:'symptoms',l:'อาการสำคัญ (CC)',t:'longtext',r:1,g:'s1',w:2},
-    {k:'hpi',l:'ประวัติปัจจุบัน (HPI)',t:'longtext',g:'s1',w:2},
-    {k:'pmh',l:'ประวัติอดีต (PMH)',t:'longtext',g:'s1',w:2},
+    {k:'symptoms',l:'อาการสำคัญ (CC)',t:'longtext',r:1,g:'s1',w:2,sl:'CC'},
+    {k:'hpi',l:'ประวัติปัจจุบัน (HPI)',t:'longtext',g:'s1',w:2,sl:'HPI'},
+    {k:'pmh',l:'ประวัติอดีต (PMH)',t:'longtext',g:'s1',w:2,sl:'PMH'},
     {k:'nursing_note',l:'บันทึกการพยาบาล',t:'longtext',g:'nurse',hl:1,ph:'พิมพ์ได้เลย เช่น นน 60, สส 150, T 37.2, BP 120/80, P 80, RR 20 แล้วช่องซักประวัติจะเติมให้เอง'},
     {k:'physical_exam',l:'การตรวจร่างกาย (PE)',t:'longtext',g:'doc',ph:'ใส่สัญญาณชีพในนี้ได้ เช่น BP 130/85, P 88 ช่องซักประวัติจะเติมให้เอง'},
     {k:'diagnosis',l:'การวินิจฉัย',t:'text',g:'s2',dr:1},
     {k:'service_fee',tl:'ค่าแพทย์',l:'ค่าบริการแพทย์ (บาท)',fl:'ค่าแพทย์ (บาท)',t:'number',g:'s2',dr:1,sl:'ค่าแพทย์'},
     {k:'status',l:'สถานะ',t:'select',o:STATUSES,r:1,g:'s2'},
-    {k:'note',l:'หมายเหตุ / นัดครั้งถัดไป',t:'longtext',g:'s2',w:2}],
+    {k:'appt_date',l:'วันที่นัดครั้งถัดไป',t:'date',g:'appt'},
+    {k:'note',l:'เหตุที่นัด / การปฏิบัติตัว',t:'longtext',g:'appt',sl:'เหตุที่นัด',ph:'เช่น ติดตามอาการ, งดน้ำงดอาหารหลังเที่ยงคืน'}],
   prescriptions:[
     {k:'visit_id',l:'การตรวจ',t:'ref',ref:'visits',r:1},
     {k:'medicine_id',l:'ยา',t:'ref',ref:'medicines',r:1},
@@ -945,7 +994,7 @@ async function renderPatient(m,id){
     ${[['hpi','HPI'],['pmh','PMH'],['nursing_note','บันทึกการพยาบาล'],['physical_exam','ตรวจร่างกาย (PE)']].map(([k,l])=>v[k]?`<dt>${l}</dt><dd>${esc(v[k])}</dd>`:'').join('')}
     <dt>การวินิจฉัย</dt><dd>${v.diagnosis?`<b>${esc(v.diagnosis)}</b>`:'<span class="mute">รอแพทย์ตรวจ</span>'}</dd>
     <dt>ค่าบริการแพทย์</dt><dd>${v.service_fee==null?'-':money(v.service_fee)+' บาท'}</dd>
-    ${v.note?`<dt>หมายเหตุ/นัด</dt><dd>${esc(v.note)}</dd>`:''}</dl>
+    ${v.appt_date||v.note?`<dt>นัดครั้งถัดไป</dt><dd>${v.appt_date?`<b>${thDate(v.appt_date)}</b>${v.note?' · ':''}`:''}${esc(v.note||'')}</dd>`:''}</dl>
     <div class="btnrow"><button type="button" class="btn small" data-ev="${v.id}">แก้ไข</button>
     <button type="button" class="btn small" data-st="${v.id}">สั่งยา / ฉลากยา</button>
     <button type="button" class="btn small" data-bill="${v.id}">คิดเงิน</button></div></article>`).join(''):emptyHTML('ยังไม่มีประวัติการตรวจ กดปุ่ม “บันทึกการตรวจครั้งใหม่”')}</div></section></div>`;
@@ -1213,7 +1262,8 @@ async function loadTable(t,fitted){
   tl.innerHTML=LOADING;
   try{
     const needs=[...new Set([...cols.filter(c=>c.t==='ref').map(c=>c.ref),...(M.group==='hn'?['visits']:[])])];
-    const [d]=await Promise.all([api(`api/${t}?`+qs({q:st.q,sort:st.sort,order:st.order,limit:st.limit,offset:st.offset})),needs.length?loadRefs(needs):null]);
+    const [d,paidV]=await Promise.all([api(`api/${t}?`+qs({q:st.q,sort:st.sort,order:st.order,limit:st.limit,offset:st.offset})),PAID_LOCK[t]?paidVisitIds().catch(()=>new Set()):null,needs.length?loadRefs(needs):null]);
+    const isPaid=r=>!!paidV&&paidV.has(Number(r.visit_id));
     if(!d.rows.length&&st.offset>0){st.offset=0;return loadTable(t)}
     if(!d.rows.length){tl.innerHTML=emptyHTML(st.q?`ไม่พบข้อมูลที่ตรงกับ “${esc(st.q)}”`:`ยังไม่มีข้อมูล${M.name} กดปุ่ม “+ ${M.add}” เพื่อเริ่มต้น`);return}
     const page=Math.floor(st.offset/st.limit)+1,pages=Math.max(1,Math.ceil(d.total/st.limit));
@@ -1228,7 +1278,7 @@ async function loadTable(t,fitted){
       groups=[...by.values()];
     }
     const rowHTML=r=>`<tr>${cols.map(c=>`<td data-label="${esc(c.l)}" class="${c.t==='number'?'num':'clip'} k-${c.k}">${fmtCell(c,r[c.k])}</td>`).join('')}
-      <td data-label="จัดการ" class="actions"><button type="button" class="btn small" data-e="${r.id}">แก้ไข</button><button type="button" class="btn small danger" data-d="${r.id}">ลบ</button></td></tr>`;
+      <td data-label="จัดการ" class="actions"><button type="button" class="btn small" data-e="${r.id}">แก้ไข</button>${isPaid(r)?`<button type="button" class="btn small danger" disabled title="${esc(PAID_NOTE)}" aria-label="ลบไม่ได้ ชำระเงินแล้ว">ลบ</button>`:`<button type="button" class="btn small danger" data-d="${r.id}">ลบ</button>`}</td></tr>`;
     const bodyHTML=groups?groups.map(g=>`<tr class="grp"><th scope="colgroup" colspan="${cols.length+1}">${g.p?`<span class="hn">HN ${esc(g.p.hn)}</span> ${esc(g.p.full_name)}`:'ไม่พบข้อมูลผู้ป่วย'} <span class="grpn">${g.rows.length} รายการ</span></th></tr>${g.rows.map(rowHTML).join('')}`).join(''):d.rows.map(rowHTML).join('');
     const aria=k=>st.sort===k?(st.order==='asc'?'ascending':'descending'):'none';
     const arrow=k=>st.sort===k?(st.order==='asc'?' ▲':' ▼'):'';
@@ -1307,20 +1357,55 @@ function fieldHTML(f,v){
 function visitFormHTML(vals,withRx){
   const fs=g=>F.visits.filter(f=>f.g===g).map(f=>fieldHTML(f,vals[f.k])+(f.k==='height'?`<div class="field"><span class="lbl">BMI</span><output id="f_bmi" class="calc" for="f_weight f_height" aria-live="polite">-</output><p class="err"></p></div>`:'')).join('');
   const note=(g,title,k)=>`<fieldset class="vsec vnote v${g}"><legend>${title}</legend>${fs(g)}${chipsHTML(k)}</fieldset>`;
+  const ad=vals.appt_date?String(vals.appt_date).slice(0,10):'';
+  const appt=`<div class="field w2 vappt" role="group" aria-labelledby="l_appt">
+    <div class="appthead"><span class="lbl" id="l_appt">นัดครั้งถัดไป</span><output id="appt_day" class="apptday" for="f_appt_date" aria-live="polite"></output></div>
+    <div class="apptrow"><span class="apptin"><span class="apptpre" aria-hidden="true">อีก</span><input id="f_appt_n" type="number" min="1" max="999" step="1" inputmode="numeric" aria-label="นัดอีก จำนวน"><select id="f_appt_u" aria-label="หน่วย"><option value="d">วัน</option><option value="w">สัปดาห์</option><option value="m">เดือน</option><option value="y">ปี</option></select></span><input id="f_appt_date" name="appt_date" type="date" value="${esc(ad)}" aria-label="วันที่นัด" aria-describedby="appt_day e_appt_date"></div>
+    <p class="err" id="e_appt_date"></p>
+    ${fieldHTML(F.visits.find(f=>f.k==='note'),vals.note)}</div>`;
   // When editing, the doctor's part (diagnosis, then drugs and charges) shares the third column.
   const sec2=`<fieldset class="vsec vsec2"><legend>2. การวินิจฉัยของแพทย์ <span class="lgnote"><span class="req">*</span> จำเป็นเมื่อเปลี่ยนสถานะเป็น “ตรวจแล้ว”</span></legend><div class="vgrid">${fs('s2')}</div></fieldset>`;
   return `<div class="vcol vleft">${note('nurse','บันทึกการพยาบาล','nursing_note')}${note('doc','บันทึกแพทย์','physical_exam')}</div>
   <div class="vcol vright">
-    <fieldset class="vsec vsec1"><legend>1. ซักประวัติ / บันทึกการพยาบาล <button type="button" class="btn small vprevbtn" id="vprev" hidden></button><span id="vprevmsg" class="sr-only" role="status"></span><span id="vautomsg" class="vautomsg" role="status"></span></legend><div class="vgrid">${fs('s1')}</div></fieldset>
+    <fieldset class="vsec vsec1"><legend>1. ซักประวัติ / บันทึกการพยาบาล <button type="button" class="btn small vprevbtn" id="vprev" hidden></button><span id="vprevmsg" class="sr-only" role="status"></span><span id="vautomsg" class="vautomsg" role="status"></span></legend><div class="vgrid">${fs('s1')}${appt}</div></fieldset>
     ${withRx?'':sec2}
   </div>${withRx?`<div class="vcol vrxcol">${sec2}<fieldset class="vsec vsec3"><legend>3. รายการยาและค่าบริการ</legend><div id="vrx">${LOADING}</div><p id="vrxmsg" class="vrxmsg idle" role="status">เพิ่ม แก้จำนวน หรือลบ จะบันทึกทันที</p></fieldset></div>`:''}`;
+}
+// Appointment: "อีก 2 สัปดาห์" from the visit day gives the date; a picked date gives back the count.
+const TH_DAY=['วันอาทิตย์','วันจันทร์','วันอังคาร','วันพุธ','วันพฤหัสบดี','วันศุกร์','วันเสาร์'];
+function addPeriod(base,n,u){
+  const [y,m,d]=base.split('-').map(Number);let t;
+  if(u==='d'||u==='w')t=new Date(y,m-1,d+n*(u==='w'?7:1));
+  else{const mm=m-1+n*(u==='y'?12:1);t=new Date(y,mm,Math.min(d,new Date(y,mm+1,0).getDate()))} // 31 Jan + 1 month = 28/29 Feb
+  return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
+}
+function periodOf(base,to){
+  const days=Math.round((new Date(to+'T00:00')-new Date(base+'T00:00'))/864e5);if(!(days>0))return null;
+  for(const u of ['y','m'])for(let n=1;n<=(u==='y'?20:120);n++){const r=addPeriod(base,n,u);if(r===to)return {n,u};if(r>to)break}
+  return days%7===0?{n:days/7,u:'w'}:{n:days,u:'d'};
+}
+function wireAppt(form){
+  const E=form.elements,n=$('#f_appt_n'),u=$('#f_appt_u'),d=$('#f_appt_date'),out=$('#appt_day');
+  const base=()=>(E.visit_date.value||'').slice(0,10)||todaySQL();
+  const show=()=>{
+    const v=d.value;if(!v){out.textContent='';out.className='apptday';return}
+    const early=v<=base();
+    out.textContent=`${TH_DAY[new Date(v+'T00:00').getDay()]}ที่ ${thDate(v)}${early?' · ต้องหลังวันที่ตรวจ':''}`;
+    out.className='apptday'+(early?' warn':'');
+  };
+  const fromCount=()=>{const k=parseInt(n.value,10);d.value=k>0?addPeriod(base(),k,u.value):'';show()};
+  const fromDate=()=>{const p=d.value?periodOf(base(),d.value):null;n.value=p?p.n:'';if(p)u.value=p.u;show()};
+  n.addEventListener('input',fromCount);u.addEventListener('change',()=>{if(n.value)fromCount()});
+  d.addEventListener('change',fromDate);
+  E.visit_date.addEventListener('change',()=>{if(n.value)fromCount();else show()});
+  fromDate();
 }
 function bmiOf(w,h){w=parseFloat(w);h=parseFloat(h)/100;return w>0&&h>0?(w/(h*h)).toFixed(1):''}
 function bmiLabel(b){b=parseFloat(b);return !b?'':b<18.5?'ผอม':b<23?'ปกติ':b<25?'ท้วม':b<30?'อ้วน':'อ้วนมาก'}
 function wireVisitForm(form,row){
   const E=form.elements;
   const bmi=()=>{const b=bmiOf(E.weight.value,E.height.value);$('#f_bmi').textContent=b?`${b} (${bmiLabel(b)})`:'-'};
-  E.weight.addEventListener('input',bmi);E.height.addEventListener('input',bmi);bmi();
+  E.weight.addEventListener('input',bmi);E.height.addEventListener('input',bmi);bmi();wireAppt(form);
   // PMH starts from the patient's chronic diseases; it follows a change of patient until someone types in it.
   let auto=!row&&!E.pmh.value.trim();
   const fill=()=>{if(!auto)return;const p=REF.patients.get(Number(E.patient_id.value));E.pmh.value=p&&p.chronic_disease?p.chronic_disease:''};
@@ -1340,7 +1425,7 @@ function wireVisitForm(form,row){
 // apart from the visit's own Save button. A paid visit is shown read-only to keep the receipt true.
 function wireVisitRx(form,row){
   const box=$('#vrx'),msg=$('#vrxmsg'),vid=Number(row.id),E=form.elements;
-  let pr=[],vc=[],locked=false;
+  let pr=[],vc=[],locked=false,rc='';
   const say=(t,bad)=>{msg.className='vrxmsg'+(bad?' bad':'');msg.textContent=t};
   // the idle hint keeps its place until the first change
   const med=id=>REF.medicines.get(Number(id))||{};
@@ -1348,7 +1433,9 @@ function wireVisitRx(form,row){
   const load=async()=>{
     try{
       const [a,b,p]=await Promise.all([api('api/prescriptions?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),api('api/visit_charges?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),api('api/payments?'+qs({visit_id:vid,limit:1})),loadRefs(['medicines','charge_items'])]);
-      pr=a.rows||[];vc=b.rows||[];locked=(p.rows||[]).length>0;paint();
+      pr=a.rows||[];vc=b.rows||[];locked=(p.rows||[]).length>0;rc=locked?p.rows[0].receipt_no||'':'';
+      if(locked){E.service_fee.readOnly=true;E.service_fee.title=PAID_NOTE;msg.hidden=true}
+      paint();
     }catch(e){box.innerHTML=errHTML(e.message)}
   };
   const qtyIn=(kind,r,label)=>locked?esc(r.quantity):`<input type="number" min="1" step="1" inputmode="numeric" class="rxq" data-kind="${kind}" data-id="${esc(r.id)}" value="${esc(r.quantity)}" aria-label="จำนวน ${esc(label)}">`;
@@ -1368,7 +1455,7 @@ function wireVisitRx(form,row){
         return `<option value="rx:${esc(m.id)}"${has?' disabled':''}>${esc(m.drug_name)}${m.strength?' '+esc(m.strength):''} · ${has?'มีในรายการแล้ว':`${money(m.price_per_unit)}/${esc(m.unit||'')}${m.stock_qty!=null?` · เหลือ ${esc(m.stock_qty)}`:''}`}</option>`}).join('')}</optgroup>
       <optgroup label="ค่าบริการอื่น">${items.map(i=>`<option value="vc:${esc(i.id)}">${esc(i.item_name)} · ${money(i.price)}/${esc(i.unit||'หน่วย')}</option>`).join('')}</optgroup></select>
       <input id="addqty" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="จำนวน"><button type="button" class="btn small" id="addbtn">เพิ่ม</button></div>`;
-    box.innerHTML=`${locked?`<p class="rxlock">${ico('check')} ชำระเงินแล้ว แสดงอย่างเดียว แก้ไขรายการไม่ได้</p>`:''}
+    box.innerHTML=`${locked?`<p class="rxlock">${ico('check')} ชำระเงินแล้ว${rc?` ใบเสร็จ ${esc(rc)}`:''} แก้ไข เพิ่ม หรือลบรายการและค่าแพทย์ไม่ได้</p>`:''}
     <div class="rxwrap"><table class="rxt"><thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">รวม (บาท)</th><th><span class="sr-only">ลบ</span></th></tr></thead><tbody>
       <tr class="sub"><th colspan="4">ค่ายา</th></tr>${drugs.length?drugs.map(x=>x.html).join(''):'<tr><td colspan="4" class="mute">ยังไม่มีรายการยา</td></tr>'}
       <tr class="sub"><th colspan="4">ค่าบริการอื่น</th></tr>${extras.length?extras.map(x=>x.html).join(''):'<tr><td colspan="4" class="mute">ยังไม่มีค่าบริการอื่น</td></tr>'}
@@ -1561,6 +1648,10 @@ function wirePrevVisit(form,row){
     btn.textContent='✓ '+t;msg.textContent=t+` จากการตรวจวันที่ ${thDate(prev.visit_date)}`;
   };
 }
+// A paid visit's charges are final (the server refuses changes too); other fields stay editable.
+const PAID_LOCK={prescriptions:['visit_id','medicine_id','quantity'],visit_charges:['visit_id','charge_item_id','quantity','unit_price']};
+const PAID_NOTE='การตรวจนี้ชำระเงินและออกใบเสร็จแล้ว จึงเพิ่ม แก้ไข หรือลบค่าใช้จ่ายไม่ได้';
+async function paidVisitIds(){const d=await api('api/payments?'+qs({limit:5000}));return new Set((d.rows||[]).map(p=>Number(p.visit_id)))}
 async function openForm(t,row,defs={},after){
   const fields=F[t];
   const needs=[...new Set(fields.filter(f=>f.t==='ref').map(f=>f.ref))];
@@ -1585,6 +1676,15 @@ async function openForm(t,row,defs={},after){
   if(t==='visit_charges'){
     const sel=form.elements.charge_item_id,price=form.elements.unit_price;
     sel.addEventListener('change',()=>{const it=REF.charge_items.get(Number(sel.value));if(it)price.value=it.price});
+  }
+  if(row&&PAID_LOCK[t]){
+    try{
+      const p=await api('api/payments?'+qs({visit_id:row.visit_id,limit:1}));
+      if((p.rows||[]).length){
+        for(const k of PAID_LOCK[t])if(form.elements[k])form.elements[k].disabled=true;
+        $('#falert').innerHTML=`<div class="paidnote" role="note">${ico('alert')}<span>${PAID_NOTE} (ใบเสร็จ ${esc(p.rows[0].receipt_no||'')})${t==='prescriptions'?' แก้ได้เฉพาะวิธีใช้ เวลาทาน และการพิมพ์ฉลาก':''}</span></div>`;
+      }
+    }catch(e){/* the server still refuses a locked change */}
   }
   const btn=$('#fsave');btn.disabled=false;btn.textContent='บันทึก';
   $('#fdlg').showModal();
@@ -1735,7 +1835,7 @@ function renderSettings(m){
 
 /* ---------- settings: ready-made phrases ---------- */
 const QP_FIELDS=[['symptoms','อาการสำคัญ (CC)'],['hpi','ประวัติปัจจุบัน (HPI)'],['pmh','ประวัติอดีต (PMH)'],['nursing_note','บันทึกการพยาบาล'],
-  ['physical_exam','การตรวจร่างกาย (PE)'],['diagnosis','การวินิจฉัย'],['note','หมายเหตุ / นัดครั้งถัดไป']];
+  ['physical_exam','การตรวจร่างกาย (PE)'],['diagnosis','การวินิจฉัย'],['note','เหตุที่นัด / การปฏิบัติตัว']];
 function renderPhrases(m){
   const qp=quickPhrases();
   m.innerHTML=`${setHead('ข้อความสำเร็จรูป')}

@@ -282,6 +282,19 @@ test('charge items: price fills visit charges; an item in use cannot be deleted'
   assert.equal(pay.status, 201);
   created.push(['payments', pay.data.id]);
   assert.equal(pay.data.other_total, 200);
+
+  // the receipt is final: no adding, changing or removing charges, nor the doctor's fee
+  const add = await call('POST', 'api/visit_charges', { visit_id: v.data.id, charge_item_id: it.data.id, quantity: 1, unit_price: 100 });
+  if (add.data && add.data.id) created.push(['visit_charges', add.data.id]);
+  assert.equal(add.status, 409, JSON.stringify(add.data));
+  assert.equal(add.data.code, 'PAID');
+  assert.equal((await call('PUT', `api/visit_charges/${vc.data.id}`, { quantity: 5 })).status, 409);
+  assert.equal((await call('DELETE', `api/visit_charges/${vc.data.id}`)).status, 409);
+  assert.equal((await call('PUT', `api/visits/${v.data.id}`, { service_fee: 300 })).status, 409);
+  // saving the visit form unchanged, or other fields, still works
+  const same = await call('PUT', `api/visits/${v.data.id}`, { service_fee: 200, note: 'ติดตามแผล', appt_date: '2026-12-26' });
+  assert.equal(same.status, 200, JSON.stringify(same.data));
+  assert.equal(same.data.appt_date, '2026-12-26');
 });
 
 test('ensureTables adds a column the schema gained after the table was made', async () => {

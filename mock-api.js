@@ -9,7 +9,7 @@
  */
 (function () {
   'use strict';
-  const STORE_KEY = 'clinic-demo-v2'; // v2: visits gained screening fields
+  const STORE_KEY = 'clinic-demo-v3'; // v2: visits gained screening fields; v3: appointment date
   const realFetch = window.fetch.bind(window);
 
   const seed = () => window.ClinicSampleData.buildSampleData();
@@ -84,8 +84,19 @@
     const dupOf = (row, selfId) => table === 'prescriptions' && row.visit_id != null && row.medicine_id != null &&
       rows.some(r => r.id !== selfId && Number(r.visit_id) === Number(row.visit_id) && Number(r.medicine_id) === Number(row.medicine_id));
     const DUP = { error: 'มียานี้ในการตรวจนี้แล้ว แก้จำนวนที่รายการเดิมแทน', code: 'DUPLICATE' };
+    // Same rule as the server: a paid visit's charges are final.
+    const LOCK = { prescriptions: ['visit_id', 'medicine_id', 'quantity'], visit_charges: ['visit_id', 'charge_item_id', 'quantity', 'unit_price'], visits: ['service_fee'] }[table];
+    const PAID = { error: 'การตรวจนี้ชำระเงินและออกใบเสร็จแล้ว จึงเพิ่ม แก้ไข หรือลบค่าใช้จ่ายไม่ได้', code: 'PAID' };
+    const paid = vid => vid != null && vid !== '' && (data.payments || []).some(p => Number(p.visit_id) === Number(vid));
+    const same = (a, b) => { const e = v => v == null || v === ''; if (e(a) || e(b)) return e(a) && e(b); return (isFinite(a) && isFinite(b)) ? +a === +b : String(a) === String(b); };
+    const locked = (before, after) => {
+      if (!LOCK) return false;
+      if (before && after && LOCK.every(c => !(c in after) || same(before[c], after[c]))) return false;
+      return (table === 'visits' ? [before && before.id] : [before && before.visit_id, after && after.visit_id]).some(paid);
+    };
     if (method === 'POST') {
       if (dupOf(body || {})) return json(409, DUP);
+      if (locked(null, body || {})) return json(409, PAID);
       const row = Object.assign({}, body || {}, { id: rows.reduce((m, r) => Math.max(m, r.id), 0) + 1 });
       rows.push(row); save();
       return json(201, row);
@@ -93,12 +104,14 @@
     if (method === 'PUT' || method === 'PATCH') {
       if (idx < 0) return json(404, { error: 'ไม่พบข้อมูล' });
       if (dupOf(Object.assign({}, rows[idx], body || {}), id)) return json(409, DUP);
+      if (locked(rows[idx], body || {})) return json(409, PAID);
       rows[idx] = Object.assign({}, rows[idx], body || {}, { id });
       save();
       return json(200, rows[idx]);
     }
     if (method === 'DELETE') {
       if (idx < 0) return json(404, { error: 'ไม่พบข้อมูล' });
+      if (table !== 'visits' && locked(rows[idx], null)) return json(409, PAID);
       rows.splice(idx, 1); save();
       return json(200, { ok: true });
     }
