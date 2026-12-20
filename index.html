@@ -867,6 +867,7 @@ META.prescriptions.date={via:'visits'};
 META.medicines.intro='ราคาต่อหน่วยในหน้านี้ใช้คิดค่ายาที่หน้าคิดเงิน';
 // Which left-menu group each table belongs to (tables not listed are reached from other pages).
 const NAV_DATA=['patients','visits','prescriptions','payments'];
+const NAV_LABEL={patients:'ทะเบียนผู้ป่วย',visits:'ห้องตรวจ'}; // menu wording where it differs from the table name
 const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -942,7 +943,7 @@ const NAV_MAIN=[['home','home','หน้าหลัก'],['search','search','�
 function buildNav(){
   const li=(key,ic,txt,cls='')=>`<li><button type="button" class="navbtn ${cls}" data-nav="${key}">${ico(ic,'ic')}<span>${txt}</span></button></li>`;
   $('#nav').innerHTML=`<div class="navgroup"><div class="navlabel">งานหลัก</div><ul>${NAV_MAIN.map(n=>li(n[0],n[1],n[2],'main')).join('')}</ul></div>
-  <div class="navgroup"><div class="navlabel">จัดการข้อมูล</div><ul>${NAV_DATA.map(t=>li('t:'+t,META[t].icon,META[t].name.replace(' (ฉลากยา)','').replace(' (เวชระเบียน)',''))).join('')}</ul></div>
+  <div class="navgroup"><div class="navlabel">จัดการข้อมูล</div><ul>${NAV_DATA.map(t=>li('t:'+t,META[t].icon,NAV_LABEL[t]||META[t].name.replace(' (ฉลากยา)','').replace(' (เวชระเบียน)',''))).join('')}</ul></div>
   <div class="navgroup"><div class="navlabel">ระบบ</div><ul>${li('settings','sliders','ตั้งค่า')}</ul></div>`;
   $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const k=b.dataset.nav;k.startsWith('t:')?go('table',{t:k.slice(2)}):go(k)});
 }
