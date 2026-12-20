@@ -225,7 +225,6 @@ table.data th.k-queue_no,table.data td.k-queue_no{text-align:center}
 #tl table.t-visits th.k-queue_no{width:3.8rem}#tl table.t-visits th.c-count{width:4rem}
 #tl table.t-visits th.k-visit_date{width:10rem}
 table.data th.c-count,table.data td.k-_rx,table.data td.k-_vc{text-align:center}
-.sortbtn.nosort{cursor:default}
 #queue td.qcell b,.qbox{display:inline-block;min-width:1.9rem;text-align:center;background:var(--pri-l);color:var(--pri-d);border-radius:4px;font-size:1.05rem;font-variant-numeric:tabular-nums}
 button.stbtn{font:inherit;cursor:pointer;padding:0;border:0;background:none;border-radius:4px}
 button.stbtn .badge{cursor:pointer}button.stbtn:hover .badge{filter:brightness(.94)}
@@ -886,7 +885,7 @@ const META={
   patients:{name:'ผู้ป่วย',title:'ทะเบียนผู้ป่วย',icon:'user',add:'เพิ่มผู้ป่วย',list:['hn','full_name','gender','phone','drug_allergy','chronic_disease'],sort:'id'},
   medicines:{name:'รายการยา',icon:'pill',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage'],sort:'drug_name',order:'asc'},
   visits:{name:'การตรวจ (เวชระเบียน)',title:'ห้องตรวจ',icon:'clipboard',add:'เพิ่มการตรวจ',list:['queue_no','visit_date','patient_id','nursing_note','physical_exam','diagnosis','_rx','_vc','service_fee','_total','status'],sort:'visit_date',
-    // queue_no is given by the server: listed, never in the form; _ columns are worked out from other tables (calc: no sorting)
+    // queue_no is given by the server: listed, never in the form; _ columns are worked out from other tables (calc: sorted in the browser, see fetchPage)
     shown:[{k:'queue_no',l:'คิว',tl:'คิว',t:'integer'},{k:'_rx',l:'จำนวนยา (รายการ)',tl:'ยา',t:'count',calc:1},{k:'_vc',l:'จำนวนค่าใช้จ่าย (รายการ)',tl:'ค่าใช้จ่าย',t:'count',calc:1},
       {k:'_total',l:'ราคารวม (บาท)',tl:'ราคารวม',t:'number',calc:1}]}, // queue_no is given by the server: listed, never in the form
   prescriptions:{name:'รายการสั่งยา (ฉลากยา)',icon:'list',add:'เพิ่มรายการสั่งยา',list:['visit_id','medicine_id','quantity','usage_instruction','meal_timing','sticker_printed'],sort:'id',group:'hn'},
@@ -957,6 +956,7 @@ function refText(t,id){
 }
 // exam room list: how many drugs and other charges each visit has, and what it comes to
 async function addVisitTotals(rows){
+  if(rows.length>150){for(let i=0;i<rows.length;i+=150)await addVisitTotals(rows.slice(i,i+150));return} // ~2-3 drugs a visit stays under the 1000-row limit
   const ids=rows.map(r=>r.id).join(','),get=(t,x={})=>api(`api/${t}?`+qs({visit_id_in:ids,limit:1000,...x})).then(d=>d.rows);
   const [rx,vc,pay]=await Promise.all([get('prescriptions'),get('visit_charges'),get('payments',{sort:'paid_at',order:'desc'}),loadRefs(['medicines'])]);
   for(const r of rows){
@@ -1463,7 +1463,7 @@ function renderTableView(m,t){
   <div class="toolbar">
     <form id="tf" class="tsearch" role="search"><label for="tq" class="sr-only">ค้นหา${M.title||M.name}</label>
       <input id="tq" type="search" placeholder="พิมพ์คำค้นหา..." value="${esc(st.q)}"><button class="btn primary" type="submit">ค้นหา</button></form>
-    <label class="sortsel">เรียงตาม<select id="ts">${[{k:'id',l:'ลำดับที่บันทึก'},...cols.filter(c=>!c.calc)].map(c=>`<option value="${c.k}" ${c.k===st.sort?'selected':''}>${esc(c.l)}</option>`).join('')}</select></label>
+    <label class="sortsel">เรียงตาม<select id="ts">${[{k:'id',l:'ลำดับที่บันทึก'},...cols].map(c=>`<option value="${c.k}" ${c.k===st.sort?'selected':''}>${esc(c.l)}</option>`).join('')}</select></label>
     <button type="button" class="btn" id="to">${st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย'}</button>
     <button type="button" class="btn success" id="tadd">+ ${M.add}</button>
   </div><div id="tl" class="fit" aria-live="polite"></div>`;
@@ -1475,6 +1475,17 @@ function renderTableView(m,t){
   wireBackSettings(m);
   loadTable(t);
 }
+// One page of a table. A column worked out here (calc) cannot be sorted by the server:
+// then every row of the search/date range is fetched (up to 1000), worked out, sorted and cut to the page.
+async function fetchPage(t,st,extra){
+  const c=colOf(t,st.sort);
+  if(!(c&&c.calc))return api(`api/${t}?`+qs({q:st.q,sort:st.sort,order:st.order,limit:st.limit,offset:st.offset,...extra}));
+  const all=await api(`api/${t}?`+qs({q:st.q,sort:'visit_date',order:'desc',limit:1000,...extra}));
+  await addVisitTotals(all.rows);
+  const dir=st.order==='asc'?1:-1;
+  all.rows.sort((a,b)=>dir*((Number(a[st.sort])||0)-(Number(b[st.sort])||0)));
+  return {rows:all.rows.slice(st.offset,st.offset+st.limit),total:all.rows.length,calcSorted:true};
+}
 async function loadTable(t){
   const tl=$('#tl');if(!tl)return;
   const M=META[t],st=LS[t];const cols=M.list.map(k=>colOf(t,k));
@@ -1484,9 +1495,9 @@ async function loadTable(t){
     const extra=await tableRangeParams(t);
     const noneMsg=`ไม่มีข้อมูล${M.name}ช่วง ${rangeText('t:'+t)}${st.q?` ที่ตรงกับ “${esc(st.q)}”`:''} ลองเลือกช่วงวันที่อื่นด้านบน`;
     if(extra===null){tl.innerHTML=emptyHTML(noneMsg);return}
-    const [d,paidV]=await Promise.all([api(`api/${t}?`+qs({q:st.q,sort:st.sort,order:st.order,limit:st.limit,offset:st.offset,...extra})),PAID_LOCK[t]?paidVisitIds().catch(()=>new Set()):null,needs.length?loadRefs(needs):null]);
+    const [d,paidV]=await Promise.all([fetchPage(t,st,extra),PAID_LOCK[t]?paidVisitIds().catch(()=>new Set()):null,needs.length?loadRefs(needs):null]);
     const isPaid=r=>!!paidV&&paidV.has(Number(r.visit_id));
-    if(t==='visits'&&d.rows.length)await addVisitTotals(d.rows);
+    if(t==='visits'&&d.rows.length&&!d.calcSorted)await addVisitTotals(d.rows);
     if(!d.rows.length&&st.offset>0){st.offset=0;return loadTable(t)}
     if(!d.rows.length&&M.date&&rangeOn('t:'+t)){tl.innerHTML=emptyHTML(noneMsg);return}
     if(!d.rows.length){tl.innerHTML=emptyHTML(st.q?`ไม่พบข้อมูลที่ตรงกับ “${esc(st.q)}”`:`ยังไม่มีข้อมูล${M.name} กดปุ่ม “+ ${M.add}” เพื่อเริ่มต้น`);return}
@@ -1507,7 +1518,7 @@ async function loadTable(t){
     const aria=k=>st.sort===k?(st.order==='asc'?'ascending':'descending'):'none';
     const arrow=k=>st.sort===k?(st.order==='asc'?' ▲':' ▼'):'';
     tl.innerHTML=`<div class="tablewrap"><table class="data t-${t}"><caption class="sr-only">ตาราง${M.title||M.name}</caption>
-    <thead><tr>${cols.map(c=>`${c.calc?`<th scope="col" class="c-${c.t} k-${c.k}" title="${esc(c.l)}"><span class="sortbtn nosort">${esc(c.tl||c.l)}</span></th>`:`<th scope="col" class="c-${c.t} k-${c.k}" aria-sort="${aria(c.k)}"><button type="button" class="sortbtn" data-sort="${c.k}" title="${esc(c.l)}">${esc(c.tl||c.l)}${arrow(c.k)}</button></th>`}`).join('')}<th scope="col" class="c-act">จัดการ</th></tr></thead>
+    <thead><tr>${cols.map(c=>`<th scope="col" class="c-${c.t} k-${c.k}" aria-sort="${aria(c.k)}"><button type="button" class="sortbtn" data-sort="${c.k}" title="${esc(c.l)}">${esc(c.tl||c.l)}${arrow(c.k)}</button></th>`).join('')}<th scope="col" class="c-act">จัดการ</th></tr></thead>
     <tbody>${bodyHTML}</tbody></table></div>
     <div class="pager"><span>หน้า ${page} จาก ${pages} · ทั้งหมด ${d.total} รายการ</span>
     <span class="btnrow"><button type="button" class="btn" id="pp" ${page<=1?'disabled':''}>← ก่อนหน้า</button><button type="button" class="btn" id="pn" ${page>=pages?'disabled':''}>ถัดไป →</button></span></div>`;
