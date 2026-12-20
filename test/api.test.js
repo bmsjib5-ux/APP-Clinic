@@ -327,7 +327,7 @@ test('appointments: own table, date range and id-list filters', async () => {
   assert.equal(vr.data.total, 1);
 });
 
-test('HN: a new patient without one gets the year\'s next YY-NNNNN; duplicates are refused', async () => {
+test('HN: a new patient without one gets YY-NNNNN, the run carrying on across years; duplicates are refused', async () => {
   const pre = repo.hnPrefix();
   const expect = await repo.nextHn(db);
   assert.match(expect, /^\d{2}-\d{5}$/);
@@ -339,6 +339,13 @@ test('HN: a new patient without one gets the year\'s next YY-NNNNN; duplicates a
   const b = await call('POST', 'api/patients', { hn: '', full_name: 'ทดสอบ HN ถัดไป', gender: 'หญิง' });
   created.push(['patients', b.data.id]);
   assert.equal(Number(b.data.hn.slice(3)), Number(expect.slice(3)) + 1);
+  // last year's higher run still counts: the run does not restart with the year
+  const lastYear = String((Number(pre.slice(0, 2)) + 99) % 100).padStart(2, '0') + '-' + String(Number(b.data.hn.slice(3)) + 50).padStart(5, '0');
+  const old = await call('POST', 'api/patients', { hn: lastYear, full_name: 'ทดสอบ HN ปีก่อน', gender: 'ชาย' });
+  created.push(['patients', old.data.id]);
+  const c = await call('POST', 'api/patients', { full_name: 'ทดสอบ HN ข้ามปี', gender: 'หญิง' });
+  created.push(['patients', c.data.id]);
+  assert.equal(c.data.hn, pre + String(Number(b.data.hn.slice(3)) + 51).padStart(5, '0'));
   const dup = await call('POST', 'api/patients', { hn: a.data.hn, full_name: 'ทดสอบ HN ซ้ำ', gender: 'ชาย' });
   if (dup.data && dup.data.id) created.push(['patients', dup.data.id]);
   assert.equal(dup.status, 409);

@@ -1770,14 +1770,14 @@ async function openForm(t,row,defs={},after){
     try{appt=(await api('api/appointments?'+qs({visit_id:row.id,limit:1,sort:'id',order:'desc'}))).rows[0]||null}catch(e){appt=null}
     vals={...row,appt_date:appt?appt.appt_date:''};
   }
-  // HN = Buddhist year (2 digits) + run, e.g. 69-00001: show the next one; the server assigns it on save
+  // HN = Buddhist year (2 digits) + a run that carries on across years, e.g. 69-00001: show the next one; the server assigns it on save
   let autoHn=null;
   if(t==='patients'&&!row){
     const pre=pad((new Date().getFullYear()+543)%100)+'-';
     try{
-      const d=await api('api/patients?'+qs({hn_from:pre+'00000',hn_to:pre+'99999',sort:'hn',order:'desc',limit:1}));
-      const m=d.rows[0]&&/^\d{2}-(\d{5})$/.exec(d.rows[0].hn);
-      autoHn=pre+String((m?Number(m[1]):0)+1).padStart(5,'0');vals={...vals,hn:autoHn};
+      const d=await api('api/patients?'+qs({hn_from:'00-',hn_to:'99-99999',sort:'id',order:'desc',limit:1000}));
+      const top=d.rows.map(r=>/^\d{2}-(\d{5,})$/.exec(r.hn||'')).filter(Boolean).reduce((m,x)=>Math.max(m,Number(x[1])),0);
+      autoHn=pre+String(top+1).padStart(5,'0');vals={...vals,hn:autoHn};
     }catch(e){autoHn=null}
   }
   formCtx={t,row,after,appt,autoHn};

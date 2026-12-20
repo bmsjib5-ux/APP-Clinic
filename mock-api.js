@@ -99,9 +99,9 @@
       return (table === 'visits' ? [before && before.id] : [before && before.visit_id, after && after.visit_id]).some(paid);
     };
     if (method === 'POST') {
-      if (table === 'patients' && !String((body || {}).hn || '').trim()) { // next HN of this Buddhist year, as on the server
+      if (table === 'patients' && !String((body || {}).hn || '').trim()) { // this year's prefix, run carried on across years, as on the server
         const pre = String((new Date().getFullYear() + 543) % 100).padStart(2, '0') + '-';
-        const top = rows.map(r => /^\d{2}-(\d{5,})$/.exec(String(r.hn || ''))).filter(m => m && m[0].startsWith(pre)).reduce((m, x) => Math.max(m, +x[1]), 0);
+        const top = rows.map(r => /^\d{2}-(\d{5,})$/.exec(String(r.hn || ''))).filter(Boolean).reduce((m, x) => Math.max(m, +x[1]), 0);
         body = Object.assign({}, body, { hn: pre + String(top + 1).padStart(5, '0') });
       }
       if (table === 'patients' && rows.some(r => String(r.hn) === String(body.hn))) return json(409, { error: 'เลข HN นี้มีผู้ป่วยใช้แล้ว', code: 'DUPLICATE' });

@@ -268,11 +268,12 @@ const UNIQUE = {
 };
 
 // HN is "<Buddhist year, 2 digits>-<5-digit run>", e.g. 69-00001. A new patient saved
-// without one gets the year's next number; the run starts again at 00001 each year.
+// without one gets this year's prefix and the next run number; the run carries on
+// across years (69-00125 is followed by 70-00126 in the new year).
 function hnPrefix(date = new Date()) { return String((date.getFullYear() + 543) % 100).padStart(2, '0') + '-'; }
 async function nextHn(db, date) {
   const pre = hnPrefix(date), q = db.quote;
-  const { rows } = await db.query(`SELECT ${q('hn')} FROM ${q('patients')} WHERE ${q('hn')} LIKE ?`, [pre + '%']);
+  const { rows } = await db.query(`SELECT ${q('hn')} FROM ${q('patients')} WHERE ${q('hn')} LIKE ?`, ['__-%']);
   const top = rows.map(r => /^\d{2}-(\d{5,})$/.exec(r.hn)).filter(Boolean).reduce((m, x) => Math.max(m, Number(x[1])), 0);
   return pre + String(top + 1).padStart(5, '0');
 }
