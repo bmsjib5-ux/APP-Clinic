@@ -192,7 +192,9 @@ body.qdmode{background:#06294a;overflow:hidden}
 @media (max-width:1500px){#queue table.data th,#queue table.data td{padding-left:.45rem;padding-right:.45rem}}
 @media (min-width:861px) and (max-width:1400px){#queue .qn{display:none}} /* narrow: "07:30" and "⚠ เพนิซิลลิน" (full text in the tooltip) */
 #queue th.qh,#queue td.qcell{width:1%;padding-left:.45rem;padding-right:.2rem;text-align:center}
-#queue td.qcell b{display:inline-block;min-width:1.9rem;text-align:center;background:var(--pri-l);color:var(--pri-d);border-radius:4px;font-size:1.05rem;font-variant-numeric:tabular-nums}
+table.data th.k-queue_no,table.data td.k-queue_no{text-align:center}
+#tl table.data th.k-queue_no{width:4.5rem}
+#queue td.qcell b,.qbox{display:inline-block;min-width:1.9rem;text-align:center;background:var(--pri-l);color:var(--pri-d);border-radius:4px;font-size:1.05rem;font-variant-numeric:tabular-nums}
 button.stbtn{font:inherit;cursor:pointer;padding:0;border:0;background:none;border-radius:4px}
 button.stbtn .badge{cursor:pointer}button.stbtn:hover .badge{filter:brightness(.94)}
 button.stbtn .badge::after{content:" ⇄";font-weight:700}
@@ -851,7 +853,7 @@ const F={
 const META={
   patients:{name:'ผู้ป่วย',title:'ทะเบียนผู้ป่วย',icon:'user',add:'เพิ่มผู้ป่วย',list:['hn','full_name','gender','phone','drug_allergy','chronic_disease'],sort:'id'},
   medicines:{name:'รายการยา',icon:'pill',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage'],sort:'drug_name',order:'asc'},
-  visits:{name:'การตรวจ (เวชระเบียน)',title:'ห้องตรวจ',icon:'clipboard',add:'เพิ่มการตรวจ',list:['visit_date','queue_no','patient_id','diagnosis','service_fee','status'],sort:'visit_date',
+  visits:{name:'การตรวจ (เวชระเบียน)',title:'ห้องตรวจ',icon:'clipboard',add:'เพิ่มการตรวจ',list:['queue_no','visit_date','patient_id','diagnosis','service_fee','status'],sort:'visit_date',
     shown:[{k:'queue_no',l:'คิว',tl:'คิว',t:'integer'}]}, // queue_no is given by the server: listed, never in the form
   prescriptions:{name:'รายการสั่งยา (ฉลากยา)',icon:'list',add:'เพิ่มรายการสั่งยา',list:['visit_id','medicine_id','quantity','usage_instruction','meal_timing','sticker_printed'],sort:'id',group:'hn'},
   payments:{name:'การชำระเงิน',icon:'receipt',add:'เพิ่มการชำระเงิน',list:['receipt_no','visit_id','medicine_total','service_total','other_total','discount','grand_total','method','paid_at'],sort:'paid_at'},
@@ -927,6 +929,7 @@ function fmtCell(f,v){
   if(f.t==='number')return money(v);
   if(f.t==='ref')return esc(refText(f.ref,v));
   if(f.k==='status')return f.o===APPT_ST?apptBadge(v):badge(v);
+  if(f.k==='queue_no')return `<b class="qbox">${esc(v)}</b>`; // same look as the home queue
   if(f.t==='time')return esc(String(v).slice(0,5))+' น.';
   if(f.k==='drug_allergy')return `<span class="allergy-tag">${ico('alert')} ${esc(v)}</span>`;
   return esc(v);
