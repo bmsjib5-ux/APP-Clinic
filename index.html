@@ -116,6 +116,13 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
   main:has(#tl)>#tl{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
   #tl>.tablewrap{flex:0 1 auto;min-height:0;overflow:auto}
   #tl>.pager{margin-top:auto;padding-top:.6rem;flex:none}
+  /* search results and the label/billing patient lists: the same frame */
+  main:has(.frame){height:calc(100vh - var(--tb,74px));display:flex;flex-direction:column;padding-bottom:1rem;overflow:hidden}
+  main:has(.frame)>*{flex:none}
+  main:has(.frame)>.frame{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  .frame>.fscroll{flex:0 1 auto;min-height:0;overflow:auto;padding:2px}
+  .frame>.pager{margin-top:auto;padding-top:.6rem;flex:none}
+  main:has(.frame) .pagetop{position:static;box-shadow:none}
   /* home: the same, for the queue of patients */
   main:has(#queue){height:calc(100vh - var(--tb,74px));display:flex;flex-direction:column;padding-bottom:1rem;overflow:hidden}
   main:has(#queue)>*{flex:none}
@@ -1049,7 +1056,7 @@ async function renderHome(m){
 }
 
 /* ---------- search ---------- */
-let lastQ='';
+let lastQ='',searchOff=0;
 function renderSearch(m){
   m.innerHTML=`<div class="pagetop"><div class="tablehead"><h1 tabindex="-1">ค้นเวชระเบียน</h1><button type="button" id="newp" class="btn success">+ ลงทะเบียนผู้ป่วยใหม่</button></div>
   <form id="sf" class="bigsearch card" role="search">
@@ -1057,8 +1064,8 @@ function renderSearch(m){
     <div class="row"><input id="sq" type="search" autocomplete="off" value="${esc(lastQ)}" placeholder="เช่น สมชาย หรือ 081 หรือ 69-00001">
     <button class="btn primary big" type="submit">ค้นหา</button></div>
   </form></div>
-  <div id="sr" aria-live="polite"></div>`;
-  $('#sf').onsubmit=e=>{e.preventDefault();lastQ=$('#sq').value.trim();doSearch()};
+  <div id="sr" class="frame" aria-live="polite"></div>`;
+  $('#sf').onsubmit=e=>{e.preventDefault();lastQ=$('#sq').value.trim();searchOff=0;doSearch()};
   $('#newp').onclick=()=>openForm('patients',null,{},row=>{if(row&&row.id)go('patient',{id:row.id});else doSearch()});
   if(lastQ)doSearch();else $('#sr').innerHTML=emptyHTML('พิมพ์คำค้นด้านบน แล้วกดปุ่ม “ค้นหา”');
   $('#sq').focus();
@@ -1068,16 +1075,16 @@ async function doSearch(){
   if(!lastQ){sr.innerHTML=emptyHTML('กรุณาพิมพ์ชื่อ เบอร์โทร หรือเลข HN ก่อนกดค้นหา');return}
   sr.innerHTML=LOADING;
   try{
-    const d=await api('api/patients?'+qs({q:lastQ,limit:30,sort:'full_name',order:'asc'}));
+    const d=await api('api/patients?'+qs({q:lastQ,limit:PAGE_ROWS,offset:searchOff,sort:'full_name',order:'asc'}));
+    if(!d.rows.length&&searchOff>0){searchOff=0;return doSearch()}
     if(!d.rows.length){sr.innerHTML=emptyHTML(`ไม่พบผู้ป่วยที่ตรงกับ “${esc(lastQ)}”<br>ลองพิมพ์คำอื่น หรือลงทะเบียนผู้ป่วยใหม่`);return}
-    sr.innerHTML=`<p class="srcount"><b>พบ ${d.total} ราย</b>${d.total>d.rows.length?` (แสดง ${d.rows.length} รายแรก)`:''} — กดที่ชื่อเพื่อเปิดเวชระเบียน</p>
-    <ul class="cards srcards fitcol">${d.rows.map(p=>`<li><button type="button" class="pcard" data-id="${p.id}">
+    sr.innerHTML=`<ul class="cards srcards fscroll">${d.rows.map(p=>`<li><button type="button" class="pcard" data-id="${p.id}">
       <span class="pname">${esc(p.full_name)}</span>
       <span class="pmeta">HN ${esc(p.hn)} · ${esc(p.gender||'')}${p.birth_date?' · อายุ '+ageOf(p.birth_date):''}${p.phone?' · โทร '+esc(p.phone):''}</span>
       ${p.drug_allergy?`<span class="allergy-tag">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}
-    </button></li>`).join('')}</ul>`;
+    </button></li>`).join('')}</ul>${pagerHTML(searchOff,d.total,`พบ <b>${d.total}</b> ราย · กดที่ชื่อเพื่อเปิดเวชระเบียน`)}`;
     sr.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>go('patient',{id:b.dataset.id}));
-    fitCols();
+    wirePager(sr,()=>searchOff,o=>{searchOff=o;doSearch()});
   }catch(e){sr.innerHTML=errHTML(e.message)}
 }
 
@@ -1141,7 +1148,7 @@ async function renderPatient(m,id){
 }
 
 /* ---------- visit picker (sticker / bill) ---------- */
-const pickStatus={sticker:ST_RX,bill:'รอชำระเงิน'};
+const pickStatus={sticker:ST_RX,bill:'รอชำระเงิน'},pickOff={sticker:0,bill:0};
 const PICK_CHIPS={sticker:[...STATUSES,'ทั้งหมด'],bill:['รอชำระเงิน',...STATUSES,'ทั้งหมด']}; // รอชำระเงิน = drugs handed over or not
 async function renderPicker(m,mode){
   const title=mode==='sticker'?'พิมพ์ฉลากยา':'คิดเงิน';
@@ -1149,20 +1156,22 @@ async function renderPicker(m,mode){
   m.innerHTML=`<div class="pagetop"><div class="tablehead"><h1 tabindex="-1">${title}</h1>${rangeHTML('pick:'+mode)}</div>
   <p class="steps">ขั้นที่ 1: เลือกผู้ป่วยที่ต้องการ${mode==='sticker'?'จ่ายยา':'คิดเงิน'}</p>
   <div class="chips" role="group" aria-label="กรองตามสถานะ">${PICK_CHIPS[mode].map(s=>`<button type="button" class="chip" aria-pressed="${s===st}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
-  <div id="pl">${LOADING}</div>`;
-  m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{pickStatus[mode]=b.dataset.s;render()});
-  wireRange(m,'pick:'+mode,()=>render());
+  <div id="pl" class="frame">${LOADING}</div>`;
+  m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{pickStatus[mode]=b.dataset.s;pickOff[mode]=0;render()});
+  wireRange(m,'pick:'+mode,()=>{pickOff[mode]=0;render()});
   const R=getRange('pick:'+mode),oneDay=!!R.from&&R.from===R.to; // one day: queue order
   try{
-    const [d]=await Promise.all([api('api/visits?'+qs({...(st==='ทั้งหมด'?{}:st==='รอชำระเงิน'?{status_in:UNPAID}:{status:st}),sort:'visit_date',order:oneDay?'asc':'desc',limit:40,...rangeParams('pick:'+mode,'visit_date',1)})),loadRefs(['patients'])]);
+    const [d]=await Promise.all([api('api/visits?'+qs({...(st==='ทั้งหมด'?{}:st==='รอชำระเงิน'?{status_in:UNPAID}:{status:st}),sort:'visit_date',order:oneDay?'asc':'desc',limit:PAGE_ROWS,offset:pickOff[mode],...rangeParams('pick:'+mode,'visit_date',1)})),loadRefs(['patients'])]);
     const pl=$('#pl');
+    if(!d.rows.length&&pickOff[mode]>0){pickOff[mode]=0;return render()}
     if(!d.rows.length){pl.innerHTML=emptyHTML(`ไม่มีผู้ป่วย${st==='ทั้งหมด'?'':`ในสถานะ “${esc(st)}”`} ช่วง ${rangeText('pick:'+mode)}`);return}
-    pl.innerHTML=`<ul class="cards">${d.rows.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};return `<li><button type="button" class="vrow" data-v="${v.id}">
+    pl.innerHTML=`<ul class="cards fscroll">${d.rows.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};return `<li><button type="button" class="vrow" data-v="${v.id}">
       <span class="pname">${qNo(v)} ${esc(p.full_name||'ผู้ป่วย #'+v.patient_id)} ${badge(v.status)}</span>
       <span class="pmeta">HN ${esc(p.hn||'-')} · ${thDT(v.visit_date)} · วินิจฉัย: ${esc(v.diagnosis||'-')}</span>
       ${p.drug_allergy?`<span class="allergy-tag">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}</button></li>`}).join('')}</ul>
-      ${d.total>d.rows.length?`<p>แสดง ${d.rows.length} จาก ${d.total} รายการล่าสุด</p>`:''}`;
+      ${pagerHTML(pickOff[mode],d.total,`ทั้งหมด ${d.total} ราย`)}`;
     pl.querySelectorAll('.vrow').forEach(b=>b.onclick=()=>go(mode,{vid:b.dataset.v}));
+    wirePager(pl,()=>pickOff[mode],o=>{pickOff[mode]=o;render()});
   }catch(e){$('#pl').innerHTML=errHTML(e.message)}
 }
 
@@ -1351,6 +1360,10 @@ async function renderBill(m,vid){
 /* ---------- generic table screens ---------- */
 const LS={};
 const PAGE_ROWS=20; // rows per page on the data pages
+// pager under a list: "หน้า 2 จาก 3 · <note>" with previous/next
+function pagerHTML(off,total,note){const page=Math.floor(off/PAGE_ROWS)+1,pages=Math.max(1,Math.ceil(total/PAGE_ROWS));
+  return `<div class="pager"><span>หน้า ${page} จาก ${pages} · ${note}</span><span class="btnrow"><button type="button" class="btn" data-pg="-1" ${page<=1?'disabled':''}>← ก่อนหน้า</button><button type="button" class="btn" data-pg="1" ${page>=pages?'disabled':''}>ถัดไป →</button></span></div>`}
+function wirePager(box,get,set){box.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>set(Math.max(0,get()+Number(b.dataset.pg)*PAGE_ROWS)))}
 function rowTitle(t,r){
   if(t==='patients')return r.full_name;if(t==='medicines')return r.drug_name;
   if(t==='visits')return refText('visits',r.id);
