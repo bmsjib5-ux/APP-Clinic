@@ -849,9 +849,9 @@ const F={
     {k:'paid_at',l:'เวลาชำระ',t:'datetime',r:1}]
 };
 const META={
-  patients:{name:'ผู้ป่วย',icon:'user',add:'เพิ่มผู้ป่วย',list:['hn','full_name','gender','phone','drug_allergy','chronic_disease'],sort:'id'},
+  patients:{name:'ผู้ป่วย',title:'ทะเบียนผู้ป่วย',icon:'user',add:'เพิ่มผู้ป่วย',list:['hn','full_name','gender','phone','drug_allergy','chronic_disease'],sort:'id'},
   medicines:{name:'รายการยา',icon:'pill',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage'],sort:'drug_name',order:'asc'},
-  visits:{name:'การตรวจ (เวชระเบียน)',icon:'clipboard',add:'เพิ่มการตรวจ',list:['visit_date','queue_no','patient_id','diagnosis','service_fee','status'],sort:'visit_date',
+  visits:{name:'การตรวจ (เวชระเบียน)',title:'ห้องตรวจ',icon:'clipboard',add:'เพิ่มการตรวจ',list:['visit_date','queue_no','patient_id','diagnosis','service_fee','status'],sort:'visit_date',
     shown:[{k:'queue_no',l:'คิว',tl:'คิว',t:'integer'}]}, // queue_no is given by the server: listed, never in the form
   prescriptions:{name:'รายการสั่งยา (ฉลากยา)',icon:'list',add:'เพิ่มรายการสั่งยา',list:['visit_id','medicine_id','quantity','usage_instruction','meal_timing','sticker_printed'],sort:'id',group:'hn'},
   payments:{name:'การชำระเงิน',icon:'receipt',add:'เพิ่มการชำระเงิน',list:['receipt_no','visit_id','medicine_total','service_total','other_total','discount','grand_total','method','paid_at'],sort:'paid_at'},
@@ -867,7 +867,6 @@ META.prescriptions.date={via:'visits'};
 META.medicines.intro='ราคาต่อหน่วยในหน้านี้ใช้คิดค่ายาที่หน้าคิดเงิน';
 // Which left-menu group each table belongs to (tables not listed are reached from other pages).
 const NAV_DATA=['patients','visits','prescriptions','payments'];
-const NAV_LABEL={patients:'ทะเบียนผู้ป่วย',visits:'ห้องตรวจ'}; // menu wording where it differs from the table name
 const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -943,7 +942,7 @@ const NAV_MAIN=[['home','home','หน้าหลัก'],['search','search','�
 function buildNav(){
   const li=(key,ic,txt,cls='')=>`<li><button type="button" class="navbtn ${cls}" data-nav="${key}">${ico(ic,'ic')}<span>${txt}</span></button></li>`;
   $('#nav').innerHTML=`<div class="navgroup"><div class="navlabel">งานหลัก</div><ul>${NAV_MAIN.map(n=>li(n[0],n[1],n[2],'main')).join('')}</ul></div>
-  <div class="navgroup"><div class="navlabel">จัดการข้อมูล</div><ul>${NAV_DATA.map(t=>li('t:'+t,META[t].icon,NAV_LABEL[t]||META[t].name.replace(' (ฉลากยา)','').replace(' (เวชระเบียน)',''))).join('')}</ul></div>
+  <div class="navgroup"><div class="navlabel">จัดการข้อมูล</div><ul>${NAV_DATA.map(t=>li('t:'+t,META[t].icon,META[t].title||META[t].name.replace(' (ฉลากยา)','').replace(' (เวชระเบียน)',''))).join('')}</ul></div>
   <div class="navgroup"><div class="navlabel">ระบบ</div><ul>${li('settings','sliders','ตั้งค่า')}</ul></div>`;
   $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const k=b.dataset.nav;k.startsWith('t:')?go('table',{t:k.slice(2)}):go(k)});
 }
@@ -1414,9 +1413,9 @@ function renderTableView(m,t){
   const M=META[t];curTable=t;
   const st=LS[t]||(LS[t]={q:'',sort:M.sort,order:M.order||'desc',offset:0,limit:15});
   const cols=M.list.map(k=>colOf(t,k));
-  m.innerHTML=`<div class="tablehead"><h1 tabindex="-1">${M.name}</h1>${M.date?rangeHTML('t:'+t,M.date.future):''}${SET_PAGES.some(c=>c.go[1].t===t)?'<button type="button" class="btn" data-backset>← กลับไปหน้าตั้งค่า</button>':''}</div>${M.intro?`<p class="steps">${esc(M.intro)}</p>`:''}
+  m.innerHTML=`<div class="tablehead"><h1 tabindex="-1">${M.title||M.name}</h1>${M.date?rangeHTML('t:'+t,M.date.future):''}${SET_PAGES.some(c=>c.go[1].t===t)?'<button type="button" class="btn" data-backset>← กลับไปหน้าตั้งค่า</button>':''}</div>${M.intro?`<p class="steps">${esc(M.intro)}</p>`:''}
   <div class="toolbar">
-    <form id="tf" class="tsearch" role="search"><label for="tq" class="sr-only">ค้นหา${M.name}</label>
+    <form id="tf" class="tsearch" role="search"><label for="tq" class="sr-only">ค้นหา${M.title||M.name}</label>
       <input id="tq" type="search" placeholder="พิมพ์คำค้นหา..." value="${esc(st.q)}"><button class="btn primary" type="submit">ค้นหา</button></form>
     <label class="sortsel">เรียงตาม<select id="ts">${[{k:'id',l:'ลำดับที่บันทึก'},...cols].map(c=>`<option value="${c.k}" ${c.k===st.sort?'selected':''}>${esc(c.l)}</option>`).join('')}</select></label>
     <button type="button" class="btn" id="to">${st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย'}</button>
@@ -1460,7 +1459,7 @@ async function loadTable(t,fitted){
     const bodyHTML=groups?groups.map(g=>`<tr class="grp"><th scope="colgroup" colspan="${cols.length+1}">${g.p?`<span class="hn">HN ${esc(g.p.hn)}</span> ${esc(g.p.full_name)}`:'ไม่พบข้อมูลผู้ป่วย'} <span class="grpn">${g.rows.length} รายการ</span></th></tr>${g.rows.map(rowHTML).join('')}`).join(''):d.rows.map(rowHTML).join('');
     const aria=k=>st.sort===k?(st.order==='asc'?'ascending':'descending'):'none';
     const arrow=k=>st.sort===k?(st.order==='asc'?' ▲':' ▼'):'';
-    tl.innerHTML=`<div class="tablewrap"><table class="data t-${t}"><caption class="sr-only">ตาราง${M.name}</caption>
+    tl.innerHTML=`<div class="tablewrap"><table class="data t-${t}"><caption class="sr-only">ตาราง${M.title||M.name}</caption>
     <thead><tr>${cols.map(c=>`<th scope="col" class="c-${c.t} k-${c.k}" aria-sort="${aria(c.k)}"><button type="button" class="sortbtn" data-sort="${c.k}" title="${esc(c.l)}">${esc(c.tl||c.l)}${arrow(c.k)}</button></th>`).join('')}<th scope="col" class="c-act">จัดการ</th></tr></thead>
     <tbody>${bodyHTML}</tbody></table></div>
     <div class="pager"><span>หน้า ${page} จาก ${pages} · ทั้งหมด ${d.total} รายการ</span>
