@@ -145,6 +145,49 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
 .b1{background:#dbeafe;color:#0b3d77}
 .b2{background:var(--ok-l);color:var(--ok)}
 .bd{background:#e6f4f1;color:#0f5c52}
+/* home: queue heading with the display link; the visit being called */
+.sechead{display:flex;align-items:flex-end;justify-content:space-between;gap:.75rem;border-bottom:1px solid var(--line)}
+.sechead h2.sec{border-bottom:0;flex:1}
+main:has(#queue) .sechead{margin:1rem 0 .5rem}main:has(#queue) .sechead h2.sec{margin:0}
+.sechead .btn{margin-bottom:.3rem}
+#queue tr.calling td{background:#fff7db}
+#queue tr.calling td.qcell b{background:var(--warn);color:#fff}
+.calltag{display:inline-block;margin-left:.3rem;font-size:.8rem;font-weight:700;color:var(--warn);white-space:nowrap}
+/* queue display for the TV at the exam room (?screen=queue) */
+body.qdmode>.topbar,body.qdmode>.layout,body.qdmode>.skip,body.qdmode #demoBadge{display:none}
+body.qdmode{background:#06294a;overflow:hidden}
+.qd{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;color:#fff;font-size:clamp(14px,1.6vw,40px)}
+.qd-top{display:flex;justify-content:space-between;align-items:center;padding:.6em 1.2em;background:#041d35;border-bottom:.15em solid #f5b400}
+.qd-clinic{font-size:1.5em;font-weight:700}
+.qd-clock{font-size:1.2em;text-align:right}.qd-clock b{font-size:1.4em;margin-left:.4em;font-variant-numeric:tabular-nums}
+.qd-body{display:grid;grid-template-columns:1.45fr 1fr;gap:1em;padding:1em 1.2em;min-height:0}
+.qd-now{background:#fff;color:#06294a;border-radius:.6em;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1em;min-height:0}
+.qd-lbl{font-size:1.9em;font-weight:700}
+.qd-num{font-size:min(13em,34vh);line-height:1;font-weight:800;color:#b3261e;font-variant-numeric:tabular-nums;margin:.05em 0}
+.qd-name{font-size:2.1em;font-weight:700;min-height:1.3em}
+.qd-room{font-size:1.7em;margin-top:.3em;background:#06294a;color:#fff;border-radius:.4em;padding:.1em .9em}
+.qd-now.idle .qd-num{color:#9aa9b8}
+.qd-now.flash{animation:qdflash 1s ease-in-out 5}
+@keyframes qdflash{0%,100%{background:#fff}50%{background:#ffe48a}}
+.qd-next{background:#0a3a66;border-radius:.6em;padding:.8em 1em;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.qd-next h2,.qd-flbl{font-size:1.4em;margin:0 0 .4em;color:#f5b400}
+.qd-next ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.4em;overflow:hidden;flex:1;min-height:0}
+.qd-next li.more{background:none;font-size:1.2em;color:#b9cde0}
+.qd-next li{display:flex;align-items:center;gap:.7em;background:#0f4a80;border-radius:.4em;padding:.3em .6em;font-size:1.5em}
+.qd-next li .n{min-width:2.6em;text-align:center;font-weight:800;font-size:1.3em;background:#fff;color:#06294a;border-radius:.3em;font-variant-numeric:tabular-nums}
+.qd-next li .t{margin-left:auto;font-size:.65em;color:#f5b400;white-space:nowrap}
+.qd-next .none{font-size:1.4em;color:#b9cde0}
+.qd-foot{display:flex;align-items:center;gap:1em;padding:.6em 1.2em;background:#041d35;min-height:3.2em}
+.qd-flbl{margin:0;white-space:nowrap}
+.qd-chips{display:flex;flex-wrap:wrap;gap:.4em}
+.qd-chips span{background:#11652f;color:#fff;border-radius:.3em;padding:.05em .55em;font-size:1.4em;font-weight:800;font-variant-numeric:tabular-nums}
+.qd-chips .none{background:none;font-weight:400;font-size:1.1em;color:#b9cde0}
+.qd-ctl{margin-left:auto;display:flex;gap:.5em;font-size:14px;flex:none}
+.qd-ctl button{font:inherit;font-weight:700;padding:.6em 1em;border-radius:.5em;border:2px solid #fff;background:#f5b400;color:#06294a;cursor:pointer}
+.qd-ctl button.sub{background:transparent;color:#fff}
+.qd-msg{position:fixed;left:50%;top:.6em;transform:translateX(-50%);margin:0;background:#b3261e;color:#fff;padding:.3em .8em;border-radius:.4em;font-size:14px}
+.qd-msg:empty{display:none}
+@media (max-aspect-ratio:1/1){.qd{font-size:clamp(14px,2.6vw,40px)}.qd-body{grid-template-columns:1fr;grid-template-rows:auto 1fr}.qd-num{font-size:min(10em,22vh)}}
 .qno{display:inline-block;background:var(--pri-d);color:#fff;border-radius:4px;padding:0 .45rem;font-weight:700;font-size:.85em;white-space:nowrap;vertical-align:.1em;font-variant-numeric:tabular-nums}
 @media (max-width:1500px){#queue table.data th,#queue table.data td{padding-left:.45rem;padding-right:.45rem}}
 @media (min-width:861px) and (max-width:1400px){#queue .qn{display:none}} /* narrow: "07:30" and "⚠ เพนิซิลลิน" (full text in the tooltip) */
@@ -688,7 +731,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
 <a class="skip" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
 <header class="topbar">
   <div class="brand" id="brand"><span class="logo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-clinic"></use></svg></span><span>คลินิกง่าย<small>ระบบบริหารงานคลินิก</small></span></div>
@@ -830,6 +873,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const ico=(n,c='')=>`<svg class="i ${c}" aria-hidden="true" focusable="false"><use href="#i-${n}"></use></svg>`;
 function todaySQL(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function stampSQL(){const d=new Date();return `${todaySQL()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`}
+const calledOn=v=>!!v.called_at&&String(v.called_at).slice(0,10)===todaySQL();
 function nowSQL(){const d=new Date();return `${todaySQL()} ${pad(d.getHours())}:${pad(d.getMinutes())}:00`}
 function genReceipt(){const d=new Date();return `RC${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`}
 function thDate(s){if(!s)return '-';const [y,m,d]=String(s).slice(0,10).split('-');if(!m)return esc(s);return `${+d} ${TH_M[+m-1]} ${+y+543}`}
@@ -929,6 +974,7 @@ async function render(focus=false){
 let HOMEQ={rows:[],page:0,size:0};
 function renderQueue(refit){
   const q=$('#queue');if(!q)return;const H=HOMEQ,rows=H.rows;
+  H.calling=(rows.filter(calledOn).sort((a,b)=>String(b.called_at).localeCompare(String(a.called_at)))[0]||{}).id;
   const more=H.outside?`<button type="button" class="btn small" id="qall">มีผู้ป่วยค้างจากวันอื่นอีก ${H.outside} ราย · ดูทั้งหมด</button>`:'';
   const showAll=()=>{const b=$('#qall');if(b)b.onclick=()=>{Object.assign(getRange('home'),{q:'all',from:'',to:''});render()}};
   if(!rows.length){q.innerHTML=emptyHTML(`ไม่มีผู้ป่วยที่รอดำเนินการ ช่วง ${rangeText('home')}`)+(more?`<p>${more}</p>`:'');showAll();return}
@@ -937,11 +983,11 @@ function renderQueue(refit){
   const shown=rows.slice(H.page*H.size,(H.page+1)*H.size);
   q.innerHTML=`<div class="tablewrap"><table class="data"><caption class="sr-only">ผู้ป่วยที่รอดำเนินการ เรียงตามเวลาที่มาตรวจ</caption>
     <thead><tr><th scope="col" class="qh">คิว</th><th scope="col">เวลามา</th><th scope="col">เลข HN</th><th scope="col">ชื่อ-นามสกุล</th><th scope="col">การวินิจฉัย</th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th></tr></thead><tbody>
-    ${shown.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};const waitDoc=v.status===STATUSES[0];
-      return `<tr><td data-label="คิว" class="nm qcell">${v.queue_no!=null?`<b>${esc(v.queue_no)}</b>`:'-'}</td><td data-label="เวลาที่มา" class="nm" title="${esc(thDT(v.visit_date))}">${qTime(v.visit_date)}</td><td data-label="เลข HN" class="nm">${esc(p.hn||'-')}</td>
+    ${shown.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};const waitDoc=v.status===STATUSES[0];const calledToday=calledOn(v);
+      return `<tr${H.calling===v.id?' class="calling"':''}><td data-label="คิว" class="nm qcell">${v.queue_no!=null?`<b>${esc(v.queue_no)}</b>`:'-'}</td><td data-label="เวลาที่มา" class="nm" title="${esc(thDT(v.visit_date))}">${qTime(v.visit_date)}</td><td data-label="เลข HN" class="nm">${esc(p.hn||'-')}</td>
       <td data-label="ชื่อ-นามสกุล" class="nm">${esc(p.full_name||'-')}${p.drug_allergy?` <span class="allergy-tag" title="แพ้ยา: ${esc(p.drug_allergy)}">${ico('alert')} <span class="qn">แพ้ยา: </span>${esc(p.drug_allergy)}</span>`:''}</td>
-      <td data-label="การวินิจฉัย" class="clip">${esc(v.diagnosis||'-')}</td><td data-label="สถานะ" class="nm">${badge(v.status)}</td>
-      <td data-label="ดำเนินการ" class="actions">${waitDoc?`<button type="button" class="btn small" data-qp="${v.patient_id}">เปิดเวชระเบียน</button>`
+      <td data-label="การวินิจฉัย" class="clip">${esc(v.diagnosis||'-')}</td><td data-label="สถานะ" class="nm">${badge(v.status)}${H.calling===v.id?'<span class="calltag">กำลังเรียก</span>':''}</td>
+      <td data-label="ดำเนินการ" class="actions">${waitDoc?`<button type="button" class="btn small primary" data-qc="${v.id}" title="${calledToday?`เรียกแล้วเมื่อ ${esc(String(v.called_at).slice(11,16))} น. กดเพื่อเรียกอีกครั้ง`:'ขึ้นจอและประกาศเรียกคิวนี้'}">${calledToday?'เรียกซ้ำ':'เรียกคิว'}</button><button type="button" class="btn small" data-qp="${v.patient_id}">เวชระเบียน</button>`
         :`<button type="button" class="btn small" data-qs="${v.id}">ฉลากยา</button><button type="button" class="btn small primary" data-qb="${v.id}">คิดเงิน</button>`}</td></tr>`}).join('')}
     </tbody></table></div>
     <div class="pager"><span>หน้า ${H.page+1} จาก ${pages} · รอดำเนินการ ${rows.length} ราย ${more}</span>
@@ -950,6 +996,11 @@ function renderQueue(refit){
   if(refit){const n=fitRows(q,2);if(n&&n<rows.length){H.size=n;return renderQueue(false)}}
   showAll();
   q.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>go('patient',{id:b.dataset.qp}));
+  q.querySelectorAll('[data-qc]').forEach(b=>b.onclick=async()=>{
+    const v=H.rows.find(x=>String(x.id)===b.dataset.qc),at=stampSQL();b.disabled=true;
+    try{await api('api/visits/'+encodeURIComponent(v.id),{method:'PUT',body:{called_at:at}});v.called_at=at;H.calling=v.id;
+      toast(`เรียกคิว ${v.queue_no??''} แล้ว จอหน้าห้องตรวจจะประกาศเรียก`);renderQueue(false)}
+    catch(e){toast(e.message,'err');b.disabled=false}});
   q.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>go('sticker',{vid:b.dataset.qs}));
   q.querySelectorAll('[data-qb]').forEach(b=>b.onclick=()=>go('bill',{vid:b.dataset.qb}));
   $('#qpp').onclick=()=>{H.page--;renderQueue(false)};
@@ -958,7 +1009,7 @@ function renderQueue(refit){
 async function renderHome(m){
   m.innerHTML=`<div class="pagehead headrow"><div><h1 tabindex="-1">หน้าหลัก</h1><p>${esc(SET.clinic_name)} · ประจำวันที่ ${thDate(todaySQL())}</p></div>${rangeHTML('home')}</div>
   <section aria-labelledby="sumh"><h2 id="sumh" class="sec">ภาพรวม</h2><div id="stats">${LOADING}</div></section>
-  <section aria-labelledby="qh"><h2 id="qh" class="sec">ผู้ป่วยที่รอดำเนินการ</h2><div id="queue" class="fit">${LOADING}</div></section>`;
+  <section aria-labelledby="qh"><div class="sechead"><h2 id="qh" class="sec">ผู้ป่วยที่รอดำเนินการ</h2><a class="btn small" href="?screen=queue" target="clinic-queue-display" title="เปิดจอแสดงคิวสำหรับทีวีหน้าห้องตรวจ ในหน้าต่างใหม่">${ico('tv')} เปิดจอเรียกคิว</a></div><div id="queue" class="fit">${LOADING}</div></section>`;
   wireRange(m,'home',()=>render());
   try{
     const c=q=>api('api/'+q).then(d=>d.total??0);
@@ -2145,13 +2196,78 @@ function wireDbForm(st){
   });
 }
 
+/* ---------- queue display: the TV at the exam room opens ?screen=queue ---------- */
+const QD_MODE=new URLSearchParams(location.search).get('screen')==='queue';
+// "สมชาย ใจดี" -> "สมชาย ใ***": the patient knows it is them, the waiting room does not see the surname
+function maskName(n){const [f,...r]=String(n||'').trim().split(/\s+/);return r.length?`${f} ${Array.from(r.join(''))[0]}***`:(f||'')}
+const QD={key:null,pats:new Map(),ac:null,sound:false};
+function qdHTML(){return `<div id="qd" class="qd">
+  <header class="qd-top"><div class="qd-clinic">${esc(SET.clinic_name)}</div><div class="qd-clock"><span id="qdDate"></span><b id="qdTime"></b></div></header>
+  <div class="qd-body">
+    <section class="qd-now idle" id="qdNow" aria-live="assertive"><div class="qd-lbl" id="qdLbl">รอเรียกคิว</div><div class="qd-num" id="qdNum">–</div><div class="qd-name" id="qdName"></div><div class="qd-room">ห้องตรวจ</div></section>
+    <section class="qd-next" aria-labelledby="qdNh"><h2 id="qdNh">คิวถัดไป</h2><ol id="qdNext"></ol></section>
+  </div>
+  <footer class="qd-foot"><h2 class="qd-flbl">รอรับยา / ชำระเงิน</h2><div class="qd-chips" id="qdRx"></div>
+    <div class="qd-ctl"><button type="button" id="qdSound">เปิดเสียงเรียกคิว</button><button type="button" class="sub" id="qdFull">เต็มจอ</button></div></footer>
+  <p class="qd-msg" id="qdMsg" role="status"></p></div>`}
+function qdChime(){const a=QD.ac;if(!a)return Promise.resolve();const t=a.currentTime;
+  [[880,0],[660,.5]].forEach(([f,d])=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d+.7);o.connect(g).connect(a.destination);o.start(t+d);o.stop(t+d+.75)});
+  return new Promise(r=>setTimeout(r,1300))}
+async function qdAnnounce(n){
+  const now=$('#qdNow');now.classList.remove('flash');void now.offsetWidth;now.classList.add('flash');
+  if(!QD.sound)return;
+  await qdChime();
+  if(!('speechSynthesis' in window))return;
+  const th=speechSynthesis.getVoices().find(v=>/^th/i.test(v.lang));speechSynthesis.cancel();
+  for(let i=0;i<2;i++){const u=new SpeechSynthesisUtterance(`ขอเชิญหมายเลข ${n} ที่ห้องตรวจค่ะ`);u.lang='th-TH';u.rate=.9;if(th)u.voice=th;speechSynthesis.speak(u)}
+}
+async function qdTick(){
+  const d=todaySQL(),msg=$('#qdMsg');let rows;
+  try{
+    rows=(await api('api/visits?'+qs({visit_date_from:d+' 00:00:00',visit_date_to:d+' 23:59:59',sort:'queue_no',order:'asc',limit:1000}))).rows;
+    const need=[...new Set(rows.map(v=>Number(v.patient_id)))].filter(id=>!QD.pats.has(id));
+    if(need.length)(await api('api/patients?'+qs({id_in:need.join(','),limit:need.length}))).rows.forEach(p=>QD.pats.set(Number(p.id),p));
+    msg.textContent='';
+  }catch(e){msg.textContent='เชื่อมต่อระบบไม่ได้ กำลังลองใหม่…';return}
+  const nm=v=>esc(maskName((QD.pats.get(Number(v.patient_id))||{}).full_name));
+  const cur=rows.filter(calledOn).sort((a,b)=>String(b.called_at).localeCompare(String(a.called_at)))[0];
+  const now=$('#qdNow');now.classList.toggle('idle',!cur);
+  $('#qdLbl').textContent=cur?'ขอเชิญหมายเลข':'รอเรียกคิว';
+  $('#qdNum').textContent=cur?(cur.queue_no??'–'):'–';
+  $('#qdName').innerHTML=cur?nm(cur):'';
+  const key=cur?cur.id+'@'+cur.called_at:'';
+  if(QD.key!==null&&key&&key!==QD.key)qdAnnounce(cur.queue_no);
+  QD.key=key;
+  const wait=rows.filter(v=>v.status===ST_WAIT&&(!cur||v.id!==cur.id));
+  const ol=$('#qdNext');
+  ol.innerHTML=wait.length?wait.slice(0,20).map(v=>`<li><span class="n">${esc(v.queue_no??'-')}</span><span>${nm(v)}</span>${calledOn(v)?'<span class="t">เรียกแล้ว</span>':''}</li>`).join(''):'<li class="none">ไม่มีคิวรอตรวจ</li>';
+  // as many as the screen holds, then "and N more"
+  let shown=Math.min(wait.length,20);
+  const more=()=>{let m=ol.querySelector('.more');if(!m){m=document.createElement('li');m.className='more';ol.append(m)}m.textContent=`และอีก ${wait.length-shown} คิว`};
+  if(shown<wait.length)more();
+  while(shown>1&&ol.scrollHeight>ol.clientHeight+1){ol.querySelectorAll('li:not(.more)')[shown-1].remove();shown--;more()}
+  const rx=rows.filter(v=>v.status===ST_RX||v.status===ST_DISP);
+  $('#qdRx').innerHTML=rx.length?rx.slice(0,18).map(v=>`<span>${esc(v.queue_no??'-')}</span>`).join('')+(rx.length>18?`<span>+${rx.length-18}</span>`:''):'<span class="none">ไม่มี</span>';
+}
+function qdClock(){const d=new Date();$('#qdDate').textContent=thDate(todaySQL());$('#qdTime').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}`}
+function qdStart(){
+  document.body.insertAdjacentHTML('beforeend',qdHTML());document.title=`จอเรียกคิว – ${SET.clinic_name}`;
+  $('#qdSound').onclick=e=>{
+    QD.sound=!QD.sound;
+    if(QD.sound){try{QD.ac=QD.ac||new (window.AudioContext||window.webkitAudioContext)();QD.ac.resume()}catch(x){}qdChime()}
+    e.currentTarget.textContent=QD.sound?'ปิดเสียง':'เปิดเสียงเรียกคิว';e.currentTarget.classList.toggle('sub',QD.sound)};
+  $('#qdFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})};
+  qdClock();setInterval(qdClock,1000);
+  qdTick();setInterval(qdTick,3000);
+}
+
 /* ---------- font size + init ---------- */
 let fs=20;
 function setFs(n){fs=Math.min(28,Math.max(16,n));document.documentElement.style.fontSize=fs+'px';if(typeof refitTable==='function')refitTable();if(typeof fitCols==='function')fitCols()}
 $('#fsUp').onclick=()=>setFs(fs+2);$('#fsDown').onclick=()=>setFs(fs-2);
 $('#today').textContent='วันที่ '+thDate(todaySQL());
-buildNav();
-loadSettings().finally(()=>render());
+if(QD_MODE){document.body.classList.add('qdmode');loadSettings().finally(qdStart)}
+else{buildNav();loadSettings().finally(()=>render())}
 </script>
 </body>
 </html>

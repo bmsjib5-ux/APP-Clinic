@@ -208,11 +208,11 @@ function whereFor(db, t, params) {
     if (key === 'id') { parts.push(`${db.quote('id')} = ?`); vals.push(Number(raw)); continue; }
     // lists: visit_id_in=3,8,12 (an empty list matches nothing)
     const inList = /^(.+)_in$/.exec(key);
-    if (inList && !t.columns.has(key) && t.columns.has(inList[1])) {
+    if (inList && !t.columns.has(key) && (t.columns.has(inList[1]) || inList[1] === 'id')) {
       const items = String(raw).split(',').map(x => x.trim()).filter(Boolean);
       if (!items.length) { parts.push('1 = 0'); continue; }
       parts.push(`${db.quote(inList[1])} IN (${items.map(() => '?').join(', ')})`);
-      items.forEach(x => vals.push(toDb(db, t.columns.get(inList[1]), x)));
+      items.forEach(x => vals.push(inList[1] === 'id' ? Number(x) : toDb(db, t.columns.get(inList[1]), x)));
       continue;
     }
     // ranges: appt_date_from=2026-12-01&appt_date_to=2026-12-31

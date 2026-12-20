@@ -137,6 +137,11 @@
           "type": "integer"
         },
         {
+          "name": "called_at",
+          "label": "เวลาเรียกคิว",
+          "type": "datetime"
+        },
+        {
           "name": "symptoms",
           "label": "อาการสำคัญ (CC)",
           "type": "longtext",

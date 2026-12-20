@@ -385,6 +385,12 @@ test('visits: each gets the day\'s next queue number', async () => {
   // editing the visit keeps its number
   const ed = await call('PUT', `api/visits/${other.data.id}`, { symptoms: 'ไอ' });
   assert.equal(ed.data.queue_no, other.data.queue_no);
+  // calling the queue stores the time, and the display can fetch patients by id list
+  const called = await call('PUT', `api/visits/${other.data.id}`, { called_at: '2031-04-30 09:05:10' });
+  assert.equal(called.data.called_at, '2031-04-30 09:05:10');
+  assert.equal(called.data.queue_no, other.data.queue_no);
+  const pl = await call('GET', `api/patients?id_in=${p.data.id},999999999`);
+  assert.deepEqual(pl.data.rows.map(r => r.id), [p.data.id]);
 });
 
 test('ensureTables adds a column the schema gained after the table was made', async () => {

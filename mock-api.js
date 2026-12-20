@@ -36,6 +36,8 @@
     if (added) save();
     return db;
   }
+  // another tab (the queue display) changed the demo data: read it again
+  window.addEventListener('storage', e => { if (e.key === STORE_KEY) db = null; });
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) { /* storage full or blocked: keep in memory */ } }
 
   const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
