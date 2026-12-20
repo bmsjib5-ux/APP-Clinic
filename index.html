@@ -116,6 +116,13 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
   main:has(#tl)>#tl{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
   #tl>.tablewrap{flex:0 1 auto;min-height:0;overflow:auto}
   #tl>.pager{margin-top:auto;padding-top:.6rem;flex:none}
+  /* home: the same, for the queue of patients */
+  main:has(#queue){height:calc(100vh - var(--tb,74px));display:flex;flex-direction:column;padding-bottom:1rem;overflow:hidden}
+  main:has(#queue)>*{flex:none}
+  main:has(#queue)>section:has(#queue){flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  section>#queue{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  #queue>.tablewrap{flex:0 1 auto;min-height:0;overflow:auto}
+  #queue>.pager{margin-top:auto;padding-top:.6rem;flex:none}
 }
 @media (min-width:861px) and (max-width:1699px){#tl table.t-payments :is(.k-medicine_total,.k-service_total,.k-other_total,.k-discount){display:none}}
 @media (min-width:861px){#queue td.nm{white-space:nowrap}#queue td.clip{max-width:0;width:100%}}
@@ -198,7 +205,7 @@ body.qdmode{background:#06294a;overflow:hidden}
 @media (max-aspect-ratio:1/1){.qd{font-size:clamp(14px,2.6vw,40px)}.qd-body{grid-template-columns:1fr;grid-template-rows:auto 1fr}.qd-num{font-size:min(10em,22vh)}}
 .qno{display:inline-block;background:var(--pri-d);color:#fff;border-radius:4px;padding:0 .45rem;font-weight:700;font-size:.85em;white-space:nowrap;vertical-align:.1em;font-variant-numeric:tabular-nums}
 @media (max-width:1500px){#queue table.data th,#queue table.data td{padding-left:.45rem;padding-right:.45rem}}
-@media (min-width:861px) and (max-width:1400px){#queue .qn{display:none}} /* narrow: "07:30" and "⚠ เพนิซิลลิน" (full text in the tooltip) */
+@media (min-width:861px) and (max-width:1400px){#queue .qn{display:none}#queue td.qname{white-space:normal;min-width:9rem}#queue .allergy-tag{white-space:nowrap}} /* narrow: "07:30" and "⚠ เพนิซิลลิน" (full text in the tooltip) */
 #queue th.qh,#queue td.qcell{width:1%;padding-left:.45rem;padding-right:.2rem;text-align:center}
 table.data th.k-queue_no,table.data td.k-queue_no{text-align:center}
 #tl table.data th.k-queue_no{width:4.5rem}
@@ -989,14 +996,14 @@ function renderQueue(refit){
   const more=H.outside?`<button type="button" class="btn small" id="qall">มีผู้ป่วยค้างจากวันอื่นอีก ${H.outside} ราย · ดูทั้งหมด</button>`:'';
   const showAll=()=>{const b=$('#qall');if(b)b.onclick=()=>{Object.assign(getRange('home'),{q:'all',from:'',to:''});render()}};
   if(!rows.length){q.innerHTML=emptyHTML(`ไม่มีผู้ป่วยที่รอดำเนินการ ช่วง ${rangeText('home')}`)+(more?`<p>${more}</p>`:'');showAll();return}
-  if(refit||!H.size)H.size=rows.length;
+  H.size=PAGE_ROWS;
   const pages=Math.max(1,Math.ceil(rows.length/H.size));H.page=Math.min(H.page,pages-1);
   const shown=rows.slice(H.page*H.size,(H.page+1)*H.size);
   q.innerHTML=`<div class="tablewrap"><table class="data"><caption class="sr-only">ผู้ป่วยที่รอดำเนินการ เรียงตามเวลาที่มาตรวจ</caption>
     <thead><tr><th scope="col" class="qh">คิว</th><th scope="col">เวลามา</th><th scope="col">เลข HN</th><th scope="col">ชื่อ-นามสกุล</th><th scope="col">การวินิจฉัย</th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th></tr></thead><tbody>
     ${shown.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};const waitDoc=v.status===STATUSES[0];const calledToday=calledOn(v);
       return `<tr${H.calling===v.id?' class="calling"':''}><td data-label="คิว" class="nm qcell">${v.queue_no!=null?`<b>${esc(v.queue_no)}</b>`:'-'}</td><td data-label="เวลาที่มา" class="nm" title="${esc(thDT(v.visit_date))}">${qTime(v.visit_date)}</td><td data-label="เลข HN" class="nm">${esc(p.hn||'-')}</td>
-      <td data-label="ชื่อ-นามสกุล" class="nm">${esc(p.full_name||'-')}${p.drug_allergy?` <span class="allergy-tag" title="แพ้ยา: ${esc(p.drug_allergy)}">${ico('alert')} <span class="qn">แพ้ยา: </span>${esc(p.drug_allergy)}</span>`:''}</td>
+      <td data-label="ชื่อ-นามสกุล" class="nm qname">${esc(p.full_name||'-')}${p.drug_allergy?` <span class="allergy-tag" title="แพ้ยา: ${esc(p.drug_allergy)}">${ico('alert')} <span class="qn">แพ้ยา: </span>${esc(p.drug_allergy)}</span>`:''}</td>
       <td data-label="การวินิจฉัย" class="clip">${esc(v.diagnosis||'-')}</td><td data-label="สถานะ" class="nm">${badge(v.status)}${H.calling===v.id?'<span class="calltag">กำลังเรียก</span>':''}</td>
       <td data-label="ดำเนินการ" class="actions">${waitDoc?`<button type="button" class="btn small primary" data-qc="${v.id}" title="${calledToday?`เรียกแล้วเมื่อ ${esc(String(v.called_at).slice(11,16))} น. กดเพื่อเรียกอีกครั้ง`:'ขึ้นจอและประกาศเรียกคิวนี้'}">${calledToday?'เรียกซ้ำ':'เรียกคิว'}</button><button type="button" class="btn small" data-qp="${v.patient_id}">เวชระเบียน</button>`
         :`<button type="button" class="btn small" data-qs="${v.id}">ฉลากยา</button><button type="button" class="btn small primary" data-qb="${v.id}">คิดเงิน</button>`}</td></tr>`}).join('')}
@@ -1004,7 +1011,6 @@ function renderQueue(refit){
     <div class="pager"><span>หน้า ${H.page+1} จาก ${pages} · รอดำเนินการ ${rows.length} ราย ${more}</span>
     <span class="btnrow"><button type="button" class="btn" id="qpp" ${H.page<=0?'disabled':''}>← ก่อนหน้า</button><button type="button" class="btn" id="qpn" ${H.page>=pages-1?'disabled':''}>ถัดไป →</button></span></div>`;
   q.querySelectorAll('td.clip').forEach(td=>td.title=td.textContent.trim());
-  if(refit){const n=fitRows(q,2);if(n&&n<rows.length){H.size=n;return renderQueue(false)}}
   showAll();
   q.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>go('patient',{id:b.dataset.qp}));
   q.querySelectorAll('[data-qc]').forEach(b=>b.onclick=async()=>{
@@ -1410,17 +1416,6 @@ async function tableRangeParams(t){
   const ids=(vs.rows||[]).map(v=>v.id);return ids.length?{visit_id_in:ids.join(',')}:null;
 }
 let curTable=null;
-function fitRows(box,min=3,px=false){
-  const wrap=box&&box.querySelector('.tablewrap');if(!wrap||innerWidth<=860)return 0;
-  const rows=[...wrap.querySelectorAll('tbody tr')];if(!rows.length)return 0;
-  const rowH=Math.max(...rows.map(r=>r.offsetHeight)),pager=box.querySelector('.pager');
-  const used=wrap.getBoundingClientRect().top+scrollY+wrap.querySelector('thead').offsetHeight+(wrap.offsetHeight-wrap.clientHeight)
-    +pager.offsetHeight+parseFloat(getComputedStyle(pager).marginTop)+parseFloat(getComputedStyle($('main')).paddingBottom)+2;
-  return px?innerHeight-used:Math.max(min,Math.floor((innerHeight-used)/rowH));
-}
-let fitTimer;
-function refitTable(){clearTimeout(fitTimer);fitTimer=setTimeout(()=>{if($('#queue .tablewrap'))renderQueue(true)},200)}
-addEventListener('resize',refitTable);
 function renderTableView(m,t){
   const M=META[t];curTable=t;
   const st=LS[t]||(LS[t]={q:'',sort:M.sort,order:M.order||'desc',offset:0,limit:PAGE_ROWS});st.limit=PAGE_ROWS;
@@ -2255,7 +2250,7 @@ function qdStart(){
 
 /* ---------- font size + init ---------- */
 let fs=20;
-function setFs(n){fs=Math.min(28,Math.max(16,n));document.documentElement.style.fontSize=fs+'px';if(typeof refitTable==='function')refitTable();if(typeof fitCols==='function')fitCols()}
+function setFs(n){fs=Math.min(28,Math.max(16,n));document.documentElement.style.fontSize=fs+'px';if(typeof fitCols==='function')fitCols()}
 $('#fsUp').onclick=()=>setFs(fs+2);$('#fsDown').onclick=()=>setFs(fs-2);
 $('#today').textContent='วันที่ '+thDate(todaySQL());
 if(QD_MODE){document.body.classList.add('qdmode');loadSettings().finally(qdStart)}
