@@ -71,10 +71,31 @@ async function ensureTables(db, schema) {
       }
     }
   }
+  if (schema.has('appointments') && schema.has('visits')) await moveVisitAppointments(db);
+  if (schema.has('patients')) await migrateHnFormat(db);
 }
 
 // Puts the sample data in only when every table is empty, all in one
 // transaction, so an interrupted start never leaves half the data behind.
+// Before appointments had their own table, the visit form kept the next appointment
+// on the visit (visits.appt_date). Move any such date into appointments, once.
+async function moveVisitAppointments(db) {
+  const q = db.quote;
+  let rows;
+  try {
+    ({ rows } = await db.query(`SELECT ${q('id')}, ${q('patient_id')}, ${q('appt_date')}, ${q('note')} FROM ${q('visits')} WHERE ${q('appt_date')} IS NOT NULL AND ${q('appt_date')} <> ''`));
+  } catch (e) { return 0; } // no such column: nothing to move
+  for (const v of rows) {
+    const has = await db.query(`SELECT 1 FROM ${q('appointments')} WHERE ${q('visit_id')} = ? LIMIT 1`, [v.id]);
+    if (!has.rows.length) {
+      await db.query(`INSERT INTO ${q('appointments')} (${['patient_id', 'visit_id', 'appt_date', 'reason', 'status'].map(q).join(', ')}) VALUES (?, ?, ?, ?, ?)`,
+        [v.patient_id, v.id, String(v.appt_date).slice(0, 10), v.note || null, 'นัดไว้']);
+    }
+    await db.query(`UPDATE ${q('visits')} SET ${q('appt_date')} = NULL WHERE ${q('id')} = ?`, [v.id]);
+  }
+  return rows.length;
+}
+
 async function seedIfEmpty(db, schema, data) {
   const order = tableOrder(schema);
   for (const name of order) {
@@ -156,8 +177,24 @@ function whereFor(db, t, params) {
   const parts = [];
   const vals = [];
   for (const [key, raw] of params) {
-    if (['q', 'sort', 'order', 'limit', 'offset'].includes(key) || raw === '') continue;
+    if (['q', 'sort', 'order', 'limit', 'offset'].includes(key) || (raw === '' && !key.endsWith('_in'))) continue;
     if (key === 'id') { parts.push(`${db.quote('id')} = ?`); vals.push(Number(raw)); continue; }
+    // lists: visit_id_in=3,8,12 (an empty list matches nothing)
+    const inList = /^(.+)_in$/.exec(key);
+    if (inList && !t.columns.has(key) && t.columns.has(inList[1])) {
+      const items = String(raw).split(',').map(x => x.trim()).filter(Boolean);
+      if (!items.length) { parts.push('1 = 0'); continue; }
+      parts.push(`${db.quote(inList[1])} IN (${items.map(() => '?').join(', ')})`);
+      items.forEach(x => vals.push(toDb(db, t.columns.get(inList[1]), x)));
+      continue;
+    }
+    // ranges: appt_date_from=2026-12-01&appt_date_to=2026-12-31
+    const range = /^(.+)_(from|to)$/.exec(key);
+    if (range && !t.columns.has(key) && t.columns.has(range[1])) {
+      parts.push(`${db.quote(range[1])} ${range[2] === 'from' ? '>=' : '<='} ?`);
+      vals.push(toDb(db, t.columns.get(range[1]), raw));
+      continue;
+    }
     const col = t.columns.get(key);
     if (!col) throw new ApiError(400, `ไม่รู้จักช่อง ${key}`, 'NO_COLUMN');
     parts.push(`${db.quote(key)} = ?`);
@@ -226,8 +263,33 @@ function checkRequired(t, cols, vals) {
 
 // Rows that may exist only once per combination: one drug once in a visit.
 const UNIQUE = {
-  prescriptions: { cols: ['visit_id', 'medicine_id'], msg: 'มียานี้ในการตรวจนี้แล้ว แก้จำนวนที่รายการเดิมแทน' }
+  prescriptions: { cols: ['visit_id', 'medicine_id'], msg: 'มียานี้ในการตรวจนี้แล้ว แก้จำนวนที่รายการเดิมแทน' },
+  patients: { cols: ['hn'], msg: 'เลข HN นี้มีผู้ป่วยใช้แล้ว' }
 };
+
+// HN is "<Buddhist year, 2 digits>-<5-digit run>", e.g. 69-00001. A new patient saved
+// without one gets the year's next number; the run starts again at 00001 each year.
+function hnPrefix(date = new Date()) { return String((date.getFullYear() + 543) % 100).padStart(2, '0') + '-'; }
+async function nextHn(db, date) {
+  const pre = hnPrefix(date), q = db.quote;
+  const { rows } = await db.query(`SELECT ${q('hn')} FROM ${q('patients')} WHERE ${q('hn')} LIKE ?`, [pre + '%']);
+  const top = rows.map(r => /^\d{2}-(\d{5,})$/.exec(r.hn)).filter(Boolean).reduce((m, x) => Math.max(m, Number(x[1])), 0);
+  return pre + String(top + 1).padStart(5, '0');
+}
+// Old-style numbers (HN0001, HN-0001) become this year's form, keeping their run: HN-0007 -> 69-00007.
+async function migrateHnFormat(db) {
+  const q = db.quote, pre = hnPrefix();
+  const { rows } = await db.query(`SELECT ${q('id')}, ${q('hn')} FROM ${q('patients')} WHERE ${q('hn')} LIKE ?`, ['HN%']);
+  const taken = new Set((await db.query(`SELECT ${q('hn')} FROM ${q('patients')}`)).rows.map(r => r.hn));
+  for (const r of rows) {
+    const m = /^HN-?(\d{1,5})$/i.exec(String(r.hn).trim());
+    if (!m) continue;
+    const hn = pre + m[1].padStart(5, '0');
+    if (taken.has(hn)) continue;
+    await db.query(`UPDATE ${q('patients')} SET ${q('hn')} = ? WHERE ${q('id')} = ?`, [hn, r.id]);
+    taken.add(hn);
+  }
+}
 async function checkUnique(db, table, row, selfId) {
   const u = UNIQUE[table];
   if (!u || u.cols.some(c => row[c] == null)) return;
@@ -269,6 +331,7 @@ async function checkPaidLock(db, table, before, after) {
 
 async function create(db, schema, table, body) {
   const t = tableOf(schema, table);
+  if (table === 'patients' && body && (body.hn == null || String(body.hn).trim() === '')) body = { ...body, hn: await nextHn(db) };
   const { cols, vals } = pickColumns(db, t, body);
   checkRequired(t, cols, vals);
   const row = Object.fromEntries(cols.map((c, i) => [c, vals[i]]));
@@ -323,4 +386,4 @@ async function run(db, sql, vals) {
   }
 }
 
-module.exports = { ApiError, ensureTables, seedIfEmpty, syncIdCounters, createTableSql, list, get, create, update, remove, toDb, fromDb };
+module.exports = { nextHn, hnPrefix, ApiError, ensureTables, seedIfEmpty, syncIdCounters, createTableSql, list, get, create, update, remove, toDb, fromDb };

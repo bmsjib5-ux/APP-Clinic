@@ -169,11 +169,6 @@
           "type": "longtext"
         },
         {
-          "name": "appt_date",
-          "label": "วันที่นัดครั้งถัดไป",
-          "type": "date"
-        },
-        {
           "name": "weight",
           "label": "น้ำหนัก (กก.)",
           "type": "number"
@@ -410,6 +405,56 @@
           "required": true
         }
       ]
+    },
+    {
+      "table": "appointments",
+      "name": "appointments",
+      "pk": "id",
+      "label": "ทะเบียนนัด",
+      "columns": [
+        {
+          "name": "patient_id",
+          "label": "ผู้ป่วย",
+          "type": "integer",
+          "required": true,
+          "ref": "patients"
+        },
+        {
+          "name": "appt_date",
+          "label": "วันที่นัด",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "appt_time",
+          "label": "เวลานัด",
+          "type": "text"
+        },
+        {
+          "name": "reason",
+          "label": "เหตุที่นัด / การเตรียมตัว",
+          "type": "longtext"
+        },
+        {
+          "name": "status",
+          "label": "สถานะนัด",
+          "type": "select",
+          "required": true,
+          "options": [
+            "นัดไว้",
+            "มาตามนัด",
+            "ไม่มาตามนัด",
+            "ยกเลิก"
+          ]
+        },
+        {
+          "name": "visit_id",
+          "label": "นัดจากการตรวจ",
+          "type": "integer",
+          "ref": "visits"
+        }
+      ],
+      "managed": true
     }
   ]
 }

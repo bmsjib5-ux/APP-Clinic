@@ -63,7 +63,11 @@
     if (method === 'GET' && id == null) {
       let list = rows.slice();
       for (const [k, v] of params) {
-        if (CONTROL.has(k) || v === '') continue;
+        if (CONTROL.has(k) || (v === '' && !k.endsWith('_in'))) continue;
+        const inList = /^(.+)_in$/.exec(k); // visit_id_in=3,8,12, as on the server
+        if (inList) { const set = new Set(v.split(',').map(x => x.trim()).filter(Boolean)); list = list.filter(r => set.has(String(r[inList[1]] ?? ''))); continue; }
+        const range = /^(.+)_(from|to)$/.exec(k); // appt_date_from / appt_date_to, as on the server
+        if (range) { list = list.filter(r => r[range[1]] != null && (range[2] === 'from' ? String(r[range[1]]) >= v : String(r[range[1]]) <= v)); continue; }
         list = list.filter(r => String(r[k] ?? '') === v);
       }
       const q = (params.get('q') || '').trim().toLowerCase();
@@ -95,6 +99,12 @@
       return (table === 'visits' ? [before && before.id] : [before && before.visit_id, after && after.visit_id]).some(paid);
     };
     if (method === 'POST') {
+      if (table === 'patients' && !String((body || {}).hn || '').trim()) { // next HN of this Buddhist year, as on the server
+        const pre = String((new Date().getFullYear() + 543) % 100).padStart(2, '0') + '-';
+        const top = rows.map(r => /^\d{2}-(\d{5,})$/.exec(String(r.hn || ''))).filter(m => m && m[0].startsWith(pre)).reduce((m, x) => Math.max(m, +x[1]), 0);
+        body = Object.assign({}, body, { hn: pre + String(top + 1).padStart(5, '0') });
+      }
+      if (table === 'patients' && rows.some(r => String(r.hn) === String(body.hn))) return json(409, { error: 'เลข HN นี้มีผู้ป่วยใช้แล้ว', code: 'DUPLICATE' });
       if (dupOf(body || {})) return json(409, DUP);
       if (locked(null, body || {})) return json(409, PAID);
       const row = Object.assign({}, body || {}, { id: rows.reduce((m, r) => Math.max(m, r.id), 0) + 1 });
@@ -104,6 +114,7 @@
     if (method === 'PUT' || method === 'PATCH') {
       if (idx < 0) return json(404, { error: 'ไม่พบข้อมูล' });
       if (dupOf(Object.assign({}, rows[idx], body || {}), id)) return json(409, DUP);
+      if (table === 'patients' && body && body.hn != null && rows.some(r => r.id !== id && String(r.hn) === String(body.hn))) return json(409, { error: 'เลข HN นี้มีผู้ป่วยใช้แล้ว', code: 'DUPLICATE' });
       if (locked(rows[idx], body || {})) return json(409, PAID);
       rows[idx] = Object.assign({}, rows[idx], body || {}, { id });
       save();

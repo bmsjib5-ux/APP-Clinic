@@ -16,17 +16,18 @@
     const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const dt = (daysAgo, hh, mm) => `${ymd(day(daysAgo))} ${pad(hh)}:${pad(mm)}:00`;
 
+    const HN = n => String((base.getFullYear() + 543) % 100).padStart(2, '0') + '-' + String(n).padStart(5, '0'); // 69-00001
     const patients = [
-      ['HN-0001', 'สมชาย ใจดี', 'ชาย', '1968-03-12', '081-234-5678', 'เพนิซิลลิน', 'ความดันโลหิตสูง', '12/3 ถ.สุขุมวิท ต.ในเมือง อ.เมือง จ.ขอนแก่น'],
-      ['HN-0002', 'สมหญิง รักสุข', 'หญิง', '1975-07-21', '089-876-5432', '', 'เบาหวานชนิดที่ 2', '45 หมู่ 2 ต.บ้านเป็ด อ.เมือง จ.ขอนแก่น'],
-      ['HN-0003', 'วิชัย ทองดี', 'ชาย', '1990-11-02', '086-111-2233', 'แอสไพริน', '', '88/9 ถ.มิตรภาพ ต.ในเมือง อ.เมือง จ.ขอนแก่น'],
-      ['HN-0004', 'มาลี แสงจันทร์', 'หญิง', '1958-01-30', '092-345-6789', '', 'ไขมันในเลือดสูง, ความดันโลหิตสูง', '7 ซ.ศรีจันทร์ 3 ต.ในเมือง อ.เมือง จ.ขอนแก่น'],
-      ['HN-0005', 'ด.ช.ภูมิ รักเรียน', 'ชาย', '2016-05-14', '083-555-0101', 'ซัลฟา', 'หอบหืด', '102 หมู่ 5 ต.ศิลา อ.เมือง จ.ขอนแก่น'],
-      ['HN-0006', 'ประเสริฐ บุญมา', 'ชาย', '1982-09-08', '087-222-4455', '', '', '9/1 ถ.กลางเมือง ต.ในเมือง อ.เมือง จ.ขอนแก่น'],
-      ['HN-0007', 'นภา ศรีสุข', 'หญิง', '1995-12-25', '095-678-1234', '', 'ภูมิแพ้อากาศ', '33 หมู่ 8 ต.พระลับ อ.เมือง จ.ขอนแก่น'],
-      ['HN-0008', 'บุญเรือน คำมี', 'หญิง', '1949-04-17', '080-999-8877', 'ไอบูโพรเฟน', 'โรคไตเรื้อรัง', '15 หมู่ 1 ต.บ้านค้อ อ.เมือง จ.ขอนแก่น'],
-      ['HN-0009', 'ธนพล วงศ์ใหญ่', 'ชาย', '2001-02-03', '061-444-7788', '', '', '220 ถ.ประชาสโมสร ต.ในเมือง อ.เมือง จ.ขอนแก่น'],
-      ['HN-0010', 'กาญจนา พรหมมา', 'หญิง', '1987-06-09', '063-321-6547', '', 'ไมเกรน', '5/7 ซ.หน้าเมือง 12 ต.ในเมือง อ.เมือง จ.ขอนแก่น']
+      [HN(1), 'สมชาย ใจดี', 'ชาย', '1968-03-12', '081-234-5678', 'เพนิซิลลิน', 'ความดันโลหิตสูง', '12/3 ถ.สุขุมวิท ต.ในเมือง อ.เมือง จ.ขอนแก่น'],
+      [HN(2), 'สมหญิง รักสุข', 'หญิง', '1975-07-21', '089-876-5432', '', 'เบาหวานชนิดที่ 2', '45 หมู่ 2 ต.บ้านเป็ด อ.เมือง จ.ขอนแก่น'],
+      [HN(3), 'วิชัย ทองดี', 'ชาย', '1990-11-02', '086-111-2233', 'แอสไพริน', '', '88/9 ถ.มิตรภาพ ต.ในเมือง อ.เมือง จ.ขอนแก่น'],
+      [HN(4), 'มาลี แสงจันทร์', 'หญิง', '1958-01-30', '092-345-6789', '', 'ไขมันในเลือดสูง, ความดันโลหิตสูง', '7 ซ.ศรีจันทร์ 3 ต.ในเมือง อ.เมือง จ.ขอนแก่น'],
+      [HN(5), 'ด.ช.ภูมิ รักเรียน', 'ชาย', '2016-05-14', '083-555-0101', 'ซัลฟา', 'หอบหืด', '102 หมู่ 5 ต.ศิลา อ.เมือง จ.ขอนแก่น'],
+      [HN(6), 'ประเสริฐ บุญมา', 'ชาย', '1982-09-08', '087-222-4455', '', '', '9/1 ถ.กลางเมือง ต.ในเมือง อ.เมือง จ.ขอนแก่น'],
+      [HN(7), 'นภา ศรีสุข', 'หญิง', '1995-12-25', '095-678-1234', '', 'ภูมิแพ้อากาศ', '33 หมู่ 8 ต.พระลับ อ.เมือง จ.ขอนแก่น'],
+      [HN(8), 'บุญเรือน คำมี', 'หญิง', '1949-04-17', '080-999-8877', 'ไอบูโพรเฟน', 'โรคไตเรื้อรัง', '15 หมู่ 1 ต.บ้านค้อ อ.เมือง จ.ขอนแก่น'],
+      [HN(9), 'ธนพล วงศ์ใหญ่', 'ชาย', '2001-02-03', '061-444-7788', '', '', '220 ถ.ประชาสโมสร ต.ในเมือง อ.เมือง จ.ขอนแก่น'],
+      [HN(10), 'กาญจนา พรหมมา', 'หญิง', '1987-06-09', '063-321-6547', '', 'ไมเกรน', '5/7 ซ.หน้าเมือง 12 ต.ในเมือง อ.เมือง จ.ขอนแก่น']
     ].map((r, i) => ({ id: i + 1, hn: r[0], full_name: r[1], gender: r[2], birth_date: r[3], phone: r[4], drug_allergy: r[5], chronic_disease: r[6], address: r[7] }));
 
     const medicines = [
@@ -92,7 +93,7 @@
       [1, 30, 9, 0, 'ตรวจติดตามความดัน', 'BP 146/90, P 82', 'ความดันโลหิตสูง', 200, P, 'นัด 1 เดือน'],
       [7, 45, 16, 30, 'ผื่นคัน ลมพิษ หลังทานอาหารทะเล', 'BP 116/72, T 36.9', 'ลมพิษเฉียบพลัน', 150, P, ''],
       [3, 60, 13, 45, 'ปวดท้องใต้ลิ้นปี่ แสบร้อนกลางอก', 'BP 122/80, T 36.8', 'กรดไหลย้อน', 150, P, 'งดกาแฟ อาหารเผ็ด']
-    ].map((r, i) => ({ id: i + 1, patient_id: r[0], visit_date: dt(r[1], r[2], r[3]), symptoms: r[4], diagnosis: r[8] === W ? null : r[6], service_fee: r[7], status: r[8], note: r[9], appt_date: apptOf(r[1], r[9]), _daysAgo: r[1], ...vitals(r[5]), ...screening(i, r[0]) }));
+    ].map((r, i) => ({ id: i + 1, patient_id: r[0], visit_date: dt(r[1], r[2], r[3]), symptoms: r[4], diagnosis: r[8] === W ? null : r[6], service_fee: r[7], status: r[8], note: r[9], _daysAgo: r[1], ...vitals(r[5]), ...screening(i, r[0]) }));
 
     const AF = 'หลังอาหาร', BF = 'ก่อนอาหาร', PRN = 'เมื่อมีอาการ', EXT = 'ใช้ภายนอก';
     // [visit_id, medicine_id, quantity, meal_timing, printed]
@@ -141,9 +142,15 @@
     ].map((r, i) => ({ id: i + 1, item_name: r[0], price: r[1], unit: r[2], active: true }));
     // Visit 5 (asthma, not yet paid) had a nebuliser treatment.
     const visit_charges = [{ id: 1, visit_id: 5, charge_item_id: 3, quantity: 1, unit_price: 150 }];
+
+    // the follow-ups those visits asked for, and one booked for today
+    const today = ymd(base);
+    const appointments = visits.map(v => ({ v, d: apptOf(Math.round((new Date(today + 'T00:00') - new Date(v.visit_date.slice(0, 10) + 'T00:00')) / 864e5), v.note) })).filter(x => x.d)
+      .map((x, i) => ({ id: i + 1, patient_id: x.v.patient_id, visit_id: x.v.id, appt_date: x.d, appt_time: null, reason: x.v.note, status: x.d <= today ? 'มาตามนัด' : 'นัดไว้' }));
+    appointments.push({ id: appointments.length + 1, patient_id: 6, visit_id: 8, appt_date: today, appt_time: '10:30', reason: 'ติดตามอาการถ่ายเหลว ถ้ายังถ่ายบ่อยให้มาก่อนนัด', status: 'นัดไว้' });
     payments.forEach(p => { p.other_total = 0; });
 
-    return { patients, medicines, visits, prescriptions, payments, charge_items, visit_charges };
+    return { patients, medicines, visits, prescriptions, payments, charge_items, visit_charges, appointments };
   }
 
   // Clinic settings shown before anything is saved in the settings menu.
@@ -168,5 +175,5 @@
     })
   };
 
-  return { buildSampleData, SETTINGS_DEFAULTS, TABLE_ORDER: ['patients', 'medicines', 'visits', 'prescriptions', 'payments', 'charge_items', 'visit_charges'] };
+  return { buildSampleData, SETTINGS_DEFAULTS, TABLE_ORDER: ['patients', 'medicines', 'visits', 'prescriptions', 'payments', 'charge_items', 'visit_charges', 'appointments'] };
 });

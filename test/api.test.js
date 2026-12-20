@@ -292,9 +292,57 @@ test('charge items: price fills visit charges; an item in use cannot be deleted'
   assert.equal((await call('DELETE', `api/visit_charges/${vc.data.id}`)).status, 409);
   assert.equal((await call('PUT', `api/visits/${v.data.id}`, { service_fee: 300 })).status, 409);
   // saving the visit form unchanged, or other fields, still works
-  const same = await call('PUT', `api/visits/${v.data.id}`, { service_fee: 200, note: 'ติดตามแผล', appt_date: '2026-12-26' });
+  const same = await call('PUT', `api/visits/${v.data.id}`, { service_fee: 200, note: 'ติดตามแผล' });
   assert.equal(same.status, 200, JSON.stringify(same.data));
-  assert.equal(same.data.appt_date, '2026-12-26');
+  assert.equal(same.data.note, 'ติดตามแผล');
+});
+
+test('appointments: own table, date range and id-list filters', async () => {
+  const p = await call('POST', 'api/patients', { hn: 'TEST-APPT-' + Date.now(), full_name: 'ทดสอบ นัด', gender: 'หญิง' });
+  created.push(['patients', p.data.id]);
+  const v = await call('POST', 'api/visits', { patient_id: p.data.id, visit_date: '2026-12-19 09:00:00', symptoms: 'ความดัน', status: 'รอตรวจ' });
+  created.push(['visits', v.data.id]);
+  const ids = [];
+  for (const [d, t] of [['2026-12-26', '09:30'], ['2027-01-19', null]]) {
+    const a = await call('POST', 'api/appointments', { patient_id: p.data.id, visit_id: v.data.id, appt_date: d, appt_time: t, reason: 'ติดตามความดัน', status: 'นัดไว้' });
+    assert.equal(a.status, 201, JSON.stringify(a.data));
+    created.push(['appointments', a.data.id]); ids.push(a.data.id);
+  }
+  assert.equal((await call('POST', 'api/appointments', { patient_id: p.data.id, appt_date: '2026-12-26' })).status, 400); // status required
+
+  const range = await call('GET', `api/appointments?patient_id=${p.data.id}&appt_date_from=2026-12-20&appt_date_to=2026-12-31`);
+  assert.deepEqual(range.data.rows.map(r => r.id), [ids[0]]);
+  assert.equal(range.data.rows[0].appt_time, '09:30');
+  assert.equal((await call('GET', `api/appointments?patient_id=${p.data.id}&appt_date_from=2027-01-01`)).data.total, 1);
+
+  const kept = await call('PUT', `api/appointments/${ids[0]}`, { status: 'มาตามนัด' });
+  assert.equal(kept.data.status, 'มาตามนัด');
+  assert.equal((await call('GET', `api/appointments?patient_id=${p.data.id}&status=นัดไว้`)).data.total, 1);
+
+  // visit_id_in picks rows of the listed visits; an empty list picks none
+  assert.equal((await call('GET', `api/appointments?visit_id_in=${v.data.id},99999999`)).data.total, 2);
+  assert.equal((await call('GET', 'api/appointments?visit_id_in=')).data.total, 0);
+  // the visit's own range filter works on datetimes
+  const vr = await call('GET', `api/visits?patient_id=${p.data.id}&visit_date_from=2026-12-19 00:00:00&visit_date_to=2026-12-19 23:59:59`);
+  assert.equal(vr.data.total, 1);
+});
+
+test('HN: a new patient without one gets the year\'s next YY-NNNNN; duplicates are refused', async () => {
+  const pre = repo.hnPrefix();
+  const expect = await repo.nextHn(db);
+  assert.match(expect, /^\d{2}-\d{5}$/);
+  assert.ok(expect.startsWith(pre));
+  const a = await call('POST', 'api/patients', { full_name: 'ทดสอบ HN อัตโนมัติ', gender: 'ชาย' });
+  assert.equal(a.status, 201, JSON.stringify(a.data));
+  created.push(['patients', a.data.id]);
+  assert.equal(a.data.hn, expect);
+  const b = await call('POST', 'api/patients', { hn: '', full_name: 'ทดสอบ HN ถัดไป', gender: 'หญิง' });
+  created.push(['patients', b.data.id]);
+  assert.equal(Number(b.data.hn.slice(3)), Number(expect.slice(3)) + 1);
+  const dup = await call('POST', 'api/patients', { hn: a.data.hn, full_name: 'ทดสอบ HN ซ้ำ', gender: 'ชาย' });
+  if (dup.data && dup.data.id) created.push(['patients', dup.data.id]);
+  assert.equal(dup.status, 409);
+  assert.equal((await call('PUT', `api/patients/${b.data.id}`, { hn: a.data.hn })).status, 409);
 });
 
 test('ensureTables adds a column the schema gained after the table was made', async () => {
