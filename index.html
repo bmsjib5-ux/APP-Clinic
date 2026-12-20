@@ -1023,8 +1023,12 @@ async function render(focus=false){
 
 /* ---------- home ---------- */
 let HOMEQ={rows:[],page:0,size:0};
+// home queue columns: [heading, how a row sorts]
+const QCOLS=[['คิว',v=>Number(v.queue_no)||0,'qh'],['เวลามา',v=>String(v.visit_date)],['เลข HN',v=>(REF.patients.get(Number(v.patient_id))||{}).hn||''],
+  ['ชื่อ-นามสกุล',v=>(REF.patients.get(Number(v.patient_id))||{}).full_name||''],['การวินิจฉัย',v=>v.diagnosis||''],['สถานะ',v=>STATUSES.indexOf(v.status)]];
 function renderQueue(refit){
-  const q=$('#queue');if(!q)return;const H=HOMEQ,rows=H.rows;
+  const q=$('#queue');if(!q)return;const H=HOMEQ;
+  const rows=H.sort==null?H.rows:[...H.rows].sort((a,b)=>(H.order==='asc'?1:-1)*byKey(QCOLS[H.sort][1](a),QCOLS[H.sort][1](b))||String(a.visit_date).localeCompare(String(b.visit_date)));
   H.calling=(rows.filter(calledOn).sort((a,b)=>String(b.called_at).localeCompare(String(a.called_at)))[0]||{}).id;
   const more=H.outside?`<button type="button" class="btn small" id="qall">มีผู้ป่วยค้างจากวันอื่นอีก ${H.outside} ราย · ดูทั้งหมด</button>`:'';
   const showAll=()=>{const b=$('#qall');if(b)b.onclick=()=>{Object.assign(getRange('home'),{q:'all',from:'',to:''});render()}};
@@ -1033,7 +1037,7 @@ function renderQueue(refit){
   const pages=Math.max(1,Math.ceil(rows.length/H.size));H.page=Math.min(H.page,pages-1);
   const shown=rows.slice(H.page*H.size,(H.page+1)*H.size);
   q.innerHTML=`<div class="tablewrap"><table class="data"><caption class="sr-only">ผู้ป่วยที่รอดำเนินการ เรียงตามเวลาที่มาตรวจ</caption>
-    <thead><tr><th scope="col" class="qh">คิว</th><th scope="col">เวลามา</th><th scope="col">เลข HN</th><th scope="col">ชื่อ-นามสกุล</th><th scope="col">การวินิจฉัย</th><th scope="col">สถานะ</th><th scope="col">ดำเนินการ</th></tr></thead><tbody>
+    <thead><tr>${QCOLS.map(([l,,cls],i)=>`<th scope="col"${cls?` class="${cls}"`:''} aria-sort="${H.sort===i?(H.order==='asc'?'ascending':'descending'):'none'}"><button type="button" class="sortbtn" data-qsort="${i}">${l}${H.sort===i?(H.order==='asc'?' ▲':' ▼'):''}</button></th>`).join('')}<th scope="col">ดำเนินการ</th></tr></thead><tbody>
     ${shown.map(v=>{const p=REF.patients.get(Number(v.patient_id))||{};const waitDoc=v.status===STATUSES[0];const calledToday=calledOn(v);
       return `<tr${H.calling===v.id?' class="calling"':''}><td data-label="คิว" class="nm qcell">${v.queue_no!=null?`<b>${esc(v.queue_no)}</b>`:'-'}</td><td data-label="เวลาที่มา" class="nm" title="${esc(thDT(v.visit_date))}">${qTime(v.visit_date)}</td><td data-label="เลข HN" class="nm">${esc(p.hn||'-')}</td>
       <td data-label="ชื่อ-นามสกุล" class="nm qname">${esc(p.full_name||'-')}${p.drug_allergy?` <span class="allergy-tag" title="แพ้ยา: ${esc(p.drug_allergy)}">${ico('alert')} <span class="qn">แพ้ยา: </span>${esc(p.drug_allergy)}</span>`:''}</td>
@@ -1046,6 +1050,7 @@ function renderQueue(refit){
   q.querySelectorAll('td.clip').forEach(td=>td.title=td.textContent.trim());
   showAll();
   q.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>go('patient',{id:b.dataset.qp}));
+  q.querySelectorAll('[data-qsort]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.qsort);H.order=H.sort===i&&H.order==='asc'?'desc':'asc';H.sort=i;H.page=0;renderQueue(false)});
   q.querySelectorAll('[data-qc]').forEach(b=>b.onclick=async()=>{
     const v=H.rows.find(x=>String(x.id)===b.dataset.qc),at=stampSQL();b.disabled=true;
     try{await api('api/visits/'+encodeURIComponent(v.id),{method:'PUT',body:{called_at:at}});v.called_at=at;H.calling=v.id;
@@ -1076,7 +1081,7 @@ async function renderHome(m){
     await loadRefs(['patients']);
     const rows=[...a.rows,...b.rows].sort((x,y)=>String(x.visit_date).localeCompare(String(y.visit_date)));
     // pending patients from other days must not vanish quietly
-    HOMEQ={rows,page:0,size:0,outside:Math.max(0,all0.total+all1.total-a.total-b.total)};
+    HOMEQ={rows,page:0,size:0,outside:Math.max(0,all0.total+all1.total-a.total-b.total),sort:HOMEQ.sort,order:HOMEQ.order}; // the chosen sort stays
     renderQueue(true);
   }catch(e){const q=$('#queue');if(q)q.innerHTML=errHTML(e.message)}
 }
@@ -1475,16 +1480,22 @@ function renderTableView(m,t){
   wireBackSettings(m);
   loadTable(t);
 }
-// One page of a table. A column worked out here (calc) cannot be sorted by the server:
-// then every row of the search/date range is fetched (up to 1000), worked out, sorted and cut to the page.
+// What a linked record sorts by: the patient's name, the drug's name, the visit's date...
+function refKey(ref,id){const r=REF[ref]&&REF[ref].get(Number(id));if(!r)return '';
+  return ref==='patients'?r.full_name:ref==='medicines'?r.drug_name:ref==='charge_items'?r.item_name:ref==='visits'?String(r.visit_date):String(id)}
+const byKey=(a,b)=>typeof a==='number'&&typeof b==='number'?a-b:String(a??'').localeCompare(String(b??''),'th',{numeric:true});
+// One page of a table. Two kinds of column the server cannot sort the way they read:
+// one worked out here (calc) and a link to another table (shown by name, stored as a number).
+// For those, every row of the search/date range is fetched (up to 1000), sorted here and cut to the page.
 async function fetchPage(t,st,extra){
   const c=colOf(t,st.sort);
-  if(!(c&&c.calc))return api(`api/${t}?`+qs({q:st.q,sort:st.sort,order:st.order,limit:st.limit,offset:st.offset,...extra}));
-  const all=await api(`api/${t}?`+qs({q:st.q,sort:'visit_date',order:'desc',limit:1000,...extra}));
-  await addVisitTotals(all.rows);
+  if(!(c&&(c.calc||c.t==='ref')))return api(`api/${t}?`+qs({q:st.q,sort:st.sort,order:st.order,limit:st.limit,offset:st.offset,...extra}));
+  const all=await api(`api/${t}?`+qs({q:st.q,sort:'id',order:'desc',limit:1000,...extra}));
+  if(c.calc)await addVisitTotals(all.rows);else await loadRefs([c.ref]);
+  const key=r=>c.calc?Number(r[c.k])||0:refKey(c.ref,r[c.k]);
   const dir=st.order==='asc'?1:-1;
-  all.rows.sort((a,b)=>dir*((Number(a[st.sort])||0)-(Number(b[st.sort])||0)));
-  return {rows:all.rows.slice(st.offset,st.offset+st.limit),total:all.rows.length,calcSorted:true};
+  all.rows.sort((a,b)=>dir*byKey(key(a),key(b))||b.id-a.id);
+  return {rows:all.rows.slice(st.offset,st.offset+st.limit),total:all.rows.length,calcSorted:!!c.calc};
 }
 async function loadTable(t){
   const tl=$('#tl');if(!tl)return;
