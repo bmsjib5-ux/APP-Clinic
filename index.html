@@ -109,6 +109,14 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
   #tl table.data td{overflow:hidden;text-overflow:ellipsis}
 }
 /* below 1700px the payment breakdown columns go; the net total, the edit form and the receipt keep them */
+/* data pages on desktop: the page fills the screen, the table scrolls under its fixed header, the pager stays at the bottom */
+@media (min-width:861px){
+  main:has(#tl){height:calc(100vh - var(--tb,74px));display:flex;flex-direction:column;padding-bottom:1rem;overflow:hidden}
+  main:has(#tl)>*{flex:none}
+  main:has(#tl)>#tl{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  #tl>.tablewrap{flex:0 1 auto;min-height:0;overflow:auto}
+  #tl>.pager{margin-top:auto;padding-top:.6rem;flex:none}
+}
 @media (min-width:861px) and (max-width:1699px){#tl table.t-payments :is(.k-medicine_total,.k-service_total,.k-other_total,.k-discount){display:none}}
 @media (min-width:861px){#queue td.nm{white-space:nowrap}#queue td.clip{max-width:0;width:100%}}
 
@@ -1336,6 +1344,7 @@ async function renderBill(m,vid){
 
 /* ---------- generic table screens ---------- */
 const LS={};
+const PAGE_ROWS=20; // rows per page on the data pages
 function rowTitle(t,r){
   if(t==='patients')return r.full_name;if(t==='medicines')return r.drug_name;
   if(t==='visits')return refText('visits',r.id);
@@ -1410,11 +1419,11 @@ function fitRows(box,min=3,px=false){
   return px?innerHeight-used:Math.max(min,Math.floor((innerHeight-used)/rowH));
 }
 let fitTimer;
-function refitTable(){clearTimeout(fitTimer);fitTimer=setTimeout(()=>{if(curTable&&$('#tl .tablewrap'))loadTable(curTable);if($('#queue .tablewrap'))renderQueue(true)},200)}
+function refitTable(){clearTimeout(fitTimer);fitTimer=setTimeout(()=>{if($('#queue .tablewrap'))renderQueue(true)},200)}
 addEventListener('resize',refitTable);
 function renderTableView(m,t){
   const M=META[t];curTable=t;
-  const st=LS[t]||(LS[t]={q:'',sort:M.sort,order:M.order||'desc',offset:0,limit:15});
+  const st=LS[t]||(LS[t]={q:'',sort:M.sort,order:M.order||'desc',offset:0,limit:PAGE_ROWS});st.limit=PAGE_ROWS;
   const cols=M.list.map(k=>colOf(t,k));
   m.innerHTML=`<div class="tablehead"><h1 tabindex="-1">${M.title||M.name}</h1>${M.date?rangeHTML('t:'+t,M.date.future):''}${SET_PAGES.some(c=>c.go[1].t===t)?'<button type="button" class="btn" data-backset>← กลับไปหน้าตั้งค่า</button>':''}</div>${M.intro?`<p class="steps">${esc(M.intro)}</p>`:''}
   <div class="toolbar">
@@ -1432,7 +1441,7 @@ function renderTableView(m,t){
   wireBackSettings(m);
   loadTable(t);
 }
-async function loadTable(t,fitted){
+async function loadTable(t){
   const tl=$('#tl');if(!tl)return;
   const M=META[t],st=LS[t];const cols=M.list.map(k=>colOf(t,k));
   tl.innerHTML=LOADING;
@@ -1468,26 +1477,6 @@ async function loadTable(t,fitted){
     <div class="pager"><span>หน้า ${page} จาก ${pages} · ทั้งหมด ${d.total} รายการ</span>
     <span class="btnrow"><button type="button" class="btn" id="pp" ${page<=1?'disabled':''}>← ก่อนหน้า</button><button type="button" class="btn" id="pn" ${page>=pages?'disabled':''}>ถัดไป →</button></span></div>`;
     tl.querySelectorAll('td.clip').forEach(td=>td.title=td.textContent.trim());
-    // A heading row takes a row's space, so a grouped page holds fewer items:
-    // take as many rows, in server order, as fit together with their patients' headings.
-    let fit=fitRows(tl);
-    if(fit&&groups){
-      const space=fitRows(tl,3,true),trs=[...tl.querySelectorAll('tbody tr')];
-      const rowH=Math.max(...trs.filter(r=>!r.classList.contains('grp')).map(r=>r.offsetHeight)),headH=Math.max(...trs.filter(r=>r.classList.contains('grp')).map(r=>r.offsetHeight));
-      const key=r=>{const v=REF.visits.get(Number(r.visit_id));return v?'p'+v.patient_id:'v'+r.visit_id};
-      const seen=new Set();let used=0,n=0;
-      for(const r of d.rows){const k=key(r),add=rowH+(seen.has(k)?0:headH);if(used+add>space)break;used+=add;seen.add(k);n++}
-      fit=Math.max(2,n<d.rows.length?n:n+Math.floor((space-used)/rowH));
-      // A new page size brings other patients, so other headings: after the first pass
-      // only shrink, which always ends on a page that fits instead of flipping back and forth.
-      if((fitted|0)>=1&&fit>st.limit)fit=st.limit;
-    }
-    if(fit&&fit!==st.limit){
-      const shownAll=d.total<=st.limit&&d.total<=fit;
-      if(!groups)st.offset=Math.floor(st.offset/fit)*fit;st.limit=fit;
-      if((fitted|0)<(groups?4:1)&&!shownAll)return loadTable(t,(fitted|0)+1);
-      if(shownAll)$('#tl .pager span').textContent=`หน้า 1 จาก 1 · ทั้งหมด ${d.total} รายการ`;
-    }
     tl.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;if(st.sort===k)st.order=st.order==='asc'?'desc':'asc';else{st.sort=k;st.order='asc'}st.offset=0;$('#ts').value=k;$('#to').textContent=st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย';loadTable(t)});
     tl.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openForm(t,d.rows.find(r=>r.id==b.dataset.e),{},()=>loadTable(t)));
     tl.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const r=d.rows.find(x=>x.id==b.dataset.d);delRow(t,r,rowTitle(t,r),()=>loadTable(t))});
