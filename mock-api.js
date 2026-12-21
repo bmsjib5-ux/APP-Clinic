@@ -265,8 +265,12 @@
       b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;background:#fff8e1;color:#5d4300;border:1px solid #f0c36d;border-radius:10px;padding:8px 12px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:calc(100vw - 24px)';
       const btn = b.querySelector('button');
       btn.style.cssText = 'margin-left:8px;font:inherit;font-size:13px;padding:3px 8px;border-radius:6px;border:1px solid #c9a043;background:#fff;cursor:pointer';
-      btn.onclick = () => {
-        if (!confirm('ล้างข้อมูลที่แก้ไขในเบราว์เซอร์นี้ แล้วกลับไปใช้ข้อมูลตัวอย่างใช่ไหม?')) return;
+      btn.onclick = async () => {
+        const msg = 'ล้างข้อมูลที่แก้ไขในเบราว์เซอร์นี้ แล้วกลับไปใช้ข้อมูลตัวอย่างใช่ไหม?';
+        const ok = window.confirmBox // the page's own popup; the browser's only if the page has none
+          ? await window.confirmBox(msg, { title: 'ล้างข้อมูลตัวอย่าง', yes: 'ล้างข้อมูล', no: 'ยกเลิก' })
+          : confirm(msg);
+        if (!ok) return;
         localStorage.removeItem(STORE_KEY); location.reload();
       };
       document.body.appendChild(b);

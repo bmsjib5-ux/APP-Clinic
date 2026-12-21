@@ -557,6 +557,10 @@ dialog{border:0;border-radius:8px;padding:0;width:min(1280px,96vw);max-height:94
 dialog::backdrop{background:rgba(10,25,40,.55)}
 .dlg-head{display:flex;justify-content:space-between;align-items:center;padding:.6rem 1.3rem;background:var(--pri-d);color:#fff;position:sticky;top:0;z-index:2}
 .dlg-head h2{margin:0;font-size:1.3rem;color:#fff}
+#cdlg{width:min(34rem,94vw)}#cdlg .dlg-head{background:var(--bad)}#cdlg.ok .dlg-head{background:var(--pri-d)}
+.cdlgmsg{font-size:1.15rem;margin:.2rem 0 .6rem;white-space:pre-line}
+.cdlgask{display:flex;flex-direction:column;gap:.35rem;font-weight:700}.cdlgask[hidden]{display:none}.cdlgask input{font:inherit;font-size:1.2rem;width:8rem;padding:.4rem .6rem;border:1px solid var(--line-strong);border-radius:var(--radius)}
+#cdlg .dlg-foot{display:flex;justify-content:flex-end;gap:.6rem}
 .dlg-info{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1.4rem;margin:0 1rem 0 1.6rem;color:#fff;font-size:1.1rem}
 .dlg-info[hidden]{display:none}
 .dlg-info>span{display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}.dlg-info b{font-weight:700}
@@ -863,7 +867,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 
 <dialog id="cdlg" aria-labelledby="cdlgTitle">
   <div class="dlg-head"><h2 id="cdlgTitle">ยืนยันการลบ</h2></div>
-  <div class="dlg-body"><p id="cdlgMsg" style="font-size:1.15rem"></p></div>
+  <div class="dlg-body"><p id="cdlgMsg" class="cdlgmsg"></p><label id="cdlgAsk" class="cdlgask" hidden><span id="cdlgAskL"></span><input id="cdlgIn" type="number" min="1" step="1" inputmode="numeric"></label></div>
   <div class="dlg-foot"><button type="button" class="btn big" id="cNo">ไม่ลบ</button><button type="button" class="btn danger solid big" id="cYes">ลบข้อมูล</button></div>
 </dialog>
 
@@ -1581,7 +1585,7 @@ async function renderBill(m,vid){
   };
   m.querySelectorAll('[data-delvc]').forEach(b=>b.onclick=async()=>{
     const l=extras.find(x=>String(x.id)===b.dataset.delvc);
-    if(!confirm(`ลบ "${l.name}" ออกจากการคิดเงินครั้งนี้ใช่ไหม?`))return;
+    if(!await confirmBox(`ลบ “${l.name}” ออกจากการคิดเงินครั้งนี้ใช่ไหม?`,{title:'ลบรายการค่าใช้จ่าย',yes:'ลบรายการ'}))return;
     b.disabled=true;
     try{await api('api/visit_charges/'+encodeURIComponent(l.id),{method:'DELETE'});toast('ลบรายการแล้ว');render()}catch(e){toast(e.message,'err');b.disabled=false}
   });
@@ -1788,14 +1792,22 @@ async function loadTable(t){
 }
 
 /* ---------- delete ---------- */
-function confirmBox(msg){
+// The app's own yes/no popup, used everywhere in place of the browser's confirm().
+// Defaults suit a delete; pass {title, yes, no, danger:false} for other questions. "No" has the focus.
+function confirmBox(msg,o={}){
   return new Promise(res=>{
-    const d=$('#cdlg');$('#cdlgMsg').textContent=msg;
-    const done=v=>{d.close();$('#cYes').onclick=$('#cNo').onclick=null;d.oncancel=null;res(v)};
-    $('#cYes').onclick=()=>done(true);$('#cNo').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};
-    d.showModal();$('#cNo').focus();
+    const d=$('#cdlg'),yes=$('#cYes'),no=$('#cNo');
+    $('#cdlgTitle').textContent=o.title||'ยืนยันการลบ';$('#cdlgMsg').textContent=msg;
+    yes.textContent=o.yes||'ลบข้อมูล';no.textContent=o.no||'ไม่ลบ';
+    const danger=o.danger!==false;d.classList.toggle('ok',!danger);yes.className='btn big solid '+(danger?'danger':'primary');
+    const ask=$('#cdlgAsk'),inp=$('#cdlgIn');ask.hidden=!o.ask;
+    if(o.ask){$('#cdlgAskL').textContent=o.ask;inp.value=o.value??'';inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();yes.click()}}}
+    const done=v=>{d.close();yes.onclick=no.onclick=null;d.oncancel=null;inp.onkeydown=null;res(v)};
+    yes.onclick=()=>done(o.ask?inp.value:true);no.onclick=()=>done(o.ask?null:false);d.oncancel=e=>{e.preventDefault();done(o.ask?null:false)};
+    d.showModal();if(o.ask){inp.focus();inp.select()}else no.focus();
   });
 }
+window.confirmBox=confirmBox; // mock-api.js (demo mode) uses it too
 // Before a drug is ordered for a patient: a drug they are (or may be) allergic to needs a deliberate yes.
 // "ไม่สั่ง" has the focus, so a stray Enter or a scanner's Enter never orders it.
 function allergyOK(p,m){
@@ -2043,7 +2055,7 @@ function wireVisitRx(form,row){
     box.querySelectorAll('.rxdel').forEach(b=>b.onclick=async()=>{
       const kind=b.dataset.kind,list=kind==='rx'?pr:vc,r=list.find(x=>String(x.id)===b.dataset.id);
       const name=kind==='rx'?med(r.medicine_id).drug_name:item(r.charge_item_id).item_name;
-      if(!confirm(`ลบ "${name}" ออกจากการตรวจนี้ใช่ไหม?`))return;
+      if(!await confirmBox(`ลบ “${name}” ออกจากการตรวจนี้ใช่ไหม?`,{title:kind==='rx'?'ลบยา':'ลบค่าบริการ',yes:'ลบรายการ'}))return;
       try{await api(`api/${kind==='rx'?'prescriptions':'visit_charges'}/`+encodeURIComponent(r.id),{method:'DELETE'});
         list.splice(list.indexOf(r),1);paint();say(`ลบ ${name} แล้ว`)}
       catch(e){say(e.message,true)}
@@ -2577,7 +2589,7 @@ async function openShareDialog(visitId,onChange=()=>{}){
     if(live){
       $('#shcopy').onclick=()=>navigator.clipboard.writeText(live.url).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>toast('คัดลอกไม่ได้ — เลือกข้อความแล้วกด Ctrl+C','err'));
       $('#shrevoke').onclick=async()=>{
-        if(!confirm('ยกเลิกลิงก์นี้ใช่ไหม? ผู้ป่วยจะเปิดดูผลจากลิงก์นี้ไม่ได้อีก'))return;
+        if(!await confirmBox('ยกเลิกลิงก์นี้ใช่ไหม? ผู้ป่วยจะเปิดดูผลจากลิงก์นี้ไม่ได้อีก',{title:'ยกเลิกลิงก์ส่งผล',yes:'ยกเลิกลิงก์',no:'ไม่ยกเลิก'}))return;
         try{await api(`api/visits/${visitId}/share`,{method:'DELETE'});live=null;onChange(null);toast('ยกเลิกลิงก์แล้ว');draw()}catch(e){toast(e.message,'err')}
       };
     }
@@ -2674,7 +2686,7 @@ async function renderFiles(visit){
   };
   box.querySelectorAll('[data-fview]').forEach(b=>b.onclick=()=>viewImage(fl.find(f=>f.id==b.dataset.fview)));
   box.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=async()=>{
-    const f=fl.find(x=>x.id==b.dataset.fdel);if(!confirm(`ลบไฟล์ “${f.file_name}” ?`))return;
+    const f=fl.find(x=>x.id==b.dataset.fdel);if(!await confirmBox(`ลบไฟล์ “${f.file_name}” ใช่ไหม?`,{title:'ลบไฟล์แนบ',yes:'ลบไฟล์'}))return;
     try{await api('api/files/'+f.id,{method:'DELETE'});toast('ลบไฟล์แล้ว');renderFiles(visit)}catch(e){toast(e.message,'err')}
   });
 }
@@ -2703,11 +2715,11 @@ async function renderBarcodes(med){
   [code,qty,note].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();add()}}));
   $('#bcAddBtn').onclick=add;
   box.querySelectorAll('[data-bcdel]').forEach(b=>b.onclick=async()=>{
-    const r=rows.find(x=>x.id==b.dataset.bcdel);if(!confirm(`ลบบาร์โค้ด ${r.barcode} ?`))return;
+    const r=rows.find(x=>x.id==b.dataset.bcdel);if(!await confirmBox(`ลบบาร์โค้ด ${r.barcode} ใช่ไหม?`,{title:'ลบบาร์โค้ด',yes:'ลบบาร์โค้ด'}))return;
     try{await api('api/medicine_barcodes/'+r.id,{method:'DELETE'});toast('ลบบาร์โค้ดแล้ว');renderBarcodes(med)}catch(e){toast(e.message,'err')}
   });
   $('#bcPrint').onclick=async()=>{
-    const n=prompt(`บาร์โค้ดของคลินิกสำหรับ “${med.drug_name}”\nสแกน 1 ครั้งเท่ากับกี่ ${med.unit||'หน่วย'}?`,'1');if(n==null)return;
+    const n=await confirmBox(`บาร์โค้ดของคลินิกสำหรับ “${med.drug_name}”`,{title:'พิมพ์บาร์โค้ดของคลินิก',ask:`สแกน 1 ครั้งเท่ากับกี่ ${med.unit||'หน่วย'}`,value:'1',yes:'สร้างบาร์โค้ด',no:'ยกเลิก',danger:false});if(n==null)return;
     const q=Math.floor(Number(n));if(!(q>=1)){toast('จำนวนต้องเป็นตัวเลขอย่างน้อย 1','err');return}
     const c=clinicBarcode(med.id,q);
     try{
@@ -2724,7 +2736,8 @@ const formDirty=()=>!!formCtx&&formCtx.snap!=null&&formSnap($('#fform'))!==formC
 function closeRequest(e){
   if(!formDirty())return;
   e.preventDefault();
-  if(confirm('ข้อมูลที่กรอกยังไม่ได้บันทึก ปิดฟอร์มโดยไม่บันทึกใช่ไหม?')){$('#fdlg').close();formCtx=null}
+  confirmBox('ข้อมูลที่กรอกยังไม่ได้บันทึก ปิดฟอร์มโดยไม่บันทึกใช่ไหม?',{title:'ยังไม่ได้บันทึก',yes:'ปิดโดยไม่บันทึก',no:'กลับไปแก้ไข'})
+    .then(ok=>{if(ok){$('#fdlg').close();formCtx=null}});
 }
 $('#fdlg').addEventListener('keydown',e=>{if(e.key==='Escape')closeRequest(e)});
 $('#fdlg').addEventListener('cancel',closeRequest);
@@ -3065,7 +3078,7 @@ function wireDbForm(st){
   f.addEventListener('submit',async e=>{
     e.preventDefault();
     const v=vals();if(tested!==sig(v)){save.disabled=true;return}
-    if(!confirm(`สลับไปใช้ฐานข้อมูล "${v.database}" ที่ ${v.host}:${v.port} ใช่ไหม?\nทุกเครื่องในคลินิกจะเห็นข้อมูลจากฐานข้อมูลนี้ทันที`))return;
+    if(!await confirmBox(`สลับไปใช้ฐานข้อมูล "${v.database}" ที่ ${v.host}:${v.port} ใช่ไหม?\nทุกเครื่องในคลินิกจะเห็นข้อมูลจากฐานข้อมูลนี้ทันที`,{title:'สลับฐานข้อมูล',yes:'สลับฐานข้อมูล',no:'ยกเลิก'}))return;
     save.disabled=true;testBtn.disabled=true;save.textContent='กำลังสลับ...';
     try{
       const r=await api('api/system/db',{method:'PUT',body:{...v,seed:f.elements.seed.checked}});
