@@ -218,7 +218,7 @@ table.data th.k-queue_no,table.data td.k-queue_no{text-align:center}
 #tl table.data th.k-queue_no{width:4.5rem}
 #tl table.data th.c-count{width:4.4rem}
 #tl table.t-visits th.k-patient_id{width:16%}
-#tl table.t-visits{min-width:1450px} /* many columns: on a narrower screen the table scrolls sideways inside its box */
+#tl table.t-visits{min-width:1520px} /* many columns: on a narrower screen the table scrolls sideways inside its box */
 #tl table.t-visits :is(th,td).k-queue_no{position:sticky;left:0}#tl table.t-visits :is(th.c-act,td.actions){position:sticky;right:0}
 #tl table.t-visits td:is(.k-queue_no,.actions){background:#fff;z-index:1}#tl table.t-visits th:is(.k-queue_no,.c-act){z-index:3}
 #tl table.t-visits td.actions{box-shadow:-1px 0 0 var(--line)}
@@ -244,6 +244,16 @@ button.stbtn .badge::after{content:" ⇄";font-weight:700}
 .tsearch{display:flex;gap:.5rem;flex:1 1 260px;min-width:0}
 .toolbar select{max-width:15rem}
 .tablehead{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 .8rem;padding-bottom:.4rem}
+.filesec{grid-column:1/-1;border-top:1px solid var(--line);margin-top:.6rem;padding-top:.6rem}
+.filesec h3{font-size:1rem;margin:0 0 .4rem;color:var(--pri-d)}.filesec h3 .pmeta{font-weight:400}
+ul.files{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.6rem}
+ul.files li{display:flex;flex-direction:column;align-items:center;gap:.25rem;width:7.5rem;font-size:.85rem}
+ul.files li.fadd{width:auto;justify-content:center}
+.fthumb{display:flex;align-items:center;justify-content:center;width:7.5rem;height:6rem;border:1px solid var(--line-strong);border-radius:var(--radius);background:#f6f8fa;overflow:hidden;padding:0;cursor:zoom-in;font-weight:800;color:var(--pri-d);text-decoration:none}
+.fthumb img{width:100%;height:100%;object-fit:cover}.fthumb.pdf{cursor:pointer}
+.fname{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#imgview{max-width:96vw;max-height:96vh;padding:.5rem;border:0;border-radius:var(--radius)}#imgview::backdrop{background:rgba(0,0,0,.75)}
+#imgview img{display:block;max-width:calc(96vw - 1rem);max-height:calc(96vh - 3.5rem);margin-top:.4rem}
 .bcsec{grid-column:1/-1;border-top:1px solid var(--line);margin-top:.6rem;padding-top:.6rem}
 .bcsec h3{font-size:1rem;margin:0 0 .4rem;color:var(--pri-d)}
 .bctable{margin-bottom:.5rem}.bctable code{font-size:.95rem}
@@ -898,10 +908,10 @@ const META={
   patients:{name:'ผู้ป่วย',title:'ทะเบียนผู้ป่วย',icon:'user',add:'เพิ่มผู้ป่วย',list:['hn','full_name','gender','phone','drug_allergy','chronic_disease'],sort:'id'},
   medicines:{name:'รายการยา',icon:'pill',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage','_bc'],sort:'drug_name',order:'asc',
     shown:[{k:'_bc',l:'จำนวนบาร์โค้ดของยานี้',tl:'บาร์โค้ด',t:'count',calc:1}]},
-  visits:{name:'การตรวจ (เวชระเบียน)',title:'ห้องตรวจ',icon:'clipboard',add:'เพิ่มการตรวจ',list:['queue_no','visit_date','patient_id','nursing_note','physical_exam','diagnosis','_rx','_vc','service_fee','_total','status'],sort:'visit_date',
+  visits:{name:'การตรวจ (เวชระเบียน)',title:'ห้องตรวจ',icon:'clipboard',add:'เพิ่มการตรวจ',list:['queue_no','visit_date','patient_id','nursing_note','physical_exam','diagnosis','_rx','_vc','service_fee','_total','_files','status'],sort:'visit_date',
     // queue_no is given by the server: listed, never in the form; _ columns are worked out from other tables (calc: sorted in the browser, see fetchPage)
     shown:[{k:'queue_no',l:'คิว',tl:'คิว',t:'integer'},{k:'_rx',l:'จำนวนยา (รายการ)',tl:'ยา',t:'count',calc:1},{k:'_vc',l:'จำนวนค่าใช้จ่าย (รายการ)',tl:'ค่าใช้จ่าย',t:'count',calc:1},
-      {k:'_total',l:'ราคารวม (บาท)',tl:'ราคารวม',t:'number',calc:1}]}, // queue_no is given by the server: listed, never in the form
+      {k:'_total',l:'ราคารวม (บาท)',tl:'ราคารวม',t:'number',calc:1},{k:'_files',l:'จำนวนไฟล์แนบ เช่น ใบที่แพทย์เขียน',tl:'ไฟล์',t:'count',calc:1}]}, // queue_no is given by the server: listed, never in the form
   prescriptions:{name:'รายการสั่งยา (ฉลากยา)',icon:'list',add:'เพิ่มรายการสั่งยา',list:['visit_id','medicine_id','quantity','usage_instruction','meal_timing','sticker_printed'],sort:'id',group:'hn'},
   payments:{name:'การชำระเงิน',icon:'receipt',add:'เพิ่มการชำระเงิน',list:['receipt_no','visit_id','medicine_total','service_total','other_total','discount','grand_total','method','paid_at'],sort:'paid_at'},
   charge_items:{name:'รายการค่าใช้จ่าย',icon:'calc',add:'เพิ่มรายการค่าใช้จ่าย',list:['item_name','price','unit','active'],sort:'item_name',order:'asc',
@@ -980,8 +990,10 @@ async function addCalc(t,rows){
 async function addVisitTotals(rows){
   if(rows.length>150){for(let i=0;i<rows.length;i+=150)await addVisitTotals(rows.slice(i,i+150));return} // ~2-3 drugs a visit stays under the 1000-row limit
   const ids=rows.map(r=>r.id).join(','),get=(t,x={})=>api(`api/${t}?`+qs({visit_id_in:ids,limit:1000,...x})).then(d=>d.rows);
-  const [rx,vc,pay]=await Promise.all([get('prescriptions'),get('visit_charges'),get('payments',{sort:'paid_at',order:'desc'}),loadRefs(['medicines'])]);
+  const [rx,vc,pay,nf]=await Promise.all([get('prescriptions'),get('visit_charges'),get('payments',{sort:'paid_at',order:'desc'}),
+    api('api/visit_files/counts?'+qs({visit_id_in:ids})).catch(()=>({})),loadRefs(['medicines'])]);
   for(const r of rows){
+    r._files=Number(nf[r.id])||0;
     const mine=a=>a.filter(x=>Number(x.visit_id)===Number(r.id));
     const myRx=mine(rx),myVc=mine(vc),paid=mine(pay)[0];
     r._rx=myRx.length;r._vc=myVc.length;
@@ -2056,6 +2068,7 @@ async function openForm(t,row,defs={},after){
     const rc=()=>{E.grand_total.value=Math.max(0,n('medicine_total')+n('service_total')+n('other_total')-n('discount')).toFixed(2)};
     ['medicine_total','service_total','other_total','discount'].forEach(k=>E[k].addEventListener('input',rc));
   }
+  if(t==='visits')ff.insertAdjacentHTML('beforeend',`<section class="filesec" id="filesec" aria-labelledby="filh"><h3 id="filh">ไฟล์แนบ <span class="pmeta">เช่น ใบที่แพทย์เขียน ผลแล็บ</span></h3><div id="filebody"></div></section>`),renderFiles(row);
   if(t==='medicines')ff.insertAdjacentHTML('beforeend',`<section class="bcsec" id="bcsec" aria-labelledby="bch"><h3 id="bch">บาร์โค้ด</h3><div id="bcbody"></div></section>`),renderBarcodes(row);
   if(t==='visit_charges'){
     const sel=form.elements.charge_item_id,price=form.elements.unit_price;
@@ -2116,6 +2129,61 @@ $('#fform').addEventListener('submit',async e=>{
 });
 document.querySelectorAll('#fdlg [data-close]').forEach(b=>b.onclick=()=>{$('#fdlg').close();formCtx=null});
 // Esc (or a phone's back gesture) must not throw away what was typed: ask first when the form has changes.
+// Files attached to a visit (photo or scan of the doctor's sheet). Photos are shrunk in the
+// browser first (a 12 MP phone photo becomes ~300 KB), so they always fit the 5 MB limit.
+function resizeImage(file,maxSide=1600,quality=0.85){
+  return new Promise((ok,bad)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      const k=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+      const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+      const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);ok({data:c.toDataURL('image/jpeg',quality).split(',')[1],mime:'image/jpeg'});
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);bad(new Error(`เปิดรูป “${file.name}” ไม่ได้`))};
+    img.src=url;
+  });
+}
+const readBase64=file=>new Promise((ok,bad)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>bad(new Error(`อ่านไฟล์ “${file.name}” ไม่ได้`));r.readAsDataURL(file)});
+const fileSrc=f=>f.url||('api/files/'+f.id); // demo mode answers with a data: URL
+function viewImage(f){
+  let d=$('#imgview');
+  if(!d){document.body.insertAdjacentHTML('beforeend',`<dialog id="imgview" aria-label="ดูไฟล์แนบ"><button type="button" class="btn small" id="imgclose">ปิด ✕</button><img alt=""></dialog>`);d=$('#imgview');$('#imgclose').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}}
+  const im=d.querySelector('img');im.src=fileSrc(f);im.alt=f.file_name;d.showModal();
+}
+async function renderFiles(visit){
+  const box=$('#filebody');if(!box)return;
+  if(!visit){box.innerHTML='<p class="pmeta">บันทึกการตรวจก่อน แล้วจึงแนบไฟล์ได้</p>';return}
+  let fl=[];
+  try{fl=await api(`api/visits/${visit.id}/files`)}catch(e){box.innerHTML=errHTML(e.message);return}
+  box.innerHTML=`<ul class="files">${fl.map(f=>`<li>${f.mime==='application/pdf'
+      ?`<a class="fthumb pdf" href="${esc(fileSrc(f))}" target="_blank" rel="noopener" title="เปิด ${esc(f.file_name)}">PDF</a>`
+      :`<button type="button" class="fthumb" data-fview="${f.id}" title="ดู ${esc(f.file_name)}"><img src="${esc(fileSrc(f))}" alt="${esc(f.file_name)}" loading="lazy"></button>`}
+    <span class="fname">${esc(f.file_name)}</span><button type="button" class="btn small danger" data-fdel="${f.id}" aria-label="ลบไฟล์ ${esc(f.file_name)}">ลบ</button></li>`).join('')}
+    <li class="fadd"><button type="button" class="btn small success" id="fpickBtn">+ แนบไฟล์</button><span class="pmeta">รูปถ่าย/สแกน หรือ PDF ไม่เกิน 5 MB</span>
+    <input type="file" id="fpick" accept="image/*,application/pdf" multiple hidden></li></ul>`;
+  const pick=$('#fpick');
+  $('#fpickBtn').onclick=()=>pick.click();
+  pick.onchange=async()=>{
+    const list=[...pick.files];pick.value='';let n=0;
+    for(const file of list){
+      try{
+        const isPdf=file.type==='application/pdf';
+        if(!isPdf&&!/^image\//.test(file.type))throw new Error(`“${file.name}” ไม่ใช่รูปภาพหรือ PDF`);
+        if(isPdf&&file.size>5*1024*1024)throw new Error(`“${file.name}” ใหญ่เกิน 5 MB`);
+        const body=isPdf?{data:await readBase64(file),mime:'application/pdf'}:await resizeImage(file);
+        await api(`api/visits/${visit.id}/files`,{method:'POST',body:{...body,file_name:file.name}});n++;
+      }catch(e){toast(e.message,'err')}
+    }
+    if(n)toast(`แนบไฟล์แล้ว ${n} ไฟล์`);
+    renderFiles(visit);
+  };
+  box.querySelectorAll('[data-fview]').forEach(b=>b.onclick=()=>viewImage(fl.find(f=>f.id==b.dataset.fview)));
+  box.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=async()=>{
+    const f=fl.find(x=>x.id==b.dataset.fdel);if(!confirm(`ลบไฟล์ “${f.file_name}” ?`))return;
+    try{await api('api/files/'+f.id,{method:'DELETE'});toast('ลบไฟล์แล้ว');renderFiles(visit)}catch(e){toast(e.message,'err')}
+  });
+}
 // The medicine form's barcode list. Its inputs have no name, so they are not part of the form's own save.
 async function renderBarcodes(med){
   const box=$('#bcbody');if(!box)return;

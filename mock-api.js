@@ -82,6 +82,39 @@
       data.prescriptions.push(row); save();
       return json(200, { prescription: row, medicine, created: true, added });
     }
+    // files attached to a visit: kept in the demo store, 1 MB each (browser storage is small)
+    if ((table === 'visits' && sub === 'files') || table === 'files' || table === 'visit_files') {
+      const files = data.visit_files = data.visit_files || [];
+      const metaOf = f => ({ id: f.id, visit_id: f.visit_id, file_name: f.file_name, mime: f.mime, size: f.size, created_at: f.created_at, url: `data:${f.mime};base64,${f.data}` });
+      if (table === 'visit_files') {
+        if (rawId !== 'counts' || method !== 'GET') return json(404, { error: 'ไม่พบ API นี้' });
+        const want = new Set(String(params.get('visit_id_in') || '').split(',').map(Number));
+        const out = {};
+        files.forEach(f => { if (want.has(Number(f.visit_id))) out[f.visit_id] = (out[f.visit_id] || 0) + 1; });
+        return json(200, out);
+      }
+      if (table === 'visits') {
+        const vid = Number(rawId);
+        if (!data.visits.some(v => v.id === vid)) return json(404, { error: 'ไม่พบการตรวจนี้', code: 'NOT_FOUND' });
+        if (method === 'GET') return json(200, files.filter(f => Number(f.visit_id) === vid).map(metaOf));
+        if (method !== 'POST') return json(405, { error: 'ไม่รองรับคำสั่งนี้' });
+        const b = body || {};
+        if (!['image/jpeg', 'image/png', 'application/pdf'].includes(b.mime)) return json(415, { error: 'แนบได้เฉพาะรูปภาพ (JPG, PNG) หรือไฟล์ PDF', code: 'BAD_TYPE' });
+        const size = Math.floor(String(b.data || '').length * 3 / 4);
+        if (size > 1024 * 1024) return json(413, { error: 'โหมดตัวอย่างรับไฟล์ไม่เกิน 1 MB', code: 'TOO_LARGE' });
+        const d = new Date(), p2 = n => String(n).padStart(2, '0');
+        const f = { id: files.reduce((m, x) => Math.max(m, x.id), 0) + 1, visit_id: vid, file_name: String(b.file_name || 'ไฟล์แนบ'), mime: b.mime, size, data: String(b.data || ''),
+          created_at: `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}` };
+        files.push(f);
+        try { save(); } catch (e) { files.pop(); return json(413, { error: 'พื้นที่เก็บข้อมูลของเบราว์เซอร์เต็ม ลบไฟล์เก่าก่อน', code: 'TOO_LARGE' }); }
+        return json(201, metaOf(f));
+      }
+      const i = files.findIndex(f => f.id === Number(rawId));
+      if (i < 0) return json(404, { error: 'ไม่พบไฟล์', code: 'NOT_FOUND' });
+      if (method === 'GET') return json(200, metaOf(files[i]));
+      if (method === 'DELETE') { files.splice(i, 1); save(); return json(200, { ok: true }); }
+      return json(405, { error: 'ไม่รองรับคำสั่งนี้' });
+    }
     if (table === 'system') return json(404, { error: 'โหมดตัวอย่าง: ยังไม่ได้เชื่อมต่อฐานข้อมูลจริง ข้อมูลทั้งหมดเก็บอยู่ในเบราว์เซอร์นี้' });
     const rows = Array.isArray(data[table]) ? data[table] : null;
     if (!rows) return json(404, { error: `ไม่พบตาราง ${table}` });
