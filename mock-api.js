@@ -65,6 +65,23 @@
       } else if (method !== 'GET') return json(405, { error: 'ไม่รองรับคำสั่งนี้' });
       return json(200, Object.assign({}, defaults, data.settings));
     }
+    // POST visits/:id/scan — same rules as the server's scanBarcode
+    const sub = path.split('/')[2];
+    if (table === 'visits' && sub === 'scan' && method === 'POST') {
+      const vid = Number(rawId), code = String((body || {}).barcode || '').replace(/[\r\n\t]/g, '').trim();
+      if (!data.visits.some(v => v.id === vid)) return json(404, { error: 'ไม่พบการตรวจนี้', code: 'NOT_FOUND' });
+      const bc = (data.medicine_barcodes || []).find(b => b.barcode === code);
+      if (!bc) return json(404, { error: 'ไม่พบยาที่มีบาร์โค้ดนี้ — เพิ่มบาร์โค้ดที่หน้าตั้งค่า → รายการยา', code: 'NO_BARCODE' });
+      const medicine = data.medicines.find(m => m.id === Number(bc.medicine_id));
+      const added = Math.max(1, Number(bc.qty_per_scan) || 1);
+      if ((data.payments || []).some(p => Number(p.visit_id) === vid)) return json(409, { error: 'การตรวจนี้ชำระเงินและออกใบเสร็จแล้ว จึงเพิ่ม แก้ไข หรือลบค่าใช้จ่ายไม่ได้', code: 'PAID' });
+      const have = data.prescriptions.find(r => Number(r.visit_id) === vid && Number(r.medicine_id) === medicine.id);
+      if (have) { have.quantity = Number(have.quantity || 0) + added; have.sticker_printed = false; save(); return json(200, { prescription: have, medicine, created: false, added }); }
+      if (!String(medicine.default_usage || '').trim()) return json(422, { error: `ยา “${medicine.drug_name}” ยังไม่ได้ตั้งวิธีใช้ — กรอกวิธีใช้ในฟอร์มที่เปิดขึ้น`, code: 'NO_USAGE', medicine_id: medicine.id, added });
+      const row = { id: data.prescriptions.reduce((m, r) => Math.max(m, r.id), 0) + 1, visit_id: vid, medicine_id: medicine.id, quantity: added, usage_instruction: medicine.default_usage, meal_timing: 'หลังอาหาร', sticker_printed: false };
+      data.prescriptions.push(row); save();
+      return json(200, { prescription: row, medicine, created: true, added });
+    }
     if (table === 'system') return json(404, { error: 'โหมดตัวอย่าง: ยังไม่ได้เชื่อมต่อฐานข้อมูลจริง ข้อมูลทั้งหมดเก็บอยู่ในเบราว์เซอร์นี้' });
     const rows = Array.isArray(data[table]) ? data[table] : null;
     if (!rows) return json(404, { error: `ไม่พบตาราง ${table}` });
@@ -108,6 +125,13 @@
       if (before && after && LOCK.every(c => !(c in after) || same(before[c], after[c]))) return false;
       return (table === 'visits' ? [before && before.id] : [before && before.visit_id, after && after.visit_id]).some(paid);
     };
+    // Same rules as the server for barcodes: trimmed, unique, at least 1 unit a scan.
+    if (table === 'medicine_barcodes' && body && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
+      body = Object.assign({}, body);
+      if ('barcode' in body) body.barcode = String(body.barcode || '').replace(/[\r\n\t]/g, '').trim();
+      if ('qty_per_scan' in body && !(Number.isInteger(Number(body.qty_per_scan)) && Number(body.qty_per_scan) >= 1)) return json(400, { error: 'จำนวนต่อการสแกนต้องเป็นจำนวนเต็มอย่างน้อย 1', code: 'BAD_QTY' });
+      if (body.barcode != null && rows.some(r => r.id !== id && r.barcode === body.barcode)) return json(409, { error: 'บาร์โค้ดนี้ใช้กับยาอื่นแล้ว', code: 'DUPLICATE' });
+    }
     if (method === 'POST') {
       if (table === 'patients' && !String((body || {}).hn || '').trim()) { // this year's prefix, run carried on across years, as on the server
         const pre = String((new Date().getFullYear() + 543) % 100).padStart(2, '0') + '-';
