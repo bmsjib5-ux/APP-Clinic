@@ -11,6 +11,8 @@ const OFFLINE = 'ส่งผลไม่สำเร็จ — ตรวจส�
 const pad = n => String(n).padStart(2, '0');
 const nowLocal = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 const fingerprint = payload => crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+// links served by this clinic computer (server/local-results.js): they open only on the clinic Wi-Fi
+const isLocal = () => process.env.RESULTS_LOCAL_MODE === '1';
 const isTrue = v => v === true || v === 1 || v === '1' || v === 't' || v === 'true';
 
 function config() {
@@ -126,7 +128,7 @@ async function shareVisit(db, visitId, { url, key, fetch: fetchFn = globalThis.f
   const q = db.quote;
   await db.query(`INSERT INTO ${q('result_shares')} (${['visit_id', 'token', 'url', 'expires_at', 'sent_at', 'payload_hash', 'revoked'].map(q).join(', ')}) VALUES (?, ?, ?, ?, ?, ?, ?)`,
     [v.id, out.data.token, out.data.url, out.data.expires_at, sent_at, fingerprint(payload), false]);
-  return { url: out.data.url, expires_at: out.data.expires_at, sent_at };
+  return { url: out.data.url, expires_at: out.data.expires_at, sent_at, local: isLocal() };
 }
 
 // The live link of a visit, or null. `changed`: what would be sent now differs from what was sent
@@ -136,7 +138,7 @@ async function getShare(db, visitId) {
   const r = rows[rows.length - 1];
   if (!r) return null;
   const changed = !r.payload_hash || r.payload_hash !== fingerprint(await buildPayload(db, r.visit_id));
-  return { url: r.url, expires_at: r.expires_at, sent_at: r.sent_at, expired: String(r.expires_at || '') <= nowLocal(), changed };
+  return { url: r.url, expires_at: r.expires_at, sent_at: r.sent_at, expired: String(r.expires_at || '') <= nowLocal(), changed, local: isLocal() };
 }
 
 module.exports = { buildPayload, shareVisit, revokeShare, getShare, config };

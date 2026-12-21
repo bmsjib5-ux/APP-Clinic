@@ -2210,7 +2210,7 @@ function shareLinkHTML(s){
     <p><b>ลิงก์ผลตรวจ</b> ${s.expired?'<span class="badge bx">หมดอายุแล้ว</span>':''}${!s.expired&&s.changed?'<span class="badge b1">ข้อมูลเปลี่ยนหลังส่ง</span>':''}</p>
     <p class="shurl"><code>${esc(s.url)}</code></p>
     <div class="btnrow"><button type="button" class="btn small" id="shcopy">คัดลอก</button><button type="button" class="btn small danger" id="shrevoke">ยกเลิกลิงก์</button></div>
-    <p class="pmeta">ส่งเมื่อ ${thDT(s.sent_at)} · ใช้ได้ถึง ${thDT(s.expires_at)}<br>ส่งลิงก์ทาง LINE หรือ SMS หรือให้ผู้ป่วยสแกนคิวอาร์โค้ด ผู้ป่วยต้องกรอกวันเกิดก่อนดูผล</p></div></div>`;
+    <p class="pmeta">ส่งเมื่อ ${thDT(s.sent_at)} · ใช้ได้ถึง ${thDT(s.expires_at)}<br>${s.local?'<b>ลิงก์นี้เปิดได้เฉพาะมือถือที่ต่อ Wi-Fi ของคลินิก</b> ให้ผู้ป่วยสแกนคิวอาร์โค้ดก่อนกลับบ้าน':'ส่งลิงก์ทาง LINE หรือ SMS หรือให้ผู้ป่วยสแกนคิวอาร์โค้ด'} ผู้ป่วยต้องกรอกวันเกิดก่อนดูผล</p></div></div>`;
 }
 async function openShareDialog(visitId,onChange=()=>{}){
   let d=$('#sharedlg');

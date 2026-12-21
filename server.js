@@ -10,6 +10,7 @@ const settings = require('./server/settings');
 const dbadmin = require('./server/dbadmin');
 const files = require('./server/files');
 const share = require('./server/share');
+const { startLocalResults } = require('./server/local-results');
 const { buildSampleData } = require('./sample-data');
 
 const ROOT = __dirname;
@@ -108,7 +109,17 @@ async function start({ url = process.env.DATABASE_URL, port = Number(process.env
   }
   const app = createApp(db, schema, { url });
   const server = app.listen(port, host, () => console.log(`ระบบคลินิก พร้อมใช้งานที่ http://localhost:${port} (ฐานข้อมูล: ${db.dialect === 'pg' ? 'PostgreSQL' : 'MySQL'})`));
-  const stop = async () => { server.close(); await app.locals.state.db.close(); };
+  // No online results service set up: run it here, for phones on the clinic Wi-Fi (RESULTS_LOCAL=off to disable).
+  let results = null;
+  if (!process.env.RESULTS_URL && String(process.env.RESULTS_LOCAL).toLowerCase() !== 'off') {
+    try {
+      results = await startLocalResults(app.locals.state, { port: Number(process.env.RESULTS_PORT) || 3100 });
+      console.log(`บริการส่งผลในคลินิก พร้อมที่ ${results.publicUrl} (ผู้ป่วยต้องต่อ Wi-Fi ของคลินิก)`);
+    } catch (e) {
+      console.error('เปิดบริการส่งผลในคลินิกไม่สำเร็จ:', e.code === 'EADDRINUSE' ? `พอร์ต ${Number(process.env.RESULTS_PORT) || 3100} ถูกใช้อยู่` : e.message);
+    }
+  }
+  const stop = async () => { server.close(); if (results) results.server.close(); await app.locals.state.db.close(); };
   return { app, server, stop };
 }
 

@@ -149,6 +149,7 @@ async function switchDatabase(body, state, schema, { envFile, sampleData }) {
     await repo.ensureTables(db, schema);
     await repo.syncIdCounters(db, schema);
     await ensureSettingsTable(db);
+    if (process.env.RESULTS_LOCAL_MODE === '1') await require('../results/app').ensureResultsTable(db);
     if (body.seed === true && sampleData) seeded = await repo.seedIfEmpty(db, schema, sampleData());
   } catch (e) {
     await db.close().catch(() => {});

@@ -70,7 +70,8 @@ function createResultsApp(db, { key, publicUrl, now = () => new Date() }) {
   const PAGE = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8');
   const keyHash = key ? crypto.createHash('sha256').update(key).digest() : null;
   const q = db.quote;
-  const base = String(publicUrl || '').replace(/\/+$/, '');
+  // publicUrl may be a function when the address is only known once the server listens (clinic LAN mode)
+  const base = () => String((typeof publicUrl === 'function' ? publicUrl() : publicUrl) || '').replace(/\/+$/, '');
 
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -103,7 +104,7 @@ function createResultsApp(db, { key, publicUrl, now = () => new Date() }) {
     const t = now(), expires_at = thaiTime(new Date(t.getTime() + days * 86400000));
     await db.query(`INSERT INTO ${q('rs_shares')} (${['token', 'payload', 'birth_hash', 'expires_at', 'revoked', 'fails', 'created_at'].map(q).join(', ')}) VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [token, JSON.stringify(payload), hashBirth(birth, token), expires_at, false, 0, thaiTime(t)]);
-    res.status(201).json({ token, url: `${base}/r/${token}`, expires_at });
+    res.status(201).json({ token, url: `${base()}/r/${token}`, expires_at });
   }));
 
   app.delete('/v1/shares/:token', clinicOnly, wrap(async (req, res) => {
