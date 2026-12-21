@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ผลการตรวจ</title>
+<style>
+:root{--pri:#0f6e8c;--pri-d:#0b4f66;--line:#d8e1e8;--muted:#5b6b78;--bg:#f3f6f9;--warn:#9a3412}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans Thai","Sarabun",sans-serif;background:var(--bg);color:#1d2a36;font-size:17px;line-height:1.55}
+main{max-width:34rem;margin:0 auto;padding:1rem}
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:1.2rem 1.1rem;margin-bottom:1rem}
+h1{font-size:1.3rem;margin:0 0 .3rem;color:var(--pri-d)}
+h2{font-size:1.05rem;margin:0 0 .6rem;color:var(--pri-d)}
+p{margin:.2rem 0}
+.muted{color:var(--muted);font-size:.92rem}
+label{display:block;font-weight:600;margin-bottom:.4rem}
+.date{display:grid;grid-template-columns:1fr 1.6fr 1.3fr;gap:.5rem}
+select,input{font:inherit;width:100%;padding:.65rem .6rem;border:1px solid #b9c6d0;border-radius:8px;background:#fff}
+button{font:inherit;font-weight:700;width:100%;margin-top:.9rem;padding:.8rem;border:0;border-radius:8px;background:var(--pri);color:#fff;cursor:pointer}
+button:disabled{opacity:.6}
+.err{color:var(--warn);font-weight:600;margin-top:.7rem;min-height:1.4em}
+.head{text-align:center}
+.head .name{font-size:1.2rem;font-weight:800;color:var(--pri-d)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.25rem .8rem;margin:0}
+dt{color:var(--muted)}dd{margin:0;font-weight:600}
+.drug{border-top:1px solid var(--line);padding:.7rem 0}.drug:first-of-type{border-top:0;padding-top:0}
+.drug .dn{font-weight:700}.drug .use{margin-top:.15rem}
+.drug .warn{color:var(--warn);font-size:.92rem;margin-top:.15rem}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+td{padding:.3rem 0;border-bottom:1px solid var(--line);vertical-align:top}td.n{text-align:right;white-space:nowrap;padding-left:.6rem}
+tr.total td{font-weight:800;border-bottom:0;font-size:1.05rem}
+.pill{display:inline-block;background:#fff4e5;color:var(--warn);border-radius:999px;padding:.2rem .7rem;font-weight:700;font-size:.92rem}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:.5rem 0 1.5rem}
+@media print{body{background:#fff}.card{box-shadow:none;border:1px solid var(--line)}#again{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <section class="card" id="ask">
+    <h1>ผลการตรวจของคุณ</h1>
+    <p class="muted">เพื่อความปลอดภัย กรุณายืนยันวันเกิดของผู้ป่วย</p>
+    <form id="f" novalidate style="margin-top:1rem">
+      <label id="bl">วันเกิดของผู้ป่วย</label>
+      <div class="date" role="group" aria-labelledby="bl">
+        <select id="d" aria-label="วันที่"><option value="">วัน</option></select>
+        <select id="m" aria-label="เดือน"><option value="">เดือน</option></select>
+        <input id="y" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="ปี พ.ศ." aria-label="ปี พ.ศ. เช่น 2530" autocomplete="bday-year">
+      </div>
+      <button type="submit" id="go">ดูผลการตรวจ</button>
+      <p class="err" id="err" role="alert"></p>
+      <p class="muted">กรอกผิดครบ 5 ครั้ง ลิงก์จะถูกล็อก</p>
+    </form>
+  </section>
+  <div id="out" hidden></div>
+</main>
+<footer>ลิงก์นี้ใช้ได้เฉพาะผู้ป่วย กรุณาอย่าส่งต่อ</footer>
+<script>
+(function(){
+  var MONTHS=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  var SHORT=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  var $=function(id){return document.getElementById(id)};
+  for(var i=1;i<=31;i++)$('d').add(new Option(i,i));
+  MONTHS.forEach(function(n,i){$('m').add(new Option(n,i+1))});
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function money(n){return Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function thDate(s,withTime){
+    var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);if(!m)return esc(s);
+    var t=Number(m[3])+' '+SHORT[Number(m[2])-1]+' '+(Number(m[1])+543);
+    return withTime&&m[4]?t+' เวลา '+m[4]+':'+m[5]+' น.':t;
+  }
+  $('f').onsubmit=function(e){
+    e.preventDefault();
+    var d=$('d').value,mo=$('m').value,y=$('y').value.trim();
+    if(!d||!mo||!/^\d{4}$/.test(y)){$('err').textContent='กรุณากรอกวันเกิดให้ครบ (วัน เดือน ปี พ.ศ.)';return}
+    $('go').disabled=true;$('err').textContent='';
+    fetch(location.pathname.replace(/\/+$/,'')+'/open',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({birth_date:d+'/'+mo+'/'+y})})
+      .then(function(r){return r.json().then(function(j){return{ok:r.ok,status:r.status,j:j}})})
+      .then(function(x){
+        $('go').disabled=false;
+        if(x.ok){show(x.j.payload);return}
+        $('err').textContent=x.j.error||'เกิดข้อผิดพลาด';
+        if(x.status===410||x.status===423)$('f').querySelectorAll('select,input,button').forEach(function(el){el.disabled=true});
+      })
+      .catch(function(){$('go').disabled=false;$('err').textContent='เชื่อมต่อไม่ได้ กรุณาลองใหม่'});
+  };
+  function show(p){
+    var c=p.clinic||{},pt=p.patient||{},v=p.visit||{},h='';
+    h+='<section class="card head"><div class="name">'+esc(c.name||'คลินิก')+'</div>'+(c.address?'<p class="muted">'+esc(c.address)+'</p>':'')+(c.phone?'<p class="muted">โทร '+esc(c.phone)+'</p>':'')+'</section>';
+    h+='<section class="card"><h2>ผลการตรวจ</h2><dl><dt>ผู้ป่วย</dt><dd>'+esc(pt.full_name)+'</dd><dt>HN</dt><dd>'+esc(pt.hn)+'</dd><dt>วันที่ตรวจ</dt><dd>'+thDate(v.visit_date,true)+'</dd><dt>การวินิจฉัย</dt><dd>'+esc(v.diagnosis||'-')+'</dd></dl></section>';
+    var drugs=p.drugs||[];
+    h+='<section class="card"><h2>ยาที่ได้รับ</h2>'+(drugs.length?drugs.map(function(r){
+      return '<div class="drug"><div class="dn">'+esc(r.drug_name)+(r.strength?' '+esc(r.strength):'')+' <span class="muted">× '+esc(r.quantity)+' '+esc(r.unit||'')+'</span></div>'+
+        '<div class="use">'+esc(r.usage_instruction||'')+(r.meal_timing?' · '+esc(r.meal_timing):'')+'</div>'+(r.warning?'<div class="warn">⚠ '+esc(r.warning)+'</div>':'')+'</div>';
+    }).join(''):'<p class="muted">ไม่มีรายการยา</p>')+'</section>';
+    var rc=p.receipt;
+    h+='<section class="card"><h2>ค่าใช้จ่าย</h2>'+(rc?
+      '<p class="muted">ใบเสร็จเลขที่ '+esc(rc.receipt_no)+' · '+thDate(rc.paid_at,true)+'</p><table>'+(rc.lines||[]).map(function(l){return '<tr><td>'+esc(l.name)+(l.quantity?' × '+esc(l.quantity):'')+'</td><td class="n">'+money(l.amount)+'</td></tr>'}).join('')+
+      (Number(rc.discount)?'<tr><td>ส่วนลด</td><td class="n">-'+money(rc.discount)+'</td></tr>':'')+'<tr class="total"><td>รวมสุทธิ</td><td class="n">'+money(rc.net)+' บาท</td></tr></table>'
+      :'<span class="pill">ยังไม่ได้ชำระเงิน</span>')+'</section>';
+    var ap=p.appointment;
+    if(ap)h+='<section class="card"><h2>นัดครั้งถัดไป</h2><dl><dt>วันที่</dt><dd>'+thDate(ap.date)+(ap.time?' เวลา '+esc(String(ap.time).slice(0,5))+' น.':'')+'</dd>'+(ap.reason?'<dt>เรื่อง</dt><dd>'+esc(ap.reason)+'</dd>':'')+'</dl></section>';
+    $('ask').hidden=true;$('out').innerHTML=h;$('out').hidden=false;document.title='ผลการตรวจ – '+(c.name||'คลินิก');window.scrollTo(0,0);
+  }
+})();
+</script>
+</body>
+</html>
