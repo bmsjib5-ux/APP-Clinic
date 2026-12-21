@@ -256,14 +256,12 @@ dl.shprev{display:grid;grid-template-columns:auto 1fr;gap:.25rem .9rem;margin:0 
 .shconsent{display:flex;gap:.5rem;align-items:center;font-weight:700;margin:.8rem 0 .5rem}.shconsent input{width:1.3rem;height:1.3rem}
 .btn.warnbtn{border-color:#d97706;color:#92400e;background:#fff7ed}
 @media (max-width:560px){.shlink{flex-direction:column}}
-.filesec{grid-column:1/-1;border-top:1px solid var(--line);margin-top:.6rem;padding-top:.6rem}
-.filesec h3{font-size:1rem;margin:0 0 .4rem;color:var(--pri-d)}.filesec h3 .pmeta{font-weight:400}
-ul.files{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.6rem}
-ul.files li{display:flex;flex-direction:column;align-items:center;gap:.25rem;width:7.5rem;font-size:.85rem}
-ul.files li.fadd{width:auto;justify-content:center}
-.fthumb{display:flex;align-items:center;justify-content:center;width:7.5rem;height:6rem;border:1px solid var(--line-strong);border-radius:var(--radius);background:#f6f8fa;overflow:hidden;padding:0;cursor:zoom-in;font-weight:800;color:var(--pri-d);text-decoration:none}
-.fthumb img{width:100%;height:100%;object-fit:cover}.fthumb.pdf{cursor:pointer}
-.fname{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ffiles{margin-right:auto;display:flex;align-items:center;gap:.5rem;min-width:0;flex:1 1 auto}
+.ffiles .ffl{list-style:none;margin:0;padding:.4rem .4rem 0 0;display:flex;flex-wrap:wrap;gap:.35rem .5rem;min-width:0}
+.ffiles .ffl li{position:relative;flex:0 0 auto}
+.fmini{display:flex;align-items:center;justify-content:center;width:2.6rem;height:2.1rem;border:1px solid var(--line-strong);border-radius:6px;background:#fff;overflow:hidden;padding:0;font-size:.7rem;font-weight:700;color:var(--pri-d);text-decoration:none;cursor:pointer}
+.fmini img{width:100%;height:100%;object-fit:cover}
+.fminidel{position:absolute;top:-.35rem;right:-.35rem;width:1.05rem;height:1.05rem;border-radius:50%;border:0;background:var(--bad);color:#fff;font-size:.75rem;line-height:1;padding:0;cursor:pointer}
 #imgview{max-width:96vw;max-height:96vh;padding:.5rem;border:0;border-radius:var(--radius)}#imgview::backdrop{background:rgba(0,0,0,.75)}
 #imgview img{display:block;max-width:calc(96vw - 1rem);max-height:calc(96vh - 3.5rem);margin-top:.4rem}
 .bcsec{grid-column:1/-1;border-top:1px solid var(--line);margin-top:.6rem;padding-top:.6rem}
@@ -621,7 +619,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 .sgbox li{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;padding:.35rem .75rem;cursor:pointer}
 .sgbox li[aria-selected="true"],.sgbox li:hover{background:var(--pri-l)}
 .sgbox .tag{font-size:.78rem;color:var(--mute);white-space:nowrap}
-.sgbox .tag.mine{color:var(--pri-d);font-weight:700}
+.sgbox .tag.mine{color:var(--pri-d);font-weight:700}.sgbox .tag.drug{color:var(--ok);font-weight:700}
 /* the visit form fills the whole screen; the text boxes take the spare height */
 #fdlg:has(#ffields.vform){width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:0}
 #fdlg:has(#ffields.vform) #fform{display:flex;flex-direction:column;height:100%}
@@ -800,7 +798,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L16 7"/></symbol></svg>
 <a class="skip" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
 <header class="topbar">
   <div class="brand" id="brand"><span class="logo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-clinic"></use></svg></span><span>คลินิกง่าย<small>ระบบบริหารงานคลินิก</small></span></div>
@@ -821,7 +819,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   <form id="fform" novalidate>
     <div class="dlg-head"><h2 id="fdlgTitle">แบบฟอร์ม</h2><button type="button" class="dlg-x" data-close aria-label="ปิด">×</button></div>
     <div class="dlg-body"><div id="falert" class="formalert" role="alert"></div><div id="ffields"></div><div id="sglive" class="sr-only" aria-live="polite"></div></div>
-    <div class="dlg-foot"><button type="button" class="btn" data-close>ยกเลิก</button><button type="submit" class="btn success big" id="fsave">บันทึก</button></div>
+    <div class="dlg-foot"><div id="ffiles" class="ffiles" role="group" aria-label="ไฟล์แนบ" hidden></div><button type="button" class="btn" data-close>ยกเลิก</button><button type="submit" class="btn success big" id="fsave">บันทึก</button></div>
   </form>
 </dialog>
 
@@ -1753,6 +1751,7 @@ function wireVisitForm(form,row){
     const el=E[b.dataset.qp],v=el.value.replace(/[\s,]+$/,'');el.value=v?v+', '+b.textContent:b.textContent;
     el.focus();el.setSelectionRange(el.value.length,el.value.length);
   });
+  delete form.orderDrug;delete form.rxState; // the form element is reused: no ordering into the last visit opened
   wireSuggest(form,row);
   wireNoteVitals(form);
   if(row)wireVisitRx(form,row);
@@ -1780,6 +1779,21 @@ function wireVisitRx(form,row){
       if(locked){E.service_fee.readOnly=true;E.service_fee.title=PAID_NOTE;msg.hidden=true}
       paint();
     }catch(e){box.innerHTML=errHTML(e.message)}
+  };
+  // Typing a drug's name in the exam notes orders it too (wireSuggest); quantity 1, changed in the list.
+  const ordering=new Set();
+  form.rxState=id=>locked?'locked':pr.some(r=>Number(r.medicine_id)===Number(id))?'has':'';
+  form.orderDrug=async id=>{
+    const m=med(id),st=form.rxState(id);
+    if(st==='locked'){say(PAID_NOTE,true);return false}
+    if(st==='has'){say(`มี ${m.drug_name} ในการตรวจนี้แล้ว แก้จำนวนที่รายการเดิมแทน`,true);return false}
+    if(ordering.has(Number(id)))return false; // a quick second pick while the first is saving
+    ordering.add(Number(id));
+    try{
+      pr.push(await api('api/prescriptions',{method:'POST',body:{visit_id:vid,medicine_id:Number(id),quantity:1,usage_instruction:m.default_usage||'ตามแพทย์สั่ง',meal_timing:'หลังอาหาร',sticker_printed:false}}));
+      paint();say(`สั่ง ${m.drug_name} 1 ${m.unit||''} แล้ว — แก้จำนวนได้ในรายการยา`);return true;
+    }catch(e){say(e.message,true);if(/มียานี้/.test(e.message))load();return false}
+    finally{ordering.delete(Number(id))}
   };
   const qtyIn=(kind,r,label)=>locked?esc(r.quantity):`<input type="number" min="1" step="1" inputmode="numeric" class="rxq" data-kind="${kind}" data-id="${esc(r.id)}" value="${esc(r.quantity)}" aria-label="จำนวน ${esc(label)}">`;
   const del=(kind,r,label)=>locked?'':`<button type="button" class="rxdel" data-kind="${kind}" data-id="${esc(r.id)}" aria-label="ลบ ${esc(label)}" title="ลบ">×</button>`;
@@ -1967,6 +1981,19 @@ function suggestFor(k,q,pid,rows,selfId){
   for(const e of [...hist.filter(e=>e.mine),...qp,...hist.filter(e=>!e.mine)]){if(seen.has(e.text))continue;seen.add(e.text);out.push(e);if(out.length>=8)break}
   return out;
 }
+// Drugs whose name holds every word typed (2+ letters), for the exam notes: picking one also orders it.
+function drugMatches(q,form){
+  const words=String(q||'').toLowerCase().split(/\s+/).filter(Boolean);
+  if(!words.length||words.join('').length<2||!REF.medicines)return [];
+  const out=[];
+  for(const m of REF.medicines.values()){
+    const name=`${m.drug_name}${m.strength?' '+m.strength:''}`,h=name.toLowerCase();
+    if(!words.every(w=>h.includes(w)))continue;
+    const st=form.rxState(m.id);
+    out.push({text:name,drug:m.id,order:!st,tag:st==='has'?'สั่งแล้ว':st==='locked'?'ชำระเงินแล้ว สั่งเพิ่มไม่ได้':`สั่งยา · ${money(m.price_per_unit)}/${m.unit||''}`});
+  }
+  return out.sort((a,b)=>a.text.localeCompare(b.text,'th')).slice(0,5);
+}
 function wireSuggest(form,row){
   let rows=[];suggestRows().then(r=>{rows=r}).catch(()=>{});
   for(const k of SG_KEYS){
@@ -1983,8 +2010,9 @@ function wireSuggest(form,row){
       if(act>=0){el.setAttribute('aria-activedescendant',box.id+'_'+act);box.children[act].scrollIntoView({block:'nearest'})}else el.removeAttribute('aria-activedescendant')};
     const open=()=>{
       items=suggestFor(k,curSeg(el).q,Number(form.elements.patient_id.value)||0,rows,row&&row.id);
+      if(k==='physical_exam'&&form.orderDrug){const d=drugMatches(curSeg(el).q,form);if(d.length)items=[...d,...items].slice(0,8)}
       if(!items.length){close();return}
-      box.innerHTML=items.map((e,i)=>`<li role="option" id="${box.id}_${i}" aria-selected="false"><span>${esc(e.text)}</span><span class="tag${e.mine?' mine':''}">${e.mine?'ผู้ป่วยรายนี้':e.phrase?'สำเร็จรูป':'ใช้ '+e.n+' ครั้ง'}</span></li>`).join('');
+      box.innerHTML=items.map((e,i)=>`<li role="option" id="${box.id}_${i}" aria-selected="false"><span>${esc(e.text)}</span><span class="tag${e.mine?' mine':''}${e.drug?' drug':''}">${e.drug?e.tag:e.mine?'ผู้ป่วยรายนี้':e.phrase?'สำเร็จรูป':'ใช้ '+e.n+' ครั้ง'}</span></li>`).join('');
       act=-1;box.hidden=false;box.classList.remove('up');
       const dr=$('#fdlg').getBoundingClientRect(),br=box.getBoundingClientRect(),fr=el.getBoundingClientRect();
       if(br.bottom>dr.bottom-60&&fr.top-br.height>dr.top+50)box.classList.add('up');
@@ -1995,6 +2023,7 @@ function wireSuggest(form,row){
       const e=items[i];if(!e)return;const {st,en}=curSeg(el),v=el.value;
       el.value=v.slice(0,st)+e.text+v.slice(en);const c=st+e.text.length;el.setSelectionRange(c,c);
       close();picking=true;el.dispatchEvent(new Event('input',{bubbles:true}));picking=false;
+      if(e.drug&&e.order)form.orderDrug(e.drug);
     };
     el.addEventListener('input',()=>{if(!picking)open()});
     el.addEventListener('focus',()=>{if(!el.value.trim())open()});
@@ -2073,7 +2102,8 @@ async function openForm(t,row,defs={},after){
     const rc=()=>{E.grand_total.value=Math.max(0,n('medicine_total')+n('service_total')+n('other_total')-n('discount')).toFixed(2)};
     ['medicine_total','service_total','other_total','discount'].forEach(k=>E[k].addEventListener('input',rc));
   }
-  if(t==='visits')ff.insertAdjacentHTML('beforeend',`<section class="filesec" id="filesec" aria-labelledby="filh"><h3 id="filh">ไฟล์แนบ <span class="pmeta">เช่น ใบที่แพทย์เขียน ผลแล็บ</span></h3><div id="filebody"></div></section>`),renderFiles(row);
+  $('#ffiles').hidden=t!=='visits';$('#ffiles').innerHTML='';
+  if(t==='visits')renderFiles(row);
   if(t==='medicines')ff.insertAdjacentHTML('beforeend',`<section class="bcsec" id="bcsec" aria-labelledby="bch"><h3 id="bch">บาร์โค้ด</h3><div id="bcbody"></div></section>`),renderBarcodes(row);
   if(t==='visit_charges'){
     const sel=form.elements.charge_item_id,price=form.elements.unit_price;
@@ -2275,16 +2305,17 @@ function viewImage(f){
   const im=d.querySelector('img');im.src=fileSrc(f);im.alt=f.file_name;d.showModal();
 }
 async function renderFiles(visit){
-  const box=$('#filebody');if(!box)return;
-  if(!visit){box.innerHTML='<p class="pmeta">บันทึกการตรวจก่อน แล้วจึงแนบไฟล์ได้</p>';return}
+  // lives in the form's footer bar: one button plus small thumbnails, so it takes no room in the form
+  const box=$('#ffiles');if(!box||box.hidden)return;
+  if(!visit){box.innerHTML='<span class="pmeta">แนบไฟล์ได้หลังบันทึกการตรวจ</span>';return}
   let fl=[];
-  try{fl=await api(`api/visits/${visit.id}/files`)}catch(e){box.innerHTML=errHTML(e.message);return}
-  box.innerHTML=`<ul class="files">${fl.map(f=>`<li>${f.mime==='application/pdf'
-      ?`<a class="fthumb pdf" href="${esc(fileSrc(f))}" target="_blank" rel="noopener" title="เปิด ${esc(f.file_name)}">PDF</a>`
-      :`<button type="button" class="fthumb" data-fview="${f.id}" title="ดู ${esc(f.file_name)}"><img src="${esc(fileSrc(f))}" alt="${esc(f.file_name)}" loading="lazy"></button>`}
-    <span class="fname">${esc(f.file_name)}</span><button type="button" class="btn small danger" data-fdel="${f.id}" aria-label="ลบไฟล์ ${esc(f.file_name)}">ลบ</button></li>`).join('')}
-    <li class="fadd"><button type="button" class="btn small success" id="fpickBtn">+ แนบไฟล์</button><span class="pmeta">รูปถ่าย/สแกน หรือ PDF ไม่เกิน 5 MB</span>
-    <input type="file" id="fpick" accept="image/*,application/pdf" multiple hidden></li></ul>`;
+  try{fl=await api(`api/visits/${visit.id}/files`)}catch(e){box.innerHTML=`<span class="pmeta bad">${esc(e.message)}</span>`;return}
+  if(!$('#fdlg').open||formCtx.t!=='visits'||!formCtx.row||formCtx.row.id!==visit.id)return; // the form moved on meanwhile
+  box.innerHTML=`<button type="button" class="btn small" id="fpickBtn" title="รูปถ่าย/สแกน หรือ PDF ไม่เกิน 5 MB เช่น ใบที่แพทย์เขียน ผลแล็บ">${ico('clip')}แนบไฟล์</button>
+    <ul class="ffl">${fl.map(f=>`<li>${f.mime==='application/pdf'
+      ?`<a class="fmini pdf" href="${esc(fileSrc(f))}" target="_blank" rel="noopener" title="เปิด ${esc(f.file_name)}">PDF</a>`
+      :`<button type="button" class="fmini" data-fview="${f.id}" title="ดู ${esc(f.file_name)}"><img src="${esc(fileSrc(f))}" alt="${esc(f.file_name)}" loading="lazy"></button>`}<button type="button" class="fminidel" data-fdel="${f.id}" aria-label="ลบไฟล์ ${esc(f.file_name)}" title="ลบไฟล์">×</button></li>`).join('')}</ul>
+    <input type="file" id="fpick" accept="image/*,application/pdf" multiple hidden>`;
   const pick=$('#fpick');
   $('#fpickBtn').onclick=()=>pick.click();
   pick.onchange=async()=>{
