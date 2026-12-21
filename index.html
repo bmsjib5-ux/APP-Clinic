@@ -156,6 +156,10 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
 .pcard:hover,.vrow:hover{border-color:var(--pri);background:#f7fbff}
 .pname{font-size:1.3rem;font-weight:800;color:var(--pri-d)}
 .pmeta{color:var(--mute)}
+.adlg{width:min(36rem,94vw)}.adlg .dlg-head{background:var(--bad)}.adlg h2{display:flex;align-items:center;gap:.5rem}
+.adlg .adrug{font-size:1.45rem;font-weight:800;margin:.2rem 0 .3rem}.adlg .awhy{font-size:1.1rem;margin:0 0 .8rem}.adlg .dlg-body{padding-bottom:1rem}
+.stauto{font-size:.8rem;font-weight:600;color:var(--ok)}
+.rxalg{display:inline-block;margin-left:.35rem;background:var(--bad);color:#fff;border-radius:4px;padding:0 .4rem;font-size:.78rem;font-weight:700;vertical-align:middle}
 .allergy-tag{display:inline-flex;align-items:center;gap:.25rem;background:var(--bad);color:#fff;border-radius:4px;padding:.1rem .6rem;font-weight:700;font-size:.95rem}
 .allergy-box{display:flex;align-items:center;gap:.5rem;background:var(--bad-l);border:1px solid var(--bad);border-left:6px solid var(--bad);color:#6d120d;border-radius:var(--radius);padding:.7rem 1rem;font-weight:700;font-size:1.1rem;margin:.6rem 0}
 .allergy-box.fbox{margin:0 0 .5rem;padding:.4rem .8rem;font-size:1rem}
@@ -856,6 +860,12 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 const STATUSES=['รอตรวจ','ตรวจแล้ว รอจ่ายยา','ตรวจแล้ว จ่ายยาแล้ว','ชำระเงินแล้ว'];
 const [ST_WAIT,ST_RX,ST_DISP,ST_PAID]=STATUSES;
 const UNPAID=[ST_RX,ST_DISP].join(','); // seen by the doctor, not yet paid
+/*autostatus*/
+// The queue moves on its own: a diagnosis (with the doctor's fee, which saving needs) = the exam is done;
+// every label printed = the drugs were handed over. Never moved backwards.
+function examStatus(cur,diagnosis,fee){return cur===STATUSES[0]&&String(diagnosis??'').trim()&&fee!=null&&String(fee).trim()!==''?STATUSES[1]:cur}
+function dispenseStatus(cur,rxs){return cur===STATUSES[1]&&rxs.length>0&&rxs.every(r=>r.sticker_printed)?STATUSES[2]:cur}
+/*/autostatus*/
 const APPT_ST=['นัดไว้','มาตามนัด','ไม่มาตามนัด','ยกเลิก'];
 const METHODS=['เงินสด','โอนเงิน / พร้อมเพย์','บัตรเครดิต'];
 const F={
@@ -1202,6 +1212,57 @@ async function doSearch(){
 /* ---------- patient record ---------- */
 function allergyTag(p){return p&&p.drug_allergy?` <span class="allergy-tag" title="แพ้ยา: ${esc(p.drug_allergy)}">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}
 function allergyBox(p){return p.drug_allergy?`<div class="allergy-box" role="note">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</div>`:`<div class="allergy-box none">${ico('check')} ไม่มีประวัติแพ้ยา</div>`}
+/*allergy*/
+// Drug allergy check. A group lists its members, each with its Thai and English names (and common
+// brands); keys name the group itself. Allergic to one member = warned for every member.
+const ALLERGY_GROUPS=[
+  {id:'pen',label:'กลุ่มเพนิซิลลิน',keys:['เพนิซิลลิน','penicillin'],cross:{ceph:'ยากลุ่มเซฟาโลสปอริน อาจแพ้ข้ามกับกลุ่มเพนิซิลลินได้บางราย'},members:[
+    ['เพนิซิลลิน','penicillin'],['อะม็อกซีซิลลิน','amoxicillin','อะม็อกซี','amoxi'],['แอมพิซิลลิน','ampicillin'],
+    ['คล็อกซาซิลลิน','cloxacillin'],['ไดคล็อกซาซิลลิน','dicloxacillin'],['ออกเมนติน','augmentin','อะม็อกซีคลาฟ','amoxiclav'],['ไพเพอราซิลลิน','piperacillin']]},
+  {id:'ceph',label:'กลุ่มเซฟาโลสปอริน',keys:['เซฟาโลสปอริน','cephalosporin'],cross:{pen:'ยากลุ่มเพนิซิลลิน อาจแพ้ข้ามกับกลุ่มเซฟาโลสปอรินได้บางราย'},members:[
+    ['เซฟาเลกซิน','cephalexin','cefalexin'],['เซฟาโดรซิล','cefadroxil'],['เซฟิกซิม','cefixime'],['เซฟดิเนียร์','cefdinir'],
+    ['เซฟูร็อกซิม','cefuroxime'],['เซฟไตรอะโซน','ceftriaxone'],['เซฟาโซลิน','cefazolin']]},
+  {id:'nsaid',label:'กลุ่มยาแก้ปวดลดอักเสบ (NSAIDs)',keys:['nsaid','เอ็นเสด'],members:[
+    ['แอสไพริน','aspirin'],['ไอบูโพรเฟน','ibuprofen','brufen','บรูเฟน'],['ไดโคลฟีแนค','diclofenac','voltaren','โวลทาเรน'],
+    ['นาพรอกเซน','naproxen'],['กรดเมเฟนามิก','เมเฟนามิก','mefenamic','ponstan','พอนสแตน'],['ไพร็อกซิแคม','piroxicam'],
+    ['เมล็อกซิแคม','meloxicam'],['ซีลีค็อกซิบ','celecoxib','celebrex'],['อีโทริค็อกซิบ','etoricoxib','arcoxia','อาร์คอกเซีย'],
+    ['อินโดเมทาซิน','indomethacin'],['คีโตโรแลค','ketorolac']]},
+  {id:'sulfa',label:'กลุ่มซัลฟา',keys:['ซัลฟา','sulfa','sulpha'],members:[
+    ['โคไตรม็อกซาโซล','cotrimoxazole','bactrim','แบคทริม'],['ซัลฟาเมทอกซาโซล','sulfamethoxazole'],['ซัลฟาซาลาซีน','sulfasalazine']]},
+  {id:'tetra',label:'กลุ่มเตตราไซคลิน',keys:['เตตราไซคลิน','tetracycline'],members:[['เตตราไซคลิน','tetracycline'],['ด็อกซีไซคลิน','doxycycline']]},
+  {id:'macro',label:'กลุ่มแมโครไลด์',keys:['แมโครไลด์','macrolide'],members:[['อีริโทรมัยซิน','erythromycin'],['อะซิโทรมัยซิน','azithromycin'],['คลาริโทรมัยซิน','clarithromycin'],['ร็อกซิโทรมัยซิน','roxithromycin']]},
+  {id:'quin',label:'กลุ่มควิโนโลน',keys:['ควิโนโลน','quinolone'],members:[['ซิโปรฟล็อกซาซิน','ciprofloxacin'],['นอร์ฟล็อกซาซิน','norfloxacin'],['ออฟล็อกซาซิน','ofloxacin'],['เลโวฟล็อกซาซิน','levofloxacin']]},
+  // single drugs: only their other names
+  ...[['พาราเซตามอล','paracetamol','acetaminophen','อะเซตามิโนเฟน','tylenol','ไทลินอล'],['คลอร์เฟนิรามีน','chlorpheniramine'],
+    ['ลอราทาดีน','loratadine','clarityne'],['เซทิริซีน','cetirizine','zyrtec'],['โอเมพราโซล','omeprazole'],['เมทฟอร์มิน','metformin'],
+    ['แอมโลดิปีน','amlodipine'],['ซัลบูทามอล','salbutamol','ventolin','เวนโทลิน'],['ไตรแอมซิโนโลน','triamcinolone'],
+    ['เด็กซ์โตรเมทอร์แฟน','dextromethorphan'],['โคเดอีน','codeine'],['ทรามาดอล','tramadol'],['เมโทรนิดาโซล','metronidazole'],
+    ['คาร์บามาซีปีน','carbamazepine'],['อัลโลพูรินอล','allopurinol'],['ฟีนิโทอิน','phenytoin']].map(m=>({id:m[1],label:m[0],keys:[],members:[m]}))
+];
+// Spelling-proof form: lower case, no spaces/punctuation/tone marks, no doubled letters (เพนนิซิลลิน = เพนิซิลิน).
+const allergyNorm=s=>String(s??'').toLowerCase().replace(/[\u0E47-\u0E4E\s\-.,()\/]/g,'').replace(/(.)\1+/g,'$1');
+const NO_ALLERGY=/^(-+$|ไม่มี|ไม่แพ้|ปฏิเสธ|ไม่ทราบ|nkda|none\b|no\b|nil\b)/;
+// null, or {kind:'drug'|'group'|'cross', why} for ordering drugName to a patient whose allergy is the text given.
+function allergyHit(allergy,drugName){
+  const raw=String(allergy??'').trim(),a=allergyNorm(raw),d=allergyNorm(drugName);
+  if(!a||!d||NO_ALLERGY.test(raw.toLowerCase()))return null;
+  const has=(s,names)=>names.some(n=>s.includes(allergyNorm(n)));
+  const named=g=>has(a,g.keys)||g.members.some(m=>has(a,m)); // the allergy names this group
+  for(const g of ALLERGY_GROUPS){
+    const m=g.members.find(m=>has(d,m));if(!m)continue; // the drug is not in this group
+    if(has(a,m))return {kind:'drug',why:`ผู้ป่วยแพ้ ${m[0]} ซึ่งก็คือยานี้`};
+    if(named(g))return {kind:'group',why:`${m[0]} อยู่ใน${g.label} เดียวกับยาที่ผู้ป่วยแพ้`};
+    const x=ALLERGY_GROUPS.find(o=>o.cross&&o.cross[g.id]&&named(o));
+    if(x)return {kind:'cross',why:x.cross[g.id]};
+  }
+  // anything else written in the allergy box: match it by name
+  for(const term of raw.split(/[,，;\n]|และ|\s+/)){
+    const t=allergyNorm(term).replace(/^(แพ|ยา|กลุม)+/,'');
+    if(t.length>=4&&(d.includes(t)||(d.length>=4&&t.includes(d))))return {kind:'drug',why:`ประวัติแพ้ยาระบุ “${term.trim()}”`};
+  }
+  return null;
+}
+/*/allergy*/
 function patientBanner(p,v,toggle){
   return `<section class="card" aria-label="ข้อมูลผู้ป่วย">
     <div class="pname">${qNo(v)} ${esc(p.full_name)}</div>
@@ -1380,6 +1441,7 @@ async function renderSticker(m,vid){
     try{
       await Promise.all(ids.map(id=>api('api/prescriptions/'+id,{method:'PUT',body:{sticker_printed:true}})));
       toast(`พิมพ์ฉลาก ${ids.length} รายการ และบันทึกสถานะแล้ว`);
+      await autoDispense(vid);
     }catch(e){toast(e.message,'err')}
     render();
   };
@@ -1689,6 +1751,25 @@ function confirmBox(msg){
     d.showModal();$('#cNo').focus();
   });
 }
+// Before a drug is ordered for a patient: a drug they are (or may be) allergic to needs a deliberate yes.
+// "ไม่สั่ง" has the focus, so a stray Enter or a scanner's Enter never orders it.
+function allergyOK(p,m){
+  const h=p&&m&&allergyHit(p.drug_allergy,m.drug_name);
+  if(!h)return Promise.resolve(true);
+  let d=$('#adlg');
+  if(!d){document.body.insertAdjacentHTML('beforeend',`<dialog id="adlg" class="adlg" aria-labelledby="adlgTitle" aria-describedby="adlgMsg"><div class="dlg-head"><h2 id="adlgTitle"></h2></div>
+    <div class="dlg-body" id="adlgMsg"></div>
+    <div class="dlg-foot"><button type="button" class="btn danger big" id="aYes">ตรวจสอบแล้ว สั่งยานี้</button><button type="button" class="btn primary big" id="aNo">ไม่สั่งยานี้</button></div></dialog>`);d=$('#adlg')}
+  $('#adlgTitle').innerHTML=`${ico('alert')} ${({drug:'ผู้ป่วยแพ้ยานี้',group:'ผู้ป่วยแพ้ยากลุ่มนี้',cross:'ระวัง อาจแพ้ข้ามกลุ่ม'})[h.kind]}`;
+  $('#adlgMsg').innerHTML=`<p class="adrug">${esc(m.drug_name)}${m.strength?' '+esc(m.strength):''}</p><p class="awhy">${esc(h.why)}</p>
+    <div class="allergy-box" role="note">${ico('alert')} ${esc(p.full_name||'ผู้ป่วย')} แพ้ยา: ${esc(p.drug_allergy)}</div>`;
+  return new Promise(res=>{
+    const done=v=>{d.close();$('#aYes').onclick=$('#aNo').onclick=null;d.oncancel=null;res(v)};
+    $('#aYes').onclick=()=>done(true);$('#aNo').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};
+    d.showModal();$('#aNo').focus();
+  });
+}
+async function patientOfVisit(vid){const v=await api('api/visits/'+encodeURIComponent(vid));return api('api/patients/'+encodeURIComponent(v.patient_id))}
 async function delRow(t,r,title,after){
   if(!r)return;
   if(!await confirmBox(`ต้องการลบ “${title}” ออกจาก${META[t].name} ใช่หรือไม่? ลบแล้วจะกู้คืนไม่ได้`))return;
@@ -1805,6 +1886,27 @@ function wireVisitForm(form,row){
   wireNoteVitals(form);
   if(row)wireVisitRx(form,row);
   wirePrevVisit(form,row);
+  wireAutoStatus(form);
+}
+// A diagnosis typed (with the doctor's fee) moves the status from รอตรวจ to รอจ่ายยา, shown before saving;
+// clearing it moves it back. Once someone picks a status by hand, it is left alone.
+function wireAutoStatus(form){
+  const E=form.elements,s=E.status,dx=E.diagnosis,fee=E.service_fee;if(!s||!dx||!fee)return;
+  let touched=false,auto=false;
+  // a short note in the field's label (no extra line, so the row keeps its height)
+  const lab=s.labels&&s.labels[0];let note=lab&&lab.querySelector('.stauto');
+  if(!note){note=document.createElement('span');note.className='stauto';note.setAttribute('aria-live','polite');(lab||s.parentElement).append(note)}
+  note.textContent='';note.removeAttribute('title');
+  s.addEventListener('change',e=>{if(e.isTrusted){touched=true;auto=false;note.textContent=''}});
+  const set=v=>{s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))};
+  const sync=()=>{
+    if(touched)return;
+    const want=examStatus(ST_WAIT,dx.value,fee.value);
+    if(s.value===ST_WAIT&&want!==ST_WAIT){set(want);auto=true;note.textContent=' · เปลี่ยนให้อัตโนมัติ';note.title='ใส่การวินิจฉัยแล้ว จึงเปลี่ยนเป็น “'+want+'” ให้ เลือกเองได้'}
+    else if(auto&&want===ST_WAIT){set(ST_WAIT);auto=false;note.textContent=''}
+  };
+  for(const el of [dx,fee]){el.addEventListener('input',sync);el.addEventListener('change',sync)}
+  sync();
 }
 
 {const tb=document.querySelector('.topbar');if(tb){const set=()=>document.documentElement.style.setProperty('--tb',tb.offsetHeight+'px');set();new ResizeObserver(set).observe(tb)}}
@@ -1816,7 +1918,9 @@ function wireVisitForm(form,row){
 // apart from the visit's own Save button. A paid visit is shown read-only to keep the receipt true.
 function wireVisitRx(form,row){
   const box=$('#vrx'),msg=$('#vrxmsg'),vid=Number(row.id),E=form.elements;
-  let pr=[],vc=[],locked=false,rc='',pickList=[];
+  let pr=[],vc=[],locked=false,rc='',pickList=[],pat=null;
+  const rxPatient=async()=>{try{pat=await api('api/patients/'+encodeURIComponent(E.patient_id.value))}catch(e){}return pat};
+  const alg=m=>pat&&allergyHit(pat.drug_allergy,m.drug_name);
   const say=(t,bad)=>{msg.className='vrxmsg'+(bad?' bad':'');msg.textContent=t};
   // the idle hint keeps its place until the first change
   const med=id=>REF.medicines.get(Number(id))||{};
@@ -1824,6 +1928,7 @@ function wireVisitRx(form,row){
   const load=async()=>{
     try{
       const [a,b,p]=await Promise.all([api('api/prescriptions?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),api('api/visit_charges?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),api('api/payments?'+qs({visit_id:vid,limit:1})),loadRefs(['medicines','charge_items'])]);
+      await rxPatient();
       pr=a.rows||[];vc=b.rows||[];locked=(p.rows||[]).length>0;rc=locked?p.rows[0].receipt_no||'':'';
       if(locked){E.service_fee.readOnly=true;E.service_fee.title=PAID_NOTE;msg.hidden=true}
       paint();
@@ -1839,6 +1944,7 @@ function wireVisitRx(form,row){
     if(ordering.has(Number(id)))return false; // a quick second pick while the first is saving
     ordering.add(Number(id));
     try{
+      if(!await allergyOK(await rxPatient(),m)){say(`ไม่ได้สั่ง ${m.drug_name}`,true);return false}
       pr.push(await api('api/prescriptions',{method:'POST',body:{visit_id:vid,medicine_id:Number(id),quantity:1,usage_instruction:m.default_usage||'ตามแพทย์สั่ง',meal_timing:'หลังอาหาร',sticker_printed:false}}));
       paint();say(`สั่ง ${m.drug_name} 1 ${m.unit||''} แล้ว — แก้จำนวนได้ในรายการยา`);return true;
     }catch(e){say(e.message,true);if(/มียานี้/.test(e.message))load();return false}
@@ -1849,7 +1955,7 @@ function wireVisitRx(form,row){
   const paint=()=>{
     const fee=Number(E.service_fee.value||0);
     const drugs=pr.map(r=>{const m=med(r.medicine_id),name=`${m.drug_name||'ยา'}${m.strength?' '+m.strength:''}`,sub=Number(m.price_per_unit||0)*Number(r.quantity||0);
-      return {sub,html:`<tr><td title="${esc(name+' · '+(r.usage_instruction||'')+(r.meal_timing?' · '+r.meal_timing:''))}"><b>${esc(name)}</b><span class="rxuse">${esc(r.usage_instruction||'')}${r.meal_timing?' · '+esc(r.meal_timing):''}</span></td><td class="num">${qtyIn('rx',r,name)} <span class="mute">${esc(m.unit||'')}</span></td><td class="num">${money(sub)}</td><td>${del('rx',r,name)}</td></tr>`}});
+      return {sub,html:`<tr><td title="${esc(name+' · '+(r.usage_instruction||'')+(r.meal_timing?' · '+r.meal_timing:''))}"><b>${esc(name)}</b>${alg(m)?`<span class="rxalg" title="${esc(alg(m).why)}">แพ้ยา</span>`:''}<span class="rxuse">${esc(r.usage_instruction||'')}${r.meal_timing?' · '+esc(r.meal_timing):''}</span></td><td class="num">${qtyIn('rx',r,name)} <span class="mute">${esc(m.unit||'')}</span></td><td class="num">${money(sub)}</td><td>${del('rx',r,name)}</td></tr>`}});
     const extras=vc.map(r=>{const it=item(r.charge_item_id),name=it.item_name||'ค่าใช้จ่าย',sub=Number(r.unit_price||0)*Number(r.quantity||0);
       return {sub,html:`<tr><td title="${esc(name)}"><b>${esc(name)}</b><span class="rxuse">${money(r.unit_price)} บาท/${esc(it.unit||'หน่วย')}</span></td><td class="num">${qtyIn('vc',r,name)} <span class="mute">${esc(it.unit||'')}</span></td><td class="num">${money(sub)}</td><td>${del('vc',r,name)}</td></tr>`}});
     const dt=drugs.reduce((a,x)=>a+x.sub,0),et=extras.reduce((a,x)=>a+x.sub,0);
@@ -1857,7 +1963,7 @@ function wireVisitRx(form,row){
     const items=[...REF.charge_items.values()].filter(r=>r.active!==false).sort((a,b)=>String(a.item_name).localeCompare(String(b.item_name),'th'));
     // one picker for both, searched by typing: drugs and other charges in their own groups
     pickList=[...meds.map(m=>{const has=pr.some(r=>Number(r.medicine_id)===Number(m.id));
-        return {v:'rx:'+m.id,g:'ยา',name:`${m.drug_name}${m.strength?' '+m.strength:''}`,meta:has?'มีในรายการแล้ว':`${money(m.price_per_unit)}/${m.unit||''}${m.stock_qty!=null?` · เหลือ ${m.stock_qty}`:''}`,off:has}}),
+        return {v:'rx:'+m.id,g:'ยา',name:`${m.drug_name}${m.strength?' '+m.strength:''}`,meta:(alg(m)?'⚠ แพ้ยา · ':'')+(has?'มีในรายการแล้ว':`${money(m.price_per_unit)}/${m.unit||''}${m.stock_qty!=null?` · เหลือ ${m.stock_qty}`:''}`),off:has}}),
       ...items.map(i=>({v:'vc:'+i.id,g:'ค่าบริการอื่น',name:i.item_name,meta:`${money(i.price)}/${i.unit||'หน่วย'}`,off:false}))];
     const addRow=locked?'':`<div class="rxadd"><div class="pickbox"><input id="addsearch" type="text" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="addlist" placeholder="+ พิมพ์ค้นหายาหรือค่าบริการที่จะเพิ่ม" aria-label="ค้นหายาหรือค่าบริการที่จะเพิ่ม"><input type="hidden" id="addpick" value="">
       <ul id="addlist" class="picklist" role="listbox" aria-label="ยาและค่าบริการ" hidden></ul></div>
@@ -1900,6 +2006,7 @@ function wireVisitRx(form,row){
       busy=true;$('#addbtn').disabled=true;
       try{
         if(kind==='rx'){const m=med(id);
+          if(!await allergyOK(await rxPatient(),m)){say(`ไม่ได้สั่ง ${m.drug_name}`,true);return}
           pr.push(await api('api/prescriptions',{method:'POST',body:{visit_id:vid,medicine_id:Number(id),quantity:qty,usage_instruction:m.default_usage||'ตามแพทย์สั่ง',meal_timing:'หลังอาหาร',sticker_printed:false}}));
           say(`เพิ่ม ${m.drug_name} ${qty} ${m.unit||''} แล้ว`)}
         else{const it=item(id);
@@ -2203,6 +2310,11 @@ $('#fform').addEventListener('submit',async e=>{
   if(bad.length){$('#falert').innerHTML=errHTML(`กรุณาตรวจสอบข้อมูล ${bad.length} ช่องที่มีเครื่องหมายสีแดง`);bad[0].focus();return}
   // the shown next HN is only a preview: send none and let the server number it, so two desks never clash
   if(t==='patients'&&!row&&(data.hn===autoHn||data.hn===null))data.hn=null;
+  // a new drug for this visit (or a different one): check the patient's allergy first
+  if(t==='prescriptions'&&data.visit_id&&data.medicine_id&&(!row||Number(row.medicine_id)!==Number(data.medicine_id))&&formCtx.allergyOK!==Number(data.medicine_id)){
+    let p=null;try{p=await patientOfVisit(data.visit_id)}catch(e){}
+    if(!await allergyOK(p,REF.medicines.get(Number(data.medicine_id))))return;
+  }
   const btn=$('#fsave');btn.disabled=true;btn.textContent='กำลังบันทึก...';
   try{
     const saved=row?await api(`api/${t}/${encodeURIComponent(row.id)}`,{method:'PUT',body:data}):await api(`api/${t}`,{method:'POST',body:data});
@@ -2233,17 +2345,32 @@ function splitScanKeys(s){const parts=String(s).split(/\r\n|\n|\r/);const rest=p
 /*/scanqueue*/
 async function scanOne({vid,p,v,code}){
   try{
+    if(p.drug_allergy){ // a drug new to this visit, scanned for an allergic patient: ask first
+      const bc=(await api('api/medicine_barcodes?'+qs({barcode:code.trim(),limit:1}))).rows[0];
+      const md=bc&&(REF.medicines.get(Number(bc.medicine_id))||await api('api/medicines/'+bc.medicine_id));
+      if(md&&allergyHit(p.drug_allergy,md.drug_name)&&!(await api('api/prescriptions?'+qs({visit_id:vid,medicine_id:md.id,limit:1}))).rows.length
+        &&!await allergyOK(p,md)){toast(`ไม่ได้เพิ่ม ${md.drug_name}`,'err');return}
+    }
     const r=await api(`api/visits/${encodeURIComponent(vid)}/scan`,{method:'POST',body:{barcode:code}});
     const md=r.medicine,rx=r.prescription,name=`${md.drug_name}${md.strength?' '+md.strength:''}`;
     REF.medicines.set(Number(md.id),md);
     if(r.created){
       if(printHTML(`<div class="stickers">${stickerHTML(rx,p,v)}</div>`,'label'))await api('api/prescriptions/'+rx.id,{method:'PUT',body:{sticker_printed:true}});
-      toast(`เพิ่ม ${name} จำนวน ${rx.quantity} ${md.unit||''} และพิมพ์ฉลากแล้ว`);
+      toast(`เพิ่ม ${name} จำนวน ${rx.quantity} ${md.unit||''} และพิมพ์ฉลากแล้ว`);await autoDispense(vid);
     }else toast(`เพิ่ม ${name} +${r.added} เป็น ${rx.quantity} ${md.unit||''} — กดพิมพ์ฉลากใหม่`);
   }catch(err){
     toast(err.message,'err');
-    if(err.data&&err.data.code==='NO_USAGE')openForm('prescriptions',null,{visit_id:Number(vid),medicine_id:err.data.medicine_id,quantity:err.data.added,sticker_printed:false,meal_timing:'หลังอาหาร'},()=>render());
+    if(err.data&&err.data.code==='NO_USAGE')openForm('prescriptions',null,{visit_id:Number(vid),medicine_id:err.data.medicine_id,quantity:err.data.added,sticker_printed:false,meal_timing:'หลังอาหาร'},()=>render())
+      .then(()=>{if(formCtx&&formCtx.t==='prescriptions')formCtx.allergyOK=Number(err.data.medicine_id)}); // asked before the scan
   }finally{scanStatus()}
+}
+// Every label of the visit printed: รอจ่ายยา becomes จ่ายยาแล้ว.
+async function autoDispense(vid){
+  try{
+    const [v,rx]=await Promise.all([api('api/visits/'+encodeURIComponent(vid)),api('api/prescriptions?'+qs({visit_id:vid,limit:100}))]);
+    const to=dispenseStatus(v.status,rx.rows||[]);
+    if(to!==v.status){await api('api/visits/'+encodeURIComponent(vid),{method:'PUT',body:{status:to}});toast(`พิมพ์ฉลากครบทุกรายการ เปลี่ยนสถานะเป็น “${to}” ให้แล้ว`)}
+  }catch(e){/* the labels are printed; the status can still be set by hand */}
 }
 function scanStatus(){const el=$('#scanst');if(el){const n=SCANQ.pending();el.textContent=n?`กำลังเพิ่ม… (เหลือ ${n})`:''}}
 // After the last scan the page re-renders. Keys a scanner types meanwhile, into the old box or with no box on
