@@ -466,6 +466,21 @@
       ]
     },
     {
+      "table": "result_shares",
+      "name": "result_shares",
+      "pk": "id",
+      "label": "ลิงก์ส่งผลตรวจให้ผู้ป่วย",
+      "managed": true,
+      "columns": [
+        { "name": "visit_id", "label": "การตรวจ", "type": "integer", "required": true, "ref": "visits" },
+        { "name": "token", "label": "รหัสลิงก์", "type": "text", "required": true },
+        { "name": "url", "label": "ลิงก์", "type": "text", "required": true },
+        { "name": "expires_at", "label": "หมดอายุ", "type": "datetime" },
+        { "name": "sent_at", "label": "ส่งเมื่อ", "type": "datetime" },
+        { "name": "revoked", "label": "ยกเลิกแล้ว", "type": "boolean" }
+      ]
+    },
+    {
       "table": "appointments",
       "name": "appointments",
       "pk": "id",

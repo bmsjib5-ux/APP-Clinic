@@ -115,6 +115,11 @@
       if (method === 'DELETE') { files.splice(i, 1); save(); return json(200, { ok: true }); }
       return json(405, { error: 'ไม่รองรับคำสั่งนี้' });
     }
+    // sending results online needs the clinic server and the internet
+    if (table === 'visits' && sub === 'share') {
+      if (method === 'GET') return json(200, null);
+      return json(501, { error: 'ไม่มีในโหมดตัวอย่าง — การส่งผลออนไลน์ใช้ได้เมื่อรันกับเซิร์ฟเวอร์ของคลินิก', code: 'DEMO' });
+    }
     if (table === 'system') return json(404, { error: 'โหมดตัวอย่าง: ยังไม่ได้เชื่อมต่อฐานข้อมูลจริง ข้อมูลทั้งหมดเก็บอยู่ในเบราว์เซอร์นี้' });
     const rows = Array.isArray(data[table]) ? data[table] : null;
     if (!rows) return json(404, { error: `ไม่พบตาราง ${table}` });

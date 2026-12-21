@@ -9,6 +9,7 @@ const repo = require('./server/repo');
 const settings = require('./server/settings');
 const dbadmin = require('./server/dbadmin');
 const files = require('./server/files');
+const share = require('./server/share');
 const { buildSampleData } = require('./sample-data');
 
 const ROOT = __dirname;
@@ -56,6 +57,14 @@ function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.
   app.get('/api/visit_files/counts', wrap(async (req, res) => res.json(await files.countFiles(state.db, params(req).get('visit_id_in')))));
   // the generic table routes would send whole files in lists: visit_files is reached only through the routes above
   app.all(['/api/visit_files', '/api/visit_files/*splat'], (req, res) => res.status(404).json({ error: 'ไม่พบ API นี้' }));
+  // results sent to the patient (results/ service); the key never reaches the browser
+  app.get('/api/visits/:id/share', wrap(async (req, res) => res.json(await share.getShare(state.db, req.params.id))));
+  app.post('/api/visits/:id/share', wrap(async (req, res) => res.status(201).json(await share.shareVisit(state.db, req.params.id, share.config()))));
+  app.delete('/api/visits/:id/share', wrap(async (req, res) => {
+    let cfg = {};
+    try { cfg = share.config(); } catch (e) { /* not set up: still mark the local link revoked */ }
+    res.json(await share.revokeShare(state.db, req.params.id, cfg));
+  }));
   app.post('/api/visits/:id/scan', wrap(async (req, res) => res.json(await repo.scanBarcode(state.db, schema, req.params.id, req.body && req.body.barcode))));
   app.get('/api/:table', wrap(async (req, res) => res.json(await repo.list(state.db, schema, req.params.table, params(req)))));
   app.get('/api/:table/:id', wrap(async (req, res) => res.json(await repo.get(state.db, schema, req.params.table, req.params.id))));

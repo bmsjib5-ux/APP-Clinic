@@ -86,20 +86,21 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:.5rem 0 1.5
       .catch(function(){$('go').disabled=false;$('err').textContent='เชื่อมต่อไม่ได้ กรุณาลองใหม่'});
   };
   function show(p){
-    var c=p.clinic||{},pt=p.patient||{},v=p.visit||{},h='';
+    var c=p.clinic||{},pt=p.patient||{},h='';
     h+='<section class="card head"><div class="name">'+esc(c.name||'คลินิก')+'</div>'+(c.address?'<p class="muted">'+esc(c.address)+'</p>':'')+(c.phone?'<p class="muted">โทร '+esc(c.phone)+'</p>':'')+'</section>';
-    h+='<section class="card"><h2>ผลการตรวจ</h2><dl><dt>ผู้ป่วย</dt><dd>'+esc(pt.full_name)+'</dd><dt>HN</dt><dd>'+esc(pt.hn)+'</dd><dt>วันที่ตรวจ</dt><dd>'+thDate(v.visit_date,true)+'</dd><dt>การวินิจฉัย</dt><dd>'+esc(v.diagnosis||'-')+'</dd></dl></section>';
+    h+='<section class="card"><h2>ผลการตรวจ</h2><dl><dt>ผู้ป่วย</dt><dd>'+esc(pt.full_name)+'</dd><dt>HN</dt><dd>'+esc(pt.hn)+'</dd><dt>วันที่ตรวจ</dt><dd>'+thDate(p.visit_date,true)+'</dd><dt>การวินิจฉัย</dt><dd>'+esc(p.diagnosis||'-')+'</dd></dl></section>';
     var drugs=p.drugs||[];
     h+='<section class="card"><h2>ยาที่ได้รับ</h2>'+(drugs.length?drugs.map(function(r){
-      return '<div class="drug"><div class="dn">'+esc(r.drug_name)+(r.strength?' '+esc(r.strength):'')+' <span class="muted">× '+esc(r.quantity)+' '+esc(r.unit||'')+'</span></div>'+
-        '<div class="use">'+esc(r.usage_instruction||'')+(r.meal_timing?' · '+esc(r.meal_timing):'')+'</div>'+(r.warning?'<div class="warn">⚠ '+esc(r.warning)+'</div>':'')+'</div>';
+      return '<div class="drug"><div class="dn">'+esc(r.name)+(r.strength?' '+esc(r.strength):'')+' <span class="muted">× '+esc(r.quantity)+' '+esc(r.unit||'')+'</span></div>'+
+        '<div class="use">'+esc(r.usage||'')+(r.meal_timing?' · '+esc(r.meal_timing):'')+'</div>'+(r.warning?'<div class="warn">⚠ '+esc(r.warning)+'</div>':'')+'</div>';
     }).join(''):'<p class="muted">ไม่มีรายการยา</p>')+'</section>';
     var rc=p.receipt;
     h+='<section class="card"><h2>ค่าใช้จ่าย</h2>'+(rc?
-      '<p class="muted">ใบเสร็จเลขที่ '+esc(rc.receipt_no)+' · '+thDate(rc.paid_at,true)+'</p><table>'+(rc.lines||[]).map(function(l){return '<tr><td>'+esc(l.name)+(l.quantity?' × '+esc(l.quantity):'')+'</td><td class="n">'+money(l.amount)+'</td></tr>'}).join('')+
-      (Number(rc.discount)?'<tr><td>ส่วนลด</td><td class="n">-'+money(rc.discount)+'</td></tr>':'')+'<tr class="total"><td>รวมสุทธิ</td><td class="n">'+money(rc.net)+' บาท</td></tr></table>'
+      '<p class="muted">ใบเสร็จเลขที่ '+esc(rc.receipt_no)+' · '+thDate(rc.paid_at,true)+'</p><table>'+(Number(rc.service_total)?'<tr><td>ค่าบริการแพทย์</td><td class="n">'+money(rc.service_total)+'</td></tr>':'')+
+      (rc.lines||[]).map(function(l){return '<tr><td>'+esc(l.name)+(l.qty?' × '+esc(l.qty)+' '+esc(l.unit||''):'')+'</td><td class="n">'+money(l.sub)+'</td></tr>'}).join('')+
+      (Number(rc.discount)?'<tr><td>ส่วนลด</td><td class="n">-'+money(rc.discount)+'</td></tr>':'')+'<tr class="total"><td>รวมสุทธิ</td><td class="n">'+money(rc.grand_total)+' บาท</td></tr></table>'
       :'<span class="pill">ยังไม่ได้ชำระเงิน</span>')+'</section>';
-    var ap=p.appointment;
+    var ap=p.next_appt;
     if(ap)h+='<section class="card"><h2>นัดครั้งถัดไป</h2><dl><dt>วันที่</dt><dd>'+thDate(ap.date)+(ap.time?' เวลา '+esc(String(ap.time).slice(0,5))+' น.':'')+'</dd>'+(ap.reason?'<dt>เรื่อง</dt><dd>'+esc(ap.reason)+'</dd>':'')+'</dl></section>';
     $('ask').hidden=true;$('out').innerHTML=h;$('out').hidden=false;document.title='ผลการตรวจ – '+(c.name||'คลินิก');window.scrollTo(0,0);
   }
