@@ -1,6 +1,7 @@
 'use strict';
 // Sending one visit's result to the results service (results/), so the patient can open
 // it on their phone. Only the payload built here leaves the clinic.
+const crypto = require('crypto');
 const { ApiError } = require('./repo');
 const { getSettings } = require('./settings');
 
@@ -8,6 +9,7 @@ const TIMEOUT_MS = 10000;
 const OFFLINE = 'ส่งผลไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ต';
 const pad = n => String(n).padStart(2, '0');
 const nowLocal = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const fingerprint = payload => crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex');
 const isTrue = v => v === true || v === 1 || v === '1' || v === 't' || v === 'true';
 
 function config() {
@@ -116,16 +118,19 @@ async function shareVisit(db, visitId, { url, key, fetch: fetchFn = globalThis.f
   await revokeShare(db, v.id, { url, key, fetch: fetchFn });
   const sent_at = nowLocal();
   const q = db.quote;
-  await db.query(`INSERT INTO ${q('result_shares')} (${['visit_id', 'token', 'url', 'expires_at', 'sent_at', 'revoked'].map(q).join(', ')}) VALUES (?, ?, ?, ?, ?, ?)`,
-    [v.id, out.data.token, out.data.url, out.data.expires_at, sent_at, false]);
+  await db.query(`INSERT INTO ${q('result_shares')} (${['visit_id', 'token', 'url', 'expires_at', 'sent_at', 'payload_hash', 'revoked'].map(q).join(', ')}) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [v.id, out.data.token, out.data.url, out.data.expires_at, sent_at, fingerprint(payload), false]);
   return { url: out.data.url, expires_at: out.data.expires_at, sent_at };
 }
 
-// The live link of a visit, or null.
+// The live link of a visit, or null. `changed`: what would be sent now differs from what was sent
+// (diagnosis, drugs, payment, next appointment...). Unknown counts as changed.
 async function getShare(db, visitId) {
   const rows = await liveRows(db, visitId);
   const r = rows[rows.length - 1];
-  return r ? { url: r.url, expires_at: r.expires_at, sent_at: r.sent_at, expired: String(r.expires_at || '') <= nowLocal() } : null;
+  if (!r) return null;
+  const changed = !r.payload_hash || r.payload_hash !== fingerprint(await buildPayload(db, r.visit_id));
+  return { url: r.url, expires_at: r.expires_at, sent_at: r.sent_at, expired: String(r.expires_at || '') <= nowLocal(), changed };
 }
 
 module.exports = { buildPayload, shareVisit, revokeShare, getShare, config };

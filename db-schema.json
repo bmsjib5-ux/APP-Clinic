@@ -477,6 +477,7 @@
         { "name": "url", "label": "ลิงก์", "type": "text", "required": true },
         { "name": "expires_at", "label": "หมดอายุ", "type": "datetime" },
         { "name": "sent_at", "label": "ส่งเมื่อ", "type": "datetime" },
+        { "name": "payload_hash", "label": "ลายนิ้วมือข้อมูลที่ส่ง", "type": "text" },
         { "name": "revoked", "label": "ยกเลิกแล้ว", "type": "boolean" }
       ]
     },

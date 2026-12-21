@@ -58,6 +58,7 @@ function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.
   // the generic table routes would send whole files in lists: visit_files is reached only through the routes above
   app.all(['/api/visit_files', '/api/visit_files/*splat'], (req, res) => res.status(404).json({ error: 'ไม่พบ API นี้' }));
   // results sent to the patient (results/ service); the key never reaches the browser
+  app.get('/api/visits/:id/share/preview', wrap(async (req, res) => res.json(await share.buildPayload(state.db, req.params.id))));
   app.get('/api/visits/:id/share', wrap(async (req, res) => res.json(await share.getShare(state.db, req.params.id))));
   app.post('/api/visits/:id/share', wrap(async (req, res) => res.status(201).json(await share.shareVisit(state.db, req.params.id, share.config()))));
   app.delete('/api/visits/:id/share', wrap(async (req, res) => {

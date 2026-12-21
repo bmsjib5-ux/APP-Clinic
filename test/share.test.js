@@ -124,3 +124,17 @@ test('no internet: 502 and nothing saved; no settings: 503', async () => {
     assert.equal(n.data.code, 'NO_RESULTS_CONFIG');
   } finally { process.env.RESULTS_URL = rsBase; }
 });
+
+test('the live link says when the result changed after sending', async () => {
+  const sent = await call('POST', `api/visits/${V}/share`);
+  assert.equal(sent.status, 201);
+  assert.equal((await call('GET', `api/visits/${V}/share`)).data.changed, false);
+  await call('PUT', `api/visits/${V}`, { diagnosis: 'ไข้หวัดใหญ่' });
+  try {
+    assert.equal((await call('GET', `api/visits/${V}/share`)).data.changed, true);
+    const pv = await call('GET', `api/visits/${V}/share/preview`);
+    assert.equal(pv.status, 200);
+    assert.equal(pv.data.diagnosis, 'ไข้หวัดใหญ่');
+    assert.ok(!JSON.stringify(pv.data).includes('ความลับ'));
+  } finally { await call('PUT', `api/visits/${V}`, { diagnosis: 'ไข้หวัด' }); }
+});

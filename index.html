@@ -244,6 +244,16 @@ button.stbtn .badge::after{content:" ⇄";font-weight:700}
 .tsearch{display:flex;gap:.5rem;flex:1 1 260px;min-width:0}
 .toolbar select{max-width:15rem}
 .tablehead{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 .8rem;padding-bottom:.4rem}
+#sharedlg{width:min(760px,96vw)}
+#sharedlg .dlg-body{padding:1rem 1.2rem}
+.shlink{display:flex;gap:1rem;align-items:flex-start;border:1px solid var(--line-strong);border-radius:var(--radius);padding:.8rem;margin-bottom:1rem;background:#f6fbfd}
+.shqr{flex:0 0 9.5rem}.shqr svg{width:9.5rem;height:9.5rem;display:block}
+.shurl code{word-break:break-all;font-size:.9rem}
+.shsend h3{font-size:1.05rem;margin:0 0 .5rem;color:var(--pri-d)}
+dl.shprev{display:grid;grid-template-columns:auto 1fr;gap:.25rem .9rem;margin:0 0 .4rem}dl.shprev dt{color:var(--muted)}dl.shprev dd{margin:0}dl.shprev ul{margin:0;padding-left:1.1rem}
+.shconsent{display:flex;gap:.5rem;align-items:center;font-weight:700;margin:.8rem 0 .5rem}.shconsent input{width:1.3rem;height:1.3rem}
+.btn.warnbtn{border-color:#d97706;color:#92400e;background:#fff7ed}
+@media (max-width:560px){.shlink{flex-direction:column}}
 .filesec{grid-column:1/-1;border-top:1px solid var(--line);margin-top:.6rem;padding-top:.6rem}
 .filesec h3{font-size:1rem;margin:0 0 .4rem;color:var(--pri-d)}.filesec h3 .pmeta{font-weight:400}
 ul.files{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.6rem}
@@ -787,7 +797,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol></svg>
 <a class="skip" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
 <header class="topbar">
   <div class="brand" id="brand"><span class="logo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-clinic"></use></svg></span><span>คลินิกง่าย<small>ระบบบริหารงานคลินิก</small></span></div>
@@ -823,6 +833,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 
 <script src="sample-data.js"></script>
 <script src="mock-api.js"></script>
+<script src="assets/qrcode.js"></script>
 <script>
 'use strict';
 // the visit's way through the clinic; DISPENSED is set on the label page once the drugs are handed over
@@ -1202,7 +1213,7 @@ async function renderPatient(m,id){
     ${(a=>a||v.note?`<dt>นัดครั้งถัดไป</dt><dd>${a?`<b>${thDate(a.appt_date)}</b> ${apptBadge(a.status)}${v.note?' · ':''}`:''}${esc(v.note||'')}</dd>`:'')(apByVisit.get(Number(v.id)))}</dl>
     <div class="btnrow"><button type="button" class="btn small" data-ev="${v.id}">แก้ไข</button>
     <button type="button" class="btn small" data-st="${v.id}">สั่งยา / ฉลากยา</button>
-    <button type="button" class="btn small" data-bill="${v.id}">คิดเงิน</button></div></article>`).join(''):emptyHTML('ยังไม่มีประวัติการตรวจ กดปุ่ม “บันทึกการตรวจครั้งใหม่”')}</div></section></div>`;
+    <button type="button" class="btn small" data-bill="${v.id}">คิดเงิน</button>${v.diagnosis?`<button type="button" class="btn small" data-share="${v.id}">${ico('send')} ส่งผล</button>`:''}</div></article>`).join(''):emptyHTML('ยังไม่มีประวัติการตรวจ กดปุ่ม “บันทึกการตรวจครั้งใหม่”')}</div></section></div>`;
   fitCols();
   $('#back').onclick=()=>go('search');
   $('#editp').onclick=()=>openForm('patients',p,{},()=>render());
@@ -1210,6 +1221,7 @@ async function renderPatient(m,id){
   m.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>openForm('visits',vs.rows.find(v=>v.id==b.dataset.ev),{},()=>render()));
   m.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>go('sticker',{vid:b.dataset.st}));
   m.querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>go('bill',{vid:b.dataset.bill}));
+  wireShareButtons(m);
 }
 
 /* ---------- visit picker (sticker / bill) ---------- */
@@ -1399,7 +1411,7 @@ async function renderBill(m,vid){
     none:'การตรวจยังไม่มีค่าแพทย์ กรุณากรอก (ใส่ 0 ถ้าไม่เก็บ)'}[feeSrc];
   const row=(l,del)=>`<tr><td>${esc(l.name)}</td><td class="num">${esc(l.qty)} ${esc(l.unit)}</td><td class="num">${money(l.price)}</td><td class="num">${money(l.sub)}</td>${paid?'':`<td>${del?`<button type="button" class="btn small danger" data-delvc="${esc(l.id)}" aria-label="ลบ ${esc(l.name)}">ลบ</button>`:''}</td>`}</tr>`;
   const head=t=>`<tr class="sub"><th colspan="${paid?4:5}">${t}</th></tr>`;
-  const itemTable=`<div class="card bill fitcol"><div class="billhead"><h2>รายการค่าใช้จ่าย</h2><span class="btnrow"><button type="button" class="btn small" id="edv">แก้ไขการตรวจ</button><button type="button" class="btn small" id="tost">แก้ไขรายการยา</button></span></div><table>
+  const itemTable=`<div class="card bill fitcol"><div class="billhead"><h2>รายการค่าใช้จ่าย</h2><span class="btnrow"><button type="button" class="btn small" id="edv">แก้ไขการตรวจ</button><button type="button" class="btn small" id="tost">แก้ไขรายการยา</button>${v.diagnosis?`<button type="button" class="btn small" data-share="${v.id}">${ico('send')} ส่งผล</button>`:''}</span></div><table>
     <thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">ราคา/หน่วย</th><th class="num">รวม (บาท)</th>${paid?'':'<th><span class="sr-only">ลบ</span></th>'}</tr></thead><tbody>
     ${head('ค่ายา')}${lines.length?lines.map(l=>row(l,false)).join(''):`<tr><td colspan="${paid?4:5}">ไม่มีรายการยา</td></tr>`}
     <tr class="tot"><td colspan="3">รวมค่ายา</td><td class="num">${money(medTotal)}</td>${paid?'':'<td></td>'}</tr>
@@ -1427,6 +1439,7 @@ async function renderBill(m,vid){
   $('#back').onclick=()=>go('bill');
   $('#tost').onclick=()=>go('sticker',{vid});
   $('#edv').onclick=()=>openForm('visits',v,{},()=>render());
+  wireShareButtons(m);
   const allLines=[...lines,...extras];
   if(paid){$('#reprint').onclick=()=>printHTML(receiptHTML(paid,p,v,allLines),'receipt');return}
   $('#addvc').onclick=async()=>{
@@ -2129,6 +2142,67 @@ $('#fform').addEventListener('submit',async e=>{
 });
 document.querySelectorAll('#fdlg [data-close]').forEach(b=>b.onclick=()=>{$('#fdlg').close();formCtx=null});
 // Esc (or a phone's back gesture) must not throw away what was typed: ask first when the form has changes.
+// Results sent to the patient: a private link (and QR code) on the results service.
+// The clinic server builds what is sent; the browser only previews and asks for consent.
+const shareLabel=s=>!s||s.expired?'ส่งผล':s.changed?'ส่งผลใหม่ (ข้อมูลเปลี่ยนหลังส่ง)':'ส่งผลแล้ว · ดูลิงก์';
+function wireShareButtons(root){
+  const bs=[...root.querySelectorAll('[data-share]')];
+  const label=(b,s)=>{b.innerHTML=`${ico('send')} ${esc(shareLabel(s))}`;b.classList.toggle('warnbtn',!!(s&&!s.expired&&s.changed))};
+  bs.forEach(b=>b.onclick=()=>openShareDialog(Number(b.dataset.share),s=>label(b,s)));
+  bs.slice(0,20).forEach(b=>api(`api/visits/${b.dataset.share}/share`).then(s=>label(b,s),()=>{}));
+}
+function qrSVG(text){
+  if(typeof qrcode!=='function')return '';
+  const q=qrcode(0,'M');q.addData(text);q.make();
+  return q.createSvgTag({cellSize:5,margin:2,scalable:true,alt:'คิวอาร์โค้ดลิงก์ผลตรวจ'});
+}
+function sharePreviewHTML(p){
+  const rc=p.receipt,ap=p.next_appt;
+  return `<dl class="shprev"><dt>ผู้ป่วย</dt><dd>${esc(p.patient.full_name)} <span class="pmeta">HN ${esc(p.patient.hn)}</span></dd>
+    <dt>วันที่ตรวจ</dt><dd>${thDT(p.visit_date)}</dd><dt>การวินิจฉัย</dt><dd><b>${esc(p.diagnosis)}</b></dd>
+    <dt>ยา</dt><dd>${p.drugs.length?`<ul>${p.drugs.map(d=>`<li>${esc(d.name)}${d.strength?' '+esc(d.strength):''} × ${esc(d.quantity)} ${esc(d.unit)} — ${esc(d.usage)}${d.meal_timing?' · '+esc(d.meal_timing):''}</li>`).join('')}</ul>`:'-'}</dd>
+    <dt>ค่าใช้จ่าย</dt><dd>${rc?`ใบเสร็จ ${esc(rc.receipt_no)} · รวม ${money(rc.grand_total)} บาท`:'<span class="mute">ยังไม่ได้ชำระเงิน (ผู้ป่วยจะเห็นว่า “ยังไม่ได้ชำระเงิน”)</span>'}</dd>
+    <dt>นัดครั้งถัดไป</dt><dd>${ap?`${thDate(ap.date)}${ap.time?' เวลา '+esc(ap.time)+' น.':''} ${esc(ap.reason)}`:'-'}</dd></dl>
+    <p class="pmeta">ไม่ส่ง: บันทึกการพยาบาล ตรวจร่างกาย ประวัติ สัญญาณชีพ ประวัติแพ้ยา และไฟล์แนบ</p>`;
+}
+function shareLinkHTML(s){
+  return `<div class="shlink"><div class="shqr">${qrSVG(s.url)}</div><div>
+    <p><b>ลิงก์ผลตรวจ</b> ${s.expired?'<span class="badge bx">หมดอายุแล้ว</span>':''}${!s.expired&&s.changed?'<span class="badge b1">ข้อมูลเปลี่ยนหลังส่ง</span>':''}</p>
+    <p class="shurl"><code>${esc(s.url)}</code></p>
+    <div class="btnrow"><button type="button" class="btn small" id="shcopy">คัดลอก</button><button type="button" class="btn small danger" id="shrevoke">ยกเลิกลิงก์</button></div>
+    <p class="pmeta">ส่งเมื่อ ${thDT(s.sent_at)} · ใช้ได้ถึง ${thDT(s.expires_at)}<br>ส่งลิงก์ทาง LINE หรือ SMS หรือให้ผู้ป่วยสแกนคิวอาร์โค้ด ผู้ป่วยต้องกรอกวันเกิดก่อนดูผล</p></div></div>`;
+}
+async function openShareDialog(visitId,onChange=()=>{}){
+  let d=$('#sharedlg');
+  if(!d){document.body.insertAdjacentHTML('beforeend',`<dialog id="sharedlg" aria-labelledby="shTitle"><div class="dlg-head"><h2 id="shTitle">ส่งผลให้ผู้ป่วยทางออนไลน์</h2><button type="button" class="dlg-x" data-close aria-label="ปิด">×</button></div><div class="dlg-body" id="shbody"></div></dialog>`);
+    d=$('#sharedlg');d.querySelector('[data-close]').onclick=()=>d.close()}
+  const body=$('#shbody');body.innerHTML=LOADING;if(!d.open)d.showModal();
+  let live,prev;
+  try{[live,prev]=await Promise.all([api(`api/visits/${visitId}/share`),api(`api/visits/${visitId}/share/preview`)])}
+  catch(e){body.innerHTML=errHTML(e.message);return}
+  const draw=()=>{
+    body.innerHTML=`${live?shareLinkHTML(live):''}
+    <section class="shsend"><h3>${live?'ส่งผลใหม่ (ลิงก์เดิมจะถูกยกเลิก)':'ข้อมูลที่จะส่ง'}</h3>${sharePreviewHTML(prev)}
+    <label class="shconsent"><input type="checkbox" id="shok"> ผู้ป่วยยินยอมให้ส่งผลทางออนไลน์</label>
+    <div id="sherr" role="alert"></div>
+    <div class="btnrow"><button type="button" class="btn success" id="shgo" disabled>${ico('send')} ${live?'ส่งผลใหม่':'ส่ง'}</button><button type="button" class="btn" id="shclose">ปิด</button></div></section>`;
+    $('#shok').onchange=e=>{$('#shgo').disabled=!e.target.checked};
+    $('#shclose').onclick=()=>d.close();
+    $('#shgo').onclick=async()=>{
+      const b=$('#shgo');b.disabled=true;b.textContent='กำลังส่ง…';
+      try{const r=await api(`api/visits/${visitId}/share`,{method:'POST'});live={...r,expired:false,changed:false};onChange(live);toast('สร้างลิงก์ผลตรวจแล้ว');draw()}
+      catch(e){$('#sherr').innerHTML=errHTML(e.message);b.disabled=false;b.innerHTML=`${ico('send')} ลองอีกครั้ง`}
+    };
+    if(live){
+      $('#shcopy').onclick=()=>navigator.clipboard.writeText(live.url).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>toast('คัดลอกไม่ได้ — เลือกข้อความแล้วกด Ctrl+C','err'));
+      $('#shrevoke').onclick=async()=>{
+        if(!confirm('ยกเลิกลิงก์นี้ใช่ไหม? ผู้ป่วยจะเปิดดูผลจากลิงก์นี้ไม่ได้อีก'))return;
+        try{await api(`api/visits/${visitId}/share`,{method:'DELETE'});live=null;onChange(null);toast('ยกเลิกลิงก์แล้ว');draw()}catch(e){toast(e.message,'err')}
+      };
+    }
+  };
+  draw();
+}
 // Files attached to a visit (photo or scan of the doctor's sheet). Photos are shrunk in the
 // browser first (a 12 MP phone photo becomes ~300 KB), so they always fit the 5 MB limit.
 function resizeImage(file,maxSide=1600,quality=0.85){

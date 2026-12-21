@@ -117,7 +117,7 @@
     }
     // sending results online needs the clinic server and the internet
     if (table === 'visits' && sub === 'share') {
-      if (method === 'GET') return json(200, null);
+      if (method === 'GET' && path.split('/')[3] !== 'preview') return json(200, null);
       return json(501, { error: 'ไม่มีในโหมดตัวอย่าง — การส่งผลออนไลน์ใช้ได้เมื่อรันกับเซิร์ฟเวอร์ของคลินิก', code: 'DEMO' });
     }
     if (table === 'system') return json(404, { error: 'โหมดตัวอย่าง: ยังไม่ได้เชื่อมต่อฐานข้อมูลจริง ข้อมูลทั้งหมดเก็บอยู่ในเบราว์เซอร์นี้' });
