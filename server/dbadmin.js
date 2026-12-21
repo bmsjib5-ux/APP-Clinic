@@ -40,11 +40,12 @@ async function serverVersion(db) {
 
 // Addresses other computers in the clinic use to reach this server (e.g. the dispensing PC).
 function lanAddresses(port) {
-  const out = [];
+  const ips = [];
   for (const list of Object.values(require('os').networkInterfaces())) {
-    for (const a of list || []) if ((a.family === 'IPv4' || a.family === 4) && !a.internal) out.push(`http://${a.address}:${port}`);
+    for (const a of list || []) if ((a.family === 'IPv4' || a.family === 4) && !a.internal) ips.push(a.address);
   }
-  return out;
+  // the likely clinic network first (VPN / WSL adapters last)
+  return require('./local-results').sortLanAddresses(ips).map(ip => `http://${ip}:${port}`);
 }
 
 async function status(state, schema, req) {

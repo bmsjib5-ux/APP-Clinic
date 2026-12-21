@@ -7,11 +7,9 @@ const os = require('os');
 const { createResultsApp, ensureResultsTable, purgeExpired } = require('../results/app');
 
 // Several adapters are common (VPN, WSL, Hyper-V): prefer the usual Wi-Fi/office ranges.
-function pickLanAddress(addresses) {
-  const rank = a => (/^192\.168\./.test(a) ? 0 : /^10\./.test(a) ? 1 : /^172\.(1[6-9]|2\d|3[01])\./.test(a) ? 2 : 3);
-  const sorted = [...addresses].sort((x, y) => rank(x) - rank(y));
-  return sorted[0] || '127.0.0.1';
-}
+const rank = a => (/^192\.168\./.test(a) ? 0 : /^10\./.test(a) ? 1 : /^172\.(1[6-9]|2\d|3[01])\./.test(a) ? 2 : 3);
+const sortLanAddresses = addresses => [...addresses].sort((x, y) => rank(x) - rank(y));
+const pickLanAddress = addresses => sortLanAddresses(addresses)[0] || '127.0.0.1';
 function lanIPv4() {
   const out = [];
   for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) if ((a.family === 'IPv4' || a.family === 4) && !a.internal) out.push(a.address);
@@ -45,4 +43,4 @@ async function startLocalResults(state, { port = 3100, publicHost = process.env.
   return { server, key, publicUrl };
 }
 
-module.exports = { pickLanAddress, startLocalResults };
+module.exports = { pickLanAddress, sortLanAddresses, startLocalResults };

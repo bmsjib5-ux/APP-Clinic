@@ -247,6 +247,8 @@ button.stbtn .badge::after{content:" ⇄";font-weight:700}
 #sharedlg{width:min(760px,96vw)}
 #sharedlg .dlg-body{padding:1rem 1.2rem}
 .shlink{display:flex;gap:1rem;align-items:flex-start;border:1px solid var(--line-strong);border-radius:var(--radius);padding:.8rem;margin-bottom:1rem;background:#f6fbfd}
+.lanbox{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:flex-start;margin:.75rem 0}.lanbox>div:last-child{flex:1 1 12rem;min-width:0}.lanbox code{overflow-wrap:anywhere}.lanqr{flex:0 0 8rem}.lanqr svg{width:8rem;height:8rem;display:block}
+.lancard{width:9cm;margin:0 auto;text-align:center;border:1px solid #000;padding:.6cm;font-size:12pt}.lancard h2{margin:0 0 .2cm;font-size:16pt}.lancard svg{width:6cm;height:6cm;display:block;margin:.3cm auto}.lancard .lcurl{font-family:monospace;font-size:13pt;font-weight:700}
 .shqr{flex:0 0 9.5rem}.shqr svg{width:9.5rem;height:9.5rem;display:block}
 .shurl code{word-break:break-all;font-size:.9rem}
 .shsend h3{font-size:1.05rem;margin:0 0 .5rem;color:var(--pri-d)}
@@ -2191,10 +2193,14 @@ function wireShareButtons(root){
   bs.forEach(b=>b.onclick=()=>openShareDialog(Number(b.dataset.share),s=>label(b,s)));
   bs.slice(0,20).forEach(b=>api(`api/visits/${b.dataset.share}/share`).then(s=>label(b,s),()=>{}));
 }
-function qrSVG(text){
+function qrSVG(text,alt='คิวอาร์โค้ดลิงก์ผลตรวจ'){
   if(typeof qrcode!=='function')return '';
   const q=qrcode(0,'M');q.addData(text);q.make();
-  return q.createSvgTag({cellSize:5,margin:2,scalable:true,alt:'คิวอาร์โค้ดลิงก์ผลตรวจ'});
+  return q.createSvgTag({cellSize:5,margin:2,scalable:true,alt});
+}
+// a card to stick up in the clinic: scan to open the program on another computer/tablet on the clinic network
+function lanCardHTML(url){
+  return `<div class="lancard"><h2>${esc(SET.clinic_name)}</h2><p>สแกนเพื่อเปิดโปรแกรมคลินิก</p>${qrSVG(url,'คิวอาร์โค้ดเปิดโปรแกรมคลินิก')}<p class="lcurl">${esc(url)}</p><p>ต้องต่อ Wi-Fi หรือสาย LAN ของคลินิกก่อน</p></div>`;
 }
 function sharePreviewHTML(p){
   const rc=p.receipt,ap=p.next_appt;
@@ -2486,6 +2492,7 @@ async function loadDbSection(){
   try{st=await api('api/system/db')}catch(e){box.innerHTML=`<p>${esc(e.message)}</p>`;return}
   if(!$('#dbbody'))return; // left the page meanwhile
   box.innerHTML=`<div class="dbcols"><div class="dbstat">${dbStatusHTML(st)}</div>`+(st.canEdit?dbFormHTML(st)+'</div>':`<p class="hint">แก้ไขการเชื่อมต่อได้เฉพาะเครื่องที่รันเซิร์ฟเวอร์ โดยเปิดผ่าน http://localhost${location.port?':'+location.port:''}</p></div>`);
+  const lp=$('#lanprint');if(lp)lp.onclick=()=>printHTML(lanCardHTML(st.lan[0]));
   box.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(b.dataset.copy).then(()=>toast('คัดลอกแล้ว'),()=>toast('คัดลอกไม่ได้ — เลือกข้อความแล้วกด Ctrl+C','err')));
   if(st.canEdit)wireDbForm(st);
   fitCols();
@@ -2495,7 +2502,9 @@ function dbStatusHTML(st){
   return `<p>${st.connected?'<span class="badge b2">เชื่อมต่ออยู่</span>':'<span class="badge b0">เชื่อมต่อไม่ได้</span>'}</p>
   ${st.error?errHTML(st.error):''}
   <div class="infogrid">${kv('ประเภท',st.version||DB_TYPES[st.type].l)}${kv('เครื่อง (host)',st.host+':'+st.port)}${kv('ชื่อฐานข้อมูล',st.database)}${kv('ผู้ใช้',st.user)}</div>
-  ${(st.lan||[]).length?`<p class="hint lanaddr">ที่อยู่สำหรับเครื่องอื่นในคลินิก (เช่น เครื่องห้องจ่ายยา): ${st.lan.map(u=>`<code>${esc(u)}</code> <button type="button" class="btn small" data-copy="${esc(u)}">คัดลอก</button>`).join(' ')}</p>`:''}
+  ${(st.lan||[]).length?`<div class="lanbox"><div class="lanqr">${qrSVG(st.lan[0],'คิวอาร์โค้ดเปิดโปรแกรมคลินิก')}</div><div><p class="hint lanaddr">เปิดโปรแกรมจากเครื่องอื่นในคลินิก (เช่น เครื่องห้องจ่ายยา แท็บเล็ต มือถือ): สแกนคิวอาร์โค้ด หรือพิมพ์ที่อยู่นี้ในเบราว์เซอร์<br>${st.lan.map(u=>`<code>${esc(u)}</code> <button type="button" class="btn small" data-copy="${esc(u)}">คัดลอก</button>`).join(' ')}</p>
+  ${st.lan.length>1?`<p class="hint">เครื่องนี้มีหลายที่อยู่ คิวอาร์โค้ดใช้ที่อยู่แรก ถ้าสแกนแล้วเปิดไม่ได้ ให้ลองที่อยู่อื่น</p>`:''}
+  <button type="button" class="btn small" id="lanprint">พิมพ์การ์ดคิวอาร์โค้ด</button></div></div>`:''}
   ${st.connected?`<table class="dbcounts"><caption class="hint" style="text-align:left">จำนวนข้อมูลในแต่ละตาราง</caption><tbody>${Object.entries(st.tables).map(([t,n])=>`<tr><td>${esc(TABLE_TH[t]||t)}</td><td class="num">${Number(n).toLocaleString('th-TH')}</td></tr>`).join('')}</tbody></table>`:''}`;
 }
 function dbFormHTML(st){

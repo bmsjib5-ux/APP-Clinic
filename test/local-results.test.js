@@ -7,7 +7,7 @@ const { connect } = require('../server/db');
 const { loadSchema } = require('../server/schema');
 const repo = require('../server/repo');
 const { createApp } = require('../server');
-const { pickLanAddress, startLocalResults } = require('../server/local-results');
+const { pickLanAddress, sortLanAddresses, startLocalResults } = require('../server/local-results');
 
 let db, server, base, local;
 const created = [];
@@ -25,6 +25,11 @@ test('pickLanAddress prefers the home/office Wi-Fi ranges', () => {
   assert.equal(pickLanAddress(['100.64.1.1', '172.20.0.3']), '172.20.0.3');
   assert.equal(pickLanAddress(['100.64.1.1']), '100.64.1.1');
   assert.equal(pickLanAddress([]), '127.0.0.1');
+});
+
+test('sortLanAddresses puts the likely clinic network first', () => {
+  assert.deepEqual(sortLanAddresses(['100.115.19.86', '172.23.192.1', '192.168.43.205', '10.1.1.2']), ['192.168.43.205', '10.1.1.2', '172.23.192.1', '100.115.19.86']);
+  assert.deepEqual(sortLanAddresses([]), []);
 });
 
 let V;
