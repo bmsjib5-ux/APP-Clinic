@@ -166,9 +166,7 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
 .rxalg{display:inline-block;margin-left:.35rem;background:var(--bad);color:#fff;border-radius:4px;padding:0 .4rem;font-size:.78rem;font-weight:700;vertical-align:middle}
 .rxtools{display:flex;flex-wrap:wrap;gap:.35rem .7rem;align-items:center;margin:0 0 .35rem;font-size:.92rem}
 .rxdays{white-space:nowrap}.rxdays input{width:3.6rem;min-height:2.1rem;padding:.15rem .35rem}
-.rxtools select{flex:1 1 7rem;min-width:0;max-width:16rem;min-height:2.1rem;padding:.15rem .35rem}.rxsavebtn{display:inline-flex;align-items:center;gap:.3rem;background:none;border:0;padding:.15rem 0;margin:.1rem 0 0;color:var(--pri);font:inherit;font-size:.85rem;font-weight:600;text-decoration:underline;cursor:pointer}
-.rxsavebtn .i{width:1em;height:1em}.rxsavebtn:hover{color:var(--pri-d)}
-.rxsuggest{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;margin:0 0 .35rem;font-size:.88rem;font-weight:700;color:var(--pri-d)}
+.rxtools select{flex:1 1 7rem;min-width:0;max-width:16rem;min-height:2.1rem;padding:.15rem .35rem}.rxsuggest{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;margin:0 0 .35rem;font-size:.88rem;font-weight:700;color:var(--pri-d)}
 .rxsuggest .btn.small{min-height:2rem;padding:.1rem .55rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .setdlg{width:min(64rem,96vw)}.setdlg .dlg-foot .grow{flex:1}
 .setrow{display:grid;grid-template-columns:1fr 1.5fr 7rem;gap:.2rem .8rem}
@@ -559,6 +557,11 @@ dialog{border:0;border-radius:8px;padding:0;width:min(1280px,96vw);max-height:94
 dialog::backdrop{background:rgba(10,25,40,.55)}
 .dlg-head{display:flex;justify-content:space-between;align-items:center;padding:.6rem 1.3rem;background:var(--pri-d);color:#fff;position:sticky;top:0;z-index:2}
 .dlg-head h2{margin:0;font-size:1.3rem;color:#fff}
+.dlg-info{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1.4rem;margin:0 1rem 0 1.6rem;color:#fff;font-size:1.1rem}
+.dlg-info[hidden]{display:none}
+.dlg-info>span{display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}.dlg-info b{font-weight:700}
+.dlg-info .i{width:1.05em;height:1.05em;opacity:.85}
+.dlg-hn{padding:.05rem .5rem;border-radius:999px;background:rgba(255,255,255,.16);font-size:.95rem}
 .dlg-x{background:#fff;color:var(--pri-d);border:0;border-radius:var(--radius);width:2.6rem;height:2.6rem;font-size:1.4rem;font-weight:800;cursor:pointer}
 .dlg-body{padding:.9rem 1.3rem .3rem}
 #ffields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 1.3rem;align-items:start}
@@ -636,9 +639,14 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 .picklist li.off{color:var(--mute);cursor:not-allowed}.picklist li.off b{font-weight:500}
 .picklist .pickg{padding:.3rem .7rem .15rem;font-size:.78rem;font-weight:700;color:var(--mute);background:var(--bg)}
 .picklist .pickg.none{background:none;font-size:.88rem;font-weight:400}
-.rxsum{display:grid;grid-template-columns:1fr auto;gap:.05rem .8rem;margin:.1rem 0 0;font-size:.92rem}
-.rxsum dt{color:var(--mute)}.rxsum dd{margin:0;text-align:right;font-weight:700}
-.rxsum .rxtot{font-size:1.05rem;color:var(--pri-d);font-weight:800;border-top:1px solid var(--line);padding-top:.2rem}
+.rxsum{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem 1rem;margin:0;padding-top:.4rem;border-top:1px solid var(--line);font-size:.88rem;color:var(--mute)}
+.rxsum b{color:var(--ink);font-weight:700}
+.rxsum .rxtot{margin-left:auto;color:var(--pri-d);font-weight:700}.rxsum .rxtot b{color:var(--pri-d);font-weight:800;font-size:1.2rem}
+/* the visit's drug list: one line a drug (usage cut short, in full on hover) */
+#vrx .rxt{table-layout:fixed}#vrx .rxt th:nth-child(2){width:7.2rem}#vrx .rxt th:nth-child(3){width:5.6rem}#vrx .rxt th:nth-child(4){width:2.6rem}
+#vrx .rxt td:first-child b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vrx .rxuse{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vrx .rxt th,#vrx .rxt td{padding:.4rem .5rem}#vrx .rxnone{padding:.9rem .6rem;text-align:center}
 .rxlock{margin:0;font-weight:700;color:var(--ok,#2f6a2c);font-size:.9rem}
 .paidnote{display:flex;gap:.5rem;align-items:flex-start;margin:0 0 .8rem;padding:.6rem .8rem;border:1px solid var(--warn);background:var(--warn-l);color:var(--warn);border-radius:var(--radius);font-weight:700}
 .paidnote svg{flex:none;margin-top:.15rem}
@@ -665,6 +673,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 @media (min-width:1101px){
   .vright .vsec1{flex:1 1 auto;display:flex;flex-direction:column}
   .vsec1 .vgrid{flex:1 1 auto;grid-template-rows:auto auto auto minmax(3.5rem,1fr) minmax(7rem,auto)}
+  #ffields.has3 .vsec1 .vgrid{grid-template-rows:auto auto minmax(3.5rem,1fr) minmax(7rem,auto)} /* patient and time sit in the header */
   .vsec1 .vgrid>.field.wide{display:flex;flex-direction:column}
   .vsec1 .vgrid>.field.wide textarea{flex:1 1 0;height:0!important;min-height:2.7rem}
   .vappt>.field{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
@@ -730,10 +739,9 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 @media (min-width:1101px) and (max-width:1499px),(min-width:1500px) and (max-height:860px){
   #ffields.vform.has3{grid-template-columns:minmax(0,.72fr) minmax(0,1.18fr) minmax(0,1fr);gap:0 .7rem}
   #ffields.has3 .vsec{padding-left:.65rem;padding-right:.65rem}
-  #ffields.has3 .vsec1 .vgrid{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto auto minmax(2.6rem,1fr) auto;gap:0 .5rem}
+  #ffields.has3 .vsec1 .vgrid{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto minmax(2.6rem,1fr) auto;gap:0 .5rem}
   #ffields.has3 .vsec1 .vgrid>.field,#ffields.has3 .vsec1 .vgrid>.field:has(#f_bmi),#ffields.has3 .vsec1 .vgrid>.field:has(#f_bp){grid-column:span 3}
   #ffields.has3 .vsec1 .vgrid>.field.w2{grid-column:span 4}
-  #ffields.has3 .vsec1 .vgrid>.field.w2:nth-child(-n+2){grid-column:span 6}
   #ffields.has3 .vsec1 .vgrid>.field.w2.vappt{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"head note" "row note" "err note";column-gap:.6rem;align-items:start}
   #ffields.has3 .vappt .appthead{grid-area:head}
   #ffields.has3 .vappt .apptrow{grid-area:row;flex-wrap:nowrap}
@@ -758,10 +766,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   #ffields.has3 .rxt input.rxq{width:3.4rem}
   #ffields.has3 .rxdel{width:1.7rem;height:1.7rem;font-size:1rem}
   #ffields.has3 .rxadd{grid-template-columns:minmax(0,1fr) 3.6rem auto}
-  #ffields.has3 .rxsum{font-size:.85rem;grid-template-columns:repeat(3,auto minmax(0,1fr));gap:0 .4rem}
-  #ffields.has3 .rxsum dd{text-align:left}
-  #ffields.has3 .rxsum dt.rxtot{grid-column:1/3}
-  #ffields.has3 .rxsum dd.rxtot{grid-column:3/7;text-align:right}
+  #ffields.has3 .rxsum{font-size:.82rem;gap:0 .7rem}
   #ffields.has3 .vsec2 .lgnote{display:none}
   #ffields.has3 .vsec2 .vgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr) minmax(0,1.1fr)}
   #ffields.has3 .vsec2 .field>label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.82rem}
@@ -850,7 +855,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 
 <dialog id="fdlg" aria-labelledby="fdlgTitle">
   <form id="fform" novalidate>
-    <div class="dlg-head"><h2 id="fdlgTitle">แบบฟอร์ม</h2><button type="button" class="dlg-x" data-close aria-label="ปิด">×</button></div>
+    <div class="dlg-head"><h2 id="fdlgTitle">แบบฟอร์ม</h2><p id="fdlgInfo" class="dlg-info" hidden></p><button type="button" class="dlg-x" data-close aria-label="ปิด">×</button></div>
     <div class="dlg-body"><div id="falert" class="formalert" role="alert"></div><div id="fallergy"></div><div id="ffields"></div><div id="sglive" class="sr-only" aria-live="polite"></div></div>
     <div class="dlg-foot"><button type="button" class="btn small danger" id="fdel" hidden>ลบการตรวจนี้</button><div id="ffiles" class="ffiles" role="group" aria-label="ไฟล์แนบ" hidden></div><button type="button" class="btn" data-close>ยกเลิก</button><button type="submit" class="btn success big" id="fsave">บันทึก</button></div>
   </form>
@@ -1841,7 +1846,10 @@ function fieldHTML(f,v){
 // Visit form (layout from the clinic's mock-up): free-text notes on the left,
 // screening fields and the doctor's decision on the right.
 function visitFormHTML(vals,withRx){
-  const fs=g=>F.visits.filter(f=>f.g===g).map(f=>fieldHTML(f,vals[f.k])+(f.k==='height'?`<div class="field"><span class="lbl">BMI</span><output id="f_bmi" class="calc" for="f_weight f_height" aria-live="polite">-</output><p class="err"></p></div>`:'')).join('');
+  // An opened visit keeps its patient and time: shown in the dialog header, sent back unchanged from hidden fields.
+  const fixed=withRx?['patient_id','visit_date']:[];
+  const keep=withRx?`<input type="hidden" id="f_patient_id" name="patient_id" value="${esc(vals.patient_id??'')}"><input type="hidden" id="f_visit_date" name="visit_date" value="${esc(vals.visit_date?String(vals.visit_date).replace(' ','T').slice(0,16):'')}">`:'';
+  const fs=g=>F.visits.filter(f=>f.g===g&&!fixed.includes(f.k)).map(f=>fieldHTML(f,vals[f.k])+(f.k==='height'?`<div class="field"><span class="lbl">BMI</span><output id="f_bmi" class="calc" for="f_weight f_height" aria-live="polite">-</output><p class="err"></p></div>`:'')).join('');
   const note=(g,title)=>`<fieldset class="vsec vnote v${g}"><legend>${title}</legend>${fs(g)}</fieldset>`; // ready phrases come up as suggestions while typing
   const ad=vals.appt_date?String(vals.appt_date).slice(0,10):'';
   const appt=`<div class="field w2 vappt" role="group" aria-labelledby="l_appt">
@@ -1853,7 +1861,7 @@ function visitFormHTML(vals,withRx){
   const sec2=`<fieldset class="vsec vsec2"><legend>2. การวินิจฉัยของแพทย์ <span class="lgnote"><span class="req">*</span> จำเป็นเมื่อเปลี่ยนสถานะเป็น “ตรวจแล้ว”</span></legend><div class="vgrid">${fs('s2')}</div></fieldset>`;
   return `<div class="vcol vleft">${note('nurse','บันทึกการพยาบาล','nursing_note')}${note('doc','บันทึกแพทย์','physical_exam')}</div>
   <div class="vcol vright">
-    <fieldset class="vsec vsec1"><legend>1. ซักประวัติ / บันทึกการพยาบาล <button type="button" class="btn small vprevbtn" id="vprev" hidden></button><span id="vprevmsg" class="sr-only" role="status"></span><span id="vautomsg" class="vautomsg" role="status"></span></legend><div class="vgrid">${fs('s1')}${appt}</div></fieldset>
+    <fieldset class="vsec vsec1"><legend>1. ซักประวัติ / บันทึกการพยาบาล <button type="button" class="btn small vprevbtn" id="vprev" hidden></button><span id="vprevmsg" class="sr-only" role="status"></span><span id="vautomsg" class="vautomsg" role="status"></span></legend><div class="vgrid">${keep}${fs('s1')}${appt}</div></fieldset>
     ${withRx?'':sec2}
   </div>${withRx?`<div class="vcol vrxcol">${sec2}<fieldset class="vsec vsec3"><legend>3. รายการยาและค่าบริการ</legend><div id="vrx">${LOADING}</div><p id="vrxmsg" class="vrxmsg idle" role="status">เพิ่ม แก้จำนวน หรือลบ จะบันทึกทันที</p></fieldset></div>`:''}`;
 }
@@ -2012,11 +2020,14 @@ function wireVisitRx(form,row){
       <input id="addqty" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="จำนวน"><button type="button" class="btn small" id="addbtn">เพิ่ม</button></div>`;
     box.innerHTML=`${locked?`<p class="rxlock">${ico('check')} ชำระเงินแล้ว${rc?` ใบเสร็จ ${esc(rc)}`:''} แก้ไข เพิ่ม หรือลบรายการและค่าแพทย์ไม่ได้</p>`:''}<div id="rxsetbar"></div>
     <div class="rxwrap"><table class="rxt"><thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">รวม (บาท)</th><th><span class="sr-only">ลบ</span></th></tr></thead><tbody>
-      <tr class="sub"><th colspan="4">ค่ายา</th></tr>${drugs.length?drugs.map(x=>x.html).join(''):'<tr><td colspan="4" class="mute">ยังไม่มีรายการยา</td></tr>'}
-      <tr class="sub"><th colspan="4">ค่าบริการอื่น</th></tr>${extras.length?extras.map(x=>x.html).join(''):'<tr><td colspan="4" class="mute">ยังไม่มีค่าบริการอื่น</td></tr>'}
+      ${extras.length // group headings only when there is more than drugs
+        ?`<tr class="sub"><th colspan="4">ค่ายา</th></tr>${drugs.length?drugs.map(x=>x.html).join(''):'<tr><td colspan="4" class="mute">ยังไม่มีรายการยา</td></tr>'}
+          <tr class="sub"><th colspan="4">ค่าบริการอื่น</th></tr>${extras.map(x=>x.html).join('')}`
+        :drugs.length?drugs.map(x=>x.html).join(''):`<tr><td colspan="4" class="mute rxnone">ยังไม่มีรายการ${locked?'':' — เลือกชุดยา หรือพิมพ์ค้นหายาด้านล่าง'}</td></tr>`}
     </tbody></table></div>
-    ${addRow}<div id="rxsaveline"></div>
-    <dl class="rxsum"><dt>ค่ายา</dt><dd>${money(dt)}</dd><dt>บริการอื่น</dt><dd>${money(et)}</dd><dt>ค่าแพทย์</dt><dd>${E.service_fee.value.trim()===''?'<span class="mute">ยังไม่กรอก</span>':money(fee)}</dd><dt class="rxtot">รวมทั้งหมด</dt><dd class="rxtot">${money(dt+et+fee)} บาท</dd></dl>`;
+    ${addRow}
+    <div class="rxsum"><span>ค่ายา <b>${money(dt)}</b></span>${et?`<span>บริการอื่น <b>${money(et)}</b></span>`:''}<span>ค่าแพทย์ <b>${E.service_fee.value.trim()===''?'<span class="mute">ยังไม่กรอก</span>':money(fee)}</b></span>
+      <span class="rxtot">รวม <b>${money(dt+et+fee)}</b> บาท</span></div>`;
     paintSets();
     if(locked)return;
     box.querySelectorAll('.rxq').forEach(i=>{
@@ -2077,18 +2088,17 @@ function wireVisitRx(form,row){
     const sug=locked?[]:hit.filter(s=>setItems(s).some(i=>!pr.some(r=>Number(r.medicine_id)===Number(i.medicine_id)))).slice(0,3);
     const short=locked?[]:shortOf();
     bar.innerHTML=`<div class="rxtools">${locked?'':`<label class="rxdays">จำนวนวัน <input id="rxdays" type="number" min="1" max="365" step="1" inputmode="numeric" value="${esc(days)}" title="จำนวนยา = ครั้งละ × วันละ × จำนวนวัน (ยาที่วิธีใช้บอกได้)"> วัน</label>
-      ${sets.length?`<select id="rxset" aria-label="ใช้ชุดยา"><option value="">ใช้ชุดยา…</option>${hit.length?`<optgroup label="ตรงกับการวินิจฉัย">${hit.map(opt).join('')}</optgroup>`:''}${rest.length?`<optgroup label="${hit.length?'ชุดยาอื่น':'ชุดยา'}">${rest.map(opt).join('')}</optgroup>`:''}</select>`:''}`}
-</div>
+      `}${sets.length||pr.length?`<select id="rxset" aria-label="ชุดยา: ใช้ชุดยา หรือบันทึกยาในรายการนี้เป็นชุดยา"><option value="">ชุดยา…</option>
+        ${locked?'':`${hit.length?`<optgroup label="ใช้ชุดยา — ตรงกับการวินิจฉัย">${hit.map(opt).join('')}</optgroup>`:''}${rest.length?`<optgroup label="${hit.length?'ใช้ชุดยาอื่น':'ใช้ชุดยา'}">${rest.map(opt).join('')}</optgroup>`:''}`}
+        ${pr.length?'<optgroup label="สร้างชุดยา"><option value="save">บันทึกยาในรายการนี้เป็นชุดยา…</option></optgroup>':''}</select>`:''}</div>
       ${sug.length?`<p class="rxsuggest" title="ชุดยาที่ตรงกับการวินิจฉัย">${ico('pill')} แนะนำ ${sug.map(s=>`<button type="button" class="btn small primary" data-useset="${esc(s.id)}" title="ใช้ชุดยา ${esc(s.set_name)}: ${esc(setItems(s).map(i=>med(i.medicine_id).drug_name||'').join(', '))}">ใช้ชุด ${esc(s.set_name)}</button>`).join('')}</p>`:''}
       ${short.length?`<p class="rxsuggest"><button type="button" class="btn small" id="rxredo">ปรับจำนวนยา ${short.length} รายการ ให้พอ ${esc(days)} วัน</button></p>`:''}`;
-    const sl=$('#rxsaveline'); // an occasional action: below the list, out of the way
-    if(sl)sl.innerHTML=pr.length?`<button type="button" class="rxsavebtn" id="rxsave">${ico('clipboard')} บันทึกยาในรายการนี้เป็นชุดยา</button>`:'';
     const di=$('#rxdays');
     if(di){di.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();di.blur()}};
       di.onchange=()=>{const v=Math.round(Number(di.value));days=v>=1&&v<=365?v:'';
         if(days)localStorage.setItem('clinic-rx-days',days);else localStorage.removeItem('clinic-rx-days');
         fillQty();paintSets();const n=$('#rxdays');if(n&&document.activeElement===document.body)n.focus()}}
-    const sel=$('#rxset');if(sel)sel.onchange=()=>{const s=sets.find(x=>String(x.id)===sel.value);sel.value='';if(s)applySet(s)};
+    const sel=$('#rxset');if(sel)sel.onchange=()=>{const v=sel.value;sel.value='';if(v==='save')return saveAsSet();const s=sets.find(x=>String(x.id)===v);if(s)applySet(s)};
     bar.querySelectorAll('[data-useset]').forEach(b=>b.onclick=()=>applySet(sets.find(x=>String(x.id)===b.dataset.useset)));
     const redo=$('#rxredo');if(redo)redo.onclick=async()=>{
       redo.disabled=true;
@@ -2096,10 +2106,10 @@ function wireVisitRx(form,row){
         paint();say(`ปรับจำนวนยาให้พอ ${days} วันแล้ว`)}
       catch(e){say(e.message,true);load()}
     };
-    const save=$('#rxsave');if(save)save.onclick=()=>{
+    const saveAsSet=()=>{
       const name=String(dx).split(/[\n,]/)[0].trim().slice(0,80);
       openSetEditor(null,{set_name:name,diagnosis:dx.trim().slice(0,200),days,items:pr.map(r=>({medicine_id:r.medicine_id,quantity:r.quantity,usage_instruction:r.usage_instruction,meal_timing:r.meal_timing}))},
-        async()=>{sets=(await api('api/drug_sets?'+qs({limit:500,sort:'set_name',order:'asc'}))).rows||[];paintSets();say('บันทึกชุดยาแล้ว ครั้งหน้ากดใช้ได้จาก “ใช้ชุดยา…”')});
+        async()=>{sets=(await api('api/drug_sets?'+qs({limit:500,sort:'set_name',order:'asc'}))).rows||[];paintSets();say('บันทึกชุดยาแล้ว ครั้งหน้าเลือกใช้ได้จากช่อง “ชุดยา…”')});
     };
   };
   // Orders every drug of a set: drugs already ordered are skipped, each allergy asked about,
@@ -2350,6 +2360,15 @@ async function openForm(t,row,defs={},after){
   formCtx={t,row,after,appt,autoHn};
   $('#fdlgTitle').textContent=(row?'แก้ไข':'เพิ่ม')+META[t].name+(t==='visits'&&row&&row.queue_no!=null?` · คิว ${row.queue_no}`:'');
   $('#falert').innerHTML='';
+  const info=$('#fdlgInfo');info.hidden=true;info.innerHTML='';
+  if(t==='visits'&&row){ // who and when, fixed once the visit exists
+    let p=REF.patients?.get(Number(row.patient_id));
+    if(!p)try{p=await api('api/patients/'+encodeURIComponent(row.patient_id))}catch(e){p=null}
+    const d=String(row.visit_date||'');
+    info.innerHTML=`<span class="dlg-pt">${ico('user')} <b>${esc(p?p.full_name:'ผู้ป่วย #'+row.patient_id)}</b>${p&&p.hn?` <span class="dlg-hn">HN ${esc(p.hn)}</span>`:''}</span>`
+      +(d?`<span class="dlg-dt">${ico('calendar')} ${thDate(d)}${d.length>10?` <b>${esc(d.slice(11,16))} น.</b>`:''}</span>`:'');
+    info.hidden=false;
+  }
   const ff=$('#ffields');ff.classList.toggle('vform',t==='visits');ff.classList.toggle('has3',t==='visits'&&!!row);
   ff.innerHTML=t==='visits'?visitFormHTML(vals,!!row):fields.map(f=>fieldHTML(f,vals[f.k])).join('');
   const form=$('#fform');
