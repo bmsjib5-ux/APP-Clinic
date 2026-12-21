@@ -2461,7 +2461,8 @@ $('#fform').addEventListener('submit',async e=>{
     if(after)after(saved);
   }catch(err){$('#falert').innerHTML=errHTML(err.message);toast(err.message,'err');btn.disabled=false;btn.textContent='บันทึก';$('#falert').scrollIntoView({block:'nearest'})}
 });
-document.querySelectorAll('#fdlg [data-close]').forEach(b=>b.onclick=()=>{$('#fdlg').close();formCtx=null});
+// × and ยกเลิก: close at once, or ask first when something typed is not saved yet (as Escape does)
+document.querySelectorAll('#fdlg [data-close]').forEach(b=>b.onclick=e=>{closeRequest(e);if(!e.defaultPrevented){$('#fdlg').close();formCtx=null}});
 // Esc (or a phone's back gesture) must not throw away what was typed: ask first when the form has changes.
 /*scanqueue*/
 // One scan at a time, in order; the worker reports its own errors. onIdle runs once the queue is empty.
