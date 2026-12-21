@@ -451,6 +451,21 @@
       ]
     },
     {
+      "table": "visit_files",
+      "name": "visit_files",
+      "pk": "id",
+      "label": "ไฟล์แนบของการตรวจ",
+      "managed": true,
+      "columns": [
+        { "name": "visit_id", "label": "การตรวจ", "type": "integer", "required": true, "ref": "visits" },
+        { "name": "file_name", "label": "ชื่อไฟล์", "type": "text", "required": true },
+        { "name": "mime", "label": "ชนิดไฟล์", "type": "text", "required": true },
+        { "name": "size", "label": "ขนาด (ไบต์)", "type": "integer", "required": true },
+        { "name": "data", "label": "ข้อมูลไฟล์", "type": "longtext", "required": true },
+        { "name": "created_at", "label": "เวลาที่แนบ", "type": "datetime" }
+      ]
+    },
+    {
       "table": "appointments",
       "name": "appointments",
       "pk": "id",

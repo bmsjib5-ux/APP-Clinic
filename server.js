@@ -8,6 +8,7 @@ const { loadSchema } = require('./server/schema');
 const repo = require('./server/repo');
 const settings = require('./server/settings');
 const dbadmin = require('./server/dbadmin');
+const files = require('./server/files');
 const { buildSampleData } = require('./sample-data');
 
 const ROOT = __dirname;
@@ -20,7 +21,10 @@ const PUBLIC_FILES = new Set(['index.html', 'sample-data.js', 'mock-api.js']);
 function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.join(ROOT, '.env') } = {}) {
   const app = express();
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '1mb' }));
+  // a file upload is the one request allowed a large body (5 MB file as base64)
+  const json1mb = express.json({ limit: '1mb' }), json8mb = express.json({ limit: '8mb' });
+  const isUpload = req => req.method === 'POST' && /^\/api\/visits\/[^/]+\/files$/.test(req.path);
+  app.use((req, res, next) => (isUpload(req) ? json8mb : json1mb)(req, res, next));
   const state = { db, url };
   app.locals.state = state;
 
@@ -42,6 +46,16 @@ function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.
   }));
   app.get('/api/settings', wrap(async (req, res) => res.json(await settings.getSettings(state.db))));
   app.put('/api/settings', wrap(async (req, res) => res.json(await settings.saveSettings(state.db, req.body))));
+  app.get('/api/visits/:id/files', wrap(async (req, res) => res.json(await files.listFiles(state.db, req.params.id))));
+  app.post('/api/visits/:id/files', wrap(async (req, res) => res.status(201).json(await files.addFile(state.db, req.params.id, req.body))));
+  app.get('/api/files/:id', wrap(async (req, res) => {
+    const f = await files.getFile(state.db, req.params.id);
+    res.set('Content-Type', f.mime).set('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(f.file_name)}`).set('X-Content-Type-Options', 'nosniff').send(f.buffer);
+  }));
+  app.delete('/api/files/:id', wrap(async (req, res) => res.json(await files.removeFile(state.db, req.params.id))));
+  app.get('/api/visit_files/counts', wrap(async (req, res) => res.json(await files.countFiles(state.db, params(req).get('visit_id_in')))));
+  // the generic table routes would send whole files in lists: visit_files is reached only through the routes above
+  app.all(['/api/visit_files', '/api/visit_files/*splat'], (req, res) => res.status(404).json({ error: 'ไม่พบ API นี้' }));
   app.post('/api/visits/:id/scan', wrap(async (req, res) => res.json(await repo.scanBarcode(state.db, schema, req.params.id, req.body && req.body.barcode))));
   app.get('/api/:table', wrap(async (req, res) => res.json(await repo.list(state.db, schema, req.params.table, params(req)))));
   app.get('/api/:table/:id', wrap(async (req, res) => res.json(await repo.get(state.db, schema, req.params.table, req.params.id))));
@@ -60,6 +74,7 @@ function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.
   app.use((err, req, res, next) => {
     if (err instanceof repo.ApiError) return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra || {}) });
     if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'ข้อมูลที่ส่งมาไม่ถูกต้อง' });
+    if (err.type === 'entity.too.large') return res.status(413).json({ error: isUpload(req) ? 'ไฟล์ใหญ่เกิน 5 MB' : 'ข้อมูลที่ส่งมาใหญ่เกินไป', code: 'TOO_LARGE' });
     console.error(err);
     res.status(500).json({ error: 'เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่อีกครั้ง' });
   });
