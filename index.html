@@ -25,7 +25,11 @@ h2{font-size:1.2rem;font-weight:700;color:var(--ink);margin:1.6rem 0 .7rem}
 .drange select,.drange input{font:inherit;font-size:.92rem;padding:.3rem .55rem;border:1px solid var(--line-strong);border-radius:var(--radius);min-height:2.5rem;background:#fff;color:var(--ink)}
 .drange input{width:10.2rem}
 .bedate{display:inline-flex;align-items:stretch;gap:.3rem;position:relative;width:100%;min-width:0}
-.bedate .betext{flex:1 1 7.5em;min-width:6.5em}.bedate .betime{flex:0 0 6.4em;min-width:0}
+.bedate.bedt{container-type:inline-size} /* datetime boxes are full width in forms; never on the shrink-to-fit range bar */
+.bedate .betext{flex:1 1 7em;min-width:6em;padding-left:.5rem!important;padding-right:.4rem!important}
+.bedate .betime{flex:0 1 4.6em;min-width:3.6em;padding-left:.45rem!important;padding-right:.3rem!important}
+.bedate .betime::-webkit-calendar-picker-indicator{display:none}
+@container (max-width:265px){.bedate.bedt .becal{display:none}} /* too narrow: date and time stay whole, typed */
 .bedate .becal{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:2.4rem;border:1px solid var(--line-strong);border-radius:var(--radius);background:#fff;color:var(--pri-d);cursor:pointer;padding:0}
 .bedate .becal:hover{background:var(--pri-l)}.bedate .becal:disabled{opacity:.5;cursor:default}
 .bedate .bereal{position:absolute;left:0;bottom:0;width:1px!important;height:1px!important;min-height:0!important;opacity:0;pointer-events:none;border:0!important;padding:0!important}
@@ -552,7 +556,7 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
 .vdoc{border-color:#8fbf8c}
 .vdoc legend{color:#2f6a2c}
 .vnote .field{flex:1;display:flex;flex-direction:column;min-height:0;margin-bottom:.3rem!important}
-.vnote textarea{flex:1;min-height:6rem!important}
+.vnote textarea{flex:1;min-height:8rem!important}
 .mute{color:var(--mute)}
 .vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 .9rem}
 .vsec2 .vgrid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1.15fr);align-items:end}
@@ -628,10 +632,6 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 .vautomsg:empty{display:none}
 #ffields.vform input.autofill{background:#fff6d6;border-color:#c99a2e}
 .vprevbtn{font-size:.8rem;min-height:1.7rem!important;padding:0 .6rem!important;font-weight:700;line-height:1.2}
-.qp{display:flex;flex-wrap:wrap;gap:.35rem;margin:.1rem 0 .35rem}
-.qp button{font:inherit;font-size:.85rem;line-height:1.2;padding:.25rem .7rem;min-height:2rem;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--pri-d);cursor:pointer}
-.qp button:hover{border-color:var(--pri);background:var(--pri-l)}
-.qp button:focus-visible{outline:3px solid var(--pri);outline-offset:1px}
 .field.sg{position:relative}
 .sgbox{position:absolute;left:0;right:0;top:100%;z-index:30;margin:.15rem 0 0;padding:.25rem 0;list-style:none;background:#fff;border:1px solid var(--pri);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:14rem;overflow:auto}
 .sgbox.up{top:auto;bottom:100%;margin:0 0 .15rem}
@@ -652,7 +652,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   .vappt>.field{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
   .vappt>.field textarea{flex:1 1 0;height:0!important;min-height:2.2rem}
 }
-@media (max-width:1100px){#ffields.vform{grid-template-columns:1fr}.vright{order:-1}.vcol{margin-bottom:.6rem}.vnote,.vnote .field,.vnote textarea{flex:none}.vnote textarea{height:7rem}}
+@media (max-width:1100px){#ffields.vform{grid-template-columns:1fr}.vright{order:-1}.vcol{margin-bottom:.6rem}.vnote,.vnote .field,.vnote textarea{flex:none}.vnote textarea{height:10rem}}
 @media (min-width:1101px) and (max-height:860px){
   #fdlg{max-height:98vh}
   #fdlg .dlg-body{padding-top:.5rem}
@@ -690,9 +690,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   #ffields:not(.has3) .field.wide .lfull{position:static;width:auto;height:auto;overflow:visible;clip:auto}
   #ffields.vform .vright textarea{height:3rem}
   .setcard .d{display:none}
-  /* phrase chips keep to two rows and scroll inside, so the note box keeps its room */
   .vnote textarea{min-height:3.6rem!important}
-  .vnote .qp{flex:none;max-height:4.6rem;overflow-y:auto;align-content:flex-start}
 }
 /* very short (a 1366x768 laptop's browser is about 1366x657): the appointment on one line */
 @media (min-width:1101px) and (max-height:700px){
@@ -733,9 +731,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   #ffields.has3 .vsec legend{font-size:.95rem}
   #ffields.has3 .vnote legend{font-size:1.05rem}
   #ffields.has3 .lgnote{font-size:.72rem}
-  #ffields.has3 .qp{gap:.25rem}
-  #ffields.has3 .qp button{font-size:.76rem;padding:.15rem .5rem;min-height:1.7rem}
-  #ffields.has3 .vnote textarea{min-height:4rem!important}
+  #ffields.has3   #ffields.has3 .vnote textarea{min-height:4rem!important}
   #ffields.has3 .rxt{font-size:.85rem;table-layout:fixed}
   #ffields.has3 .rxt th:nth-child(2){width:6.6rem}#ffields.has3 .rxt th:nth-child(3){width:4.6rem}#ffields.has3 .rxt th:nth-child(4){width:2.2rem}
   #ffields.has3 .rxt td:first-child b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1802,7 +1798,7 @@ function fieldHTML(f,v){
 // screening fields and the doctor's decision on the right.
 function visitFormHTML(vals,withRx){
   const fs=g=>F.visits.filter(f=>f.g===g).map(f=>fieldHTML(f,vals[f.k])+(f.k==='height'?`<div class="field"><span class="lbl">BMI</span><output id="f_bmi" class="calc" for="f_weight f_height" aria-live="polite">-</output><p class="err"></p></div>`:'')).join('');
-  const note=(g,title,k)=>`<fieldset class="vsec vnote v${g}"><legend>${title}</legend>${fs(g)}${chipsHTML(k)}</fieldset>`;
+  const note=(g,title)=>`<fieldset class="vsec vnote v${g}"><legend>${title}</legend>${fs(g)}</fieldset>`; // ready phrases come up as suggestions while typing
   const ad=vals.appt_date?String(vals.appt_date).slice(0,10):'';
   const appt=`<div class="field w2 vappt" role="group" aria-labelledby="l_appt">
     <div class="appthead"><span class="lbl" id="l_appt">นัดครั้งถัดไป</span><output id="appt_day" class="apptday" for="f_appt_date" aria-live="polite"></output></div>
@@ -1877,10 +1873,6 @@ function wireVisitForm(form,row){
   let auto=!row&&!E.pmh.value.trim();
   const fill=()=>{if(!auto)return;const p=REF.patients.get(Number(E.patient_id.value));E.pmh.value=p&&p.chronic_disease?p.chronic_disease:''};
   E.pmh.addEventListener('input',()=>{auto=false});E.patient_id.addEventListener('change',fill);fill();
-  form.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>{
-    const el=E[b.dataset.qp],v=el.value.replace(/[\s,]+$/,'');el.value=v?v+', '+b.textContent:b.textContent;
-    el.focus();el.setSelectionRange(el.value.length,el.value.length);
-  });
   delete form.orderDrug;delete form.rxState; // the form element is reused: no ordering into the last visit opened
   wireSuggest(form,row);
   wireNoteVitals(form);
@@ -2109,7 +2101,6 @@ function wireNoteVitals(form){
 // Text boxes that suggest what was written before, plus the ready-made phrases.
 const SG_KEYS=['symptoms','hpi','pmh','nursing_note','physical_exam','diagnosis','note'];
 function quickPhrases(){try{const o=JSON.parse(SET.quick_phrases||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return {}}}
-function chipsHTML(k){const l=quickPhrases()[k]||[];return l.length?`<div class="qp" role="group" aria-label="ข้อความสำเร็จรูป: กดเพื่อเติมต่อท้าย">${l.map(p=>`<button type="button" data-qp="${k}">${esc(p)}</button>`).join('')}</div>`:''}
 let SGDATA=null; // recent visits, kept for a minute
 async function suggestRows(){
   if(SGDATA&&Date.now()-SGDATA.at<60000)return SGDATA.rows;
