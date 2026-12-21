@@ -24,6 +24,13 @@ h2{font-size:1.2rem;font-weight:700;color:var(--ink);margin:1.6rem 0 .7rem}
 .drange .rl{font-weight:600;color:var(--mute);font-size:.9rem}
 .drange select,.drange input{font:inherit;font-size:.92rem;padding:.3rem .55rem;border:1px solid var(--line-strong);border-radius:var(--radius);min-height:2.5rem;background:#fff;color:var(--ink)}
 .drange input{width:10.2rem}
+.bedate{display:inline-flex;align-items:stretch;gap:.3rem;position:relative;width:100%;min-width:0}
+.bedate .betext{flex:1 1 7.5em;min-width:6.5em}.bedate .betime{flex:0 0 6.4em;min-width:0}
+.bedate .becal{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:2.4rem;border:1px solid var(--line-strong);border-radius:var(--radius);background:#fff;color:var(--pri-d);cursor:pointer;padding:0}
+.bedate .becal:hover{background:var(--pri-l)}.bedate .becal:disabled{opacity:.5;cursor:default}
+.bedate .bereal{position:absolute;left:0;bottom:0;width:1px!important;height:1px!important;min-height:0!important;opacity:0;pointer-events:none;border:0!important;padding:0!important}
+.bedate .betext[aria-invalid=true],.bedate:has(.bereal[aria-invalid=true]) .betext{border-color:var(--bad);background:var(--bad-l)}
+.drange .bedate{width:auto}.drange .bedate .betext{width:7.6rem;flex:0 0 auto}.drange .bedate .becal{min-height:2.5rem}
 .tablehead .drange+.btn{margin-left:0}.pagehead h1{margin-bottom:.2rem}.pagehead p{margin:0;color:var(--mute)}
 h2.sec{font-size:1.05rem;color:var(--mute);letter-spacing:.2px;border-bottom:1px solid var(--line);padding-bottom:.3rem}
 svg.i{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
@@ -573,7 +580,7 @@ dialog::backdrop{background:rgba(10,25,40,.55)}
 #ffields.vform textarea{min-height:2.7rem}
 #ffields.vform input,#ffields.vform select,#ffields.vform output.calc{min-height:2.5rem;padding-top:.2rem;padding-bottom:.2rem}
 output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;border:1px dashed var(--line);border-radius:var(--radius);background:#fff;font-weight:700;color:var(--pri-d)}
-.vprevbtn[hidden]{display:none!important}
+.vprevbtn[hidden]{display:none!important}#fdel[hidden],.ffiles[hidden]{display:none!important}
 .lshort{display:none}
 @media (min-width:1500px){#ffields.vform.has3{grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1fr)}}
 /* with section 3 the columns keep to the screen height; a long drug list scrolls inside its own box */
@@ -946,7 +953,6 @@ META.prescriptions.date={via:'visits'};
 META.medicines.intro='ราคาต่อหน่วยในหน้านี้ใช้คิดค่ายาที่หน้าคิดเงิน';
 // Which left-menu group each table belongs to (tables not listed are reached from other pages).
 const NAV_DATA=['patients','visits','prescriptions','payments'];
-const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -956,9 +962,26 @@ function stampSQL(){const d=new Date();return `${todaySQL()} ${pad(d.getHours())
 const calledOn=v=>!!v.called_at&&String(v.called_at).slice(0,10)===todaySQL();
 function nowSQL(){const d=new Date();return `${todaySQL()} ${pad(d.getHours())}:${pad(d.getMinutes())}:00`}
 function genReceipt(){const d=new Date();return `RC${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`}
-function thDate(s){if(!s)return '-';const [y,m,d]=String(s).slice(0,10).split('-');if(!m)return esc(s);return `${+d} ${TH_M[+m-1]} ${+y+543}`}
-function qTime(s){if(!s)return '-';s=String(s);const t=s.length>10?s.slice(11,16)+'<span class="qn"> น.</span>':'';if(s.slice(0,10)===todaySQL())return t||'วันนี้';const [y,m,d]=s.slice(0,10).split('-');return `${+d} ${TH_M[+m-1]} ${t}`}
-function thDT(s){if(!s)return '-';s=String(s);return thDate(s)+(s.length>10?` เวลา ${s.slice(11,16)} น.`:'')}
+/*bedate*/
+// Every date is shown and typed as วว/ดด/ปปปป in the Buddhist year (พ.ศ.).
+function beText(s){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s??''));return m?`${m[3]}/${m[2]}/${Number(m[1])+543}`:''}
+// Typed text to ISO yyyy-mm-dd; '' for empty, null when it is not a real date yet.
+// Accepts 21/12/2569, 5-1-2570, 21.12.2569, 21122569 and a ค.ศ. year; a two-digit year (69) only when final.
+function parseBE(t,final){
+  t=String(t??'').replace(/\s+/g,'');if(!t)return '';
+  const m=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/.exec(t)||/^(\d{2})(\d{2})(\d{4})$/.exec(t);
+  if(!m)return null;
+  const d=+m[1],mo=+m[2];let y=+m[3];
+  if(m[3].length===2){if(!final)return null;y+=2500}
+  if(y>=2400)y-=543;else if(y<1800)return null;
+  const dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+  return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+/*/bedate*/
+function thDate(s){if(!s)return '-';const t=beText(s);return t||esc(s)}
+function qTime(s){if(!s)return '-';s=String(s);const t=s.length>10?s.slice(11,16)+'<span class="qn"> น.</span>':'';if(s.slice(0,10)===todaySQL())return t||'วันนี้';const [y,m,d]=s.slice(0,10).split('-');return `${d}/${m} ${t}`}
+function thDT(s){if(!s)return '-';s=String(s);return thDate(s)+(s.length>10?` ${s.slice(11,16)} น.`:'')}
 const money=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 function ageOf(bd){if(!bd)return '';const b=new Date(bd+'T00:00:00');if(isNaN(b))return '';const n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a+' ปี'}
 function qs(o){return Object.entries(o).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&')}
@@ -2718,6 +2741,54 @@ function qdStart(){
   qdClock();setInterval(qdClock,1000);
   qdTick();setInterval(qdTick,3000);
 }
+
+/* ---------- date boxes: typed as วว/ดด/ปปปป (พ.ศ.) ---------- */
+// The browser's own date box shows its own format (often mm/dd/yyyy, ค.ศ.). It stays in the page, hidden,
+// holding the ISO value every other part of the app reads and writes; a text box beside it shows and takes
+// the Thai form, and the calendar button opens the browser's picker.
+const INPUT_VALUE=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+function enhanceDate(real){
+  if(real.dataset.be)return;real.dataset.be='1';
+  const dt=real.type==='datetime-local',raw=()=>INPUT_VALUE.get.call(real);
+  const wrap=document.createElement('span');wrap.className='bedate'+(dt?' bedt':'');
+  real.before(wrap);
+  const txt=document.createElement('input');
+  Object.assign(txt,{type:'text',inputMode:'numeric',autocomplete:'off',placeholder:'วว/ดด/ปปปป',className:'betext',spellcheck:false});
+  txt.title='พิมพ์วันที่แบบ วว/ดด/ปปปป (พ.ศ.) เช่น 21/12/2569';
+  if(real.id){txt.id=real.id+'_be';[...real.labels].forEach(l=>l.htmlFor=txt.id)}
+  for(const a of ['aria-label','aria-describedby','aria-required'])if(real.hasAttribute(a))txt.setAttribute(a,real.getAttribute(a));
+  const tm=dt?Object.assign(document.createElement('input'),{type:'time',step:60,className:'betime'}):null;
+  if(tm)tm.setAttribute('aria-label',(real.getAttribute('aria-label')||[...real.labels].map(l=>l.textContent.trim()).join(' ')||'วันที่')+' เวลา');
+  const cal=document.createElement('button');cal.type='button';cal.className='becal';cal.tabIndex=-1;
+  cal.setAttribute('aria-label','เลือกจากปฏิทิน');cal.title='เลือกจากปฏิทิน';cal.innerHTML=ico('calendar');
+  wrap.append(txt);if(tm)wrap.append(tm);wrap.append(cal,real);
+  real.classList.add('bereal');real.tabIndex=-1;real.setAttribute('aria-hidden','true');
+  let pushing=false;
+  const show=()=>{const v=raw();txt.value=beText(v);if(tm)tm.value=v.length>10?v.slice(11,16):'';txt.removeAttribute('aria-invalid')};
+  Object.defineProperty(real,'value',{configurable:true,get:raw,set(v){INPUT_VALUE.set.call(real,v);show()}});
+  real.focus=o=>txt.focus(o); // "fix this field" focuses the box people see
+  const put=v=>{if(v===raw())return;INPUT_VALUE.set.call(real,v);pushing=true;real.dispatchEvent(new Event('input',{bubbles:true}));real.dispatchEvent(new Event('change',{bubbles:true}));pushing=false};
+  const commit=final=>{
+    const iso=parseBE(txt.value,final);
+    if(iso===null){if(final){txt.setAttribute('aria-invalid','true');put('')}return}
+    txt.removeAttribute('aria-invalid');
+    put(iso?(dt?`${iso}T${tm.value||raw().slice(11,16)||'08:00'}`:iso):'');
+    if(final&&iso){txt.value=beText(iso);if(tm&&!tm.value)tm.value=raw().slice(11,16)}
+  };
+  txt.addEventListener('input',()=>commit(false));
+  txt.addEventListener('change',()=>commit(true));
+  txt.addEventListener('keydown',e=>{if(e.key==='Enter')commit(true)});
+  if(tm)tm.addEventListener('change',()=>{const iso=parseBE(txt.value,true);if(iso&&tm.value)put(`${iso}T${tm.value}`)});
+  real.addEventListener('change',()=>{if(!pushing)show()}); // picked from the calendar
+  cal.onclick=()=>{try{real.showPicker()}catch(e){txt.focus()}};
+  const sync=()=>{for(const el of [txt,tm,cal])if(el){el.disabled=real.disabled}txt.readOnly=real.readOnly;if(tm)tm.readOnly=real.readOnly};
+  new MutationObserver(sync).observe(real,{attributes:true,attributeFilter:['disabled','readonly']});
+  sync();show();
+}
+const enhanceDates=root=>root.querySelectorAll?.('input[type=date]:not([data-be]),input[type=datetime-local]:not([data-be])').forEach(enhanceDate);
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches('input[type=date],input[type=datetime-local]'))enhanceDate(n);else enhanceDates(n)}})
+  .observe(document.body,{childList:true,subtree:true});
+enhanceDates(document.body);
 
 /* ---------- font size + init ---------- */
 let fs=20;

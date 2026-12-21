@@ -59,7 +59,6 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:.5rem 0 1.5
 <script>
 (function(){
   var MONTHS=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-  var SHORT=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
   var $=function(id){return document.getElementById(id)};
   for(var i=1;i<=31;i++)$('d').add(new Option(i,i));
   MONTHS.forEach(function(n,i){$('m').add(new Option(n,i+1))});
@@ -67,8 +66,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:.5rem 0 1.5
   function money(n){return Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})}
   function thDate(s,withTime){
     var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);if(!m)return esc(s);
-    var t=Number(m[3])+' '+SHORT[Number(m[2])-1]+' '+(Number(m[1])+543);
-    return withTime&&m[4]?t+' เวลา '+m[4]+':'+m[5]+' น.':t;
+    var t=m[3]+'/'+m[2]+'/'+(Number(m[1])+543); // วว/ดด/ปปปป พ.ศ.
+    return withTime&&m[4]?t+' '+m[4]+':'+m[5]+' น.':t;
   }
   $('f').onsubmit=function(e){
     e.preventDefault();
