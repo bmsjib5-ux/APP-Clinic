@@ -218,19 +218,20 @@ body.qdmode{background:#06294a;overflow:hidden}
 table.data th.k-queue_no,table.data td.k-queue_no{text-align:center}
 #tl table.data th.k-queue_no{width:4.5rem}
 #tl table.data th.c-count{width:4.4rem}
-#tl table.t-visits th.k-patient_id{width:16%}
-#tl table.t-visits{min-width:1520px} /* many columns: on a narrower screen the table scrolls sideways inside its box */
+#tl table.t-visits th.k-patient_id{width:11rem}
+#tl table.t-visits{min-width:96rem} /* many columns: on a narrower screen the table scrolls sideways inside its box */
 #tl table.t-visits :is(th,td).k-queue_no{position:sticky;left:0}#tl table.t-visits :is(th.c-act,td.actions){position:sticky;right:0}
 #tl table.t-visits td:is(.k-queue_no,.actions){background:#fff;z-index:1}#tl table.t-visits th:is(.k-queue_no,.c-act){z-index:3}
 #tl table.t-visits td.actions{box-shadow:-1px 0 0 var(--line)}
 #tl table.t-visits th.k-queue_no{width:3.8rem}#tl table.t-visits th.c-count{width:4rem}
-#tl table.t-visits th.k-visit_date{width:8rem}
+#tl table.t-visits th.k-visit_date{width:7rem}
+#tl table.t-visits th:is(.k-nursing_note,.k-physical_exam){width:13rem}#tl table.t-visits th.k-diagnosis{width:11rem}
+#tl table.t-visits th:is(.k-service_fee,.k-_total){width:5rem}#tl table.t-visits th.k-status{width:8.5rem}#tl table.t-visits th.c-act{width:6rem}
 #tl table.data td.wrap2{white-space:normal;vertical-align:top}
-#tl table.t-visits td:is(.k-nursing_note,.k-physical_exam,.k-diagnosis){min-width:9.5rem}
 .two{display:flex;flex-direction:column;line-height:1.3}.two .sub{font-size:.85em;color:var(--mute)}
 .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;overflow-wrap:anywhere}
-.namebtn{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--pri-d);text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
-.namebtn:hover{color:var(--pri)}
+#tl table.t-visits .allergy-tag{font-size:.8rem;padding:.05rem .4rem;margin-top:.15rem}#tl tr.rowlink{cursor:pointer}#tl tr.rowlink:hover>td{background:#f2f7fc}
+.pname2{color:var(--pri-d)}
 table.data th.c-count,table.data td.k-_rx,table.data td.k-_vc{text-align:center}
 #queue td.qcell b,.qbox{display:inline-block;min-width:1.9rem;text-align:center;background:var(--pri-l);color:var(--pri-d);border-radius:4px;font-size:1.05rem;font-variant-numeric:tabular-nums}
 button.stbtn{font:inherit;cursor:pointer;padding:0;border:0;background:none;border-radius:4px}
@@ -1597,12 +1598,12 @@ async function fetchPage(t,st,extra){
   all.rows.sort((a,b)=>dir*byKey(key(a),key(b))||b.id-a.id);
   return {rows:all.rows.slice(st.offset,st.offset+st.limit),total:all.rows.length,calcSorted:!!c.calc};
 }
-// Exam-room list: date over time, name over HN (the name opens the visit), notes in two lines.
+// Exam-room list: date over time, name over HN, notes in two lines; a click anywhere on the row opens the visit.
 function visitCell(c,r){
   const v=r[c.k];
   if(c.k==='visit_date'){if(!v)return '-';const t=String(v);return `<span class="two"><span>${thDate(t)}</span>${t.length>10?`<span class="sub">${esc(t.slice(11,16))} น.</span>`:''}</span>`}
   if(c.k==='patient_id'){const p=REF.patients.get(Number(v));if(!p)return esc(refText('patients',v));
-    return `<span class="two"><button type="button" class="namebtn" data-e="${r.id}" title="เปิดการตรวจของ ${esc(p.full_name)}">${esc(p.full_name)}</button><span class="sub">HN ${esc(p.hn)}</span>${allergyTag(p)}</span>`}
+    return `<span class="two"><b class="pname2">${esc(p.full_name)}</b><span class="sub">HN ${esc(p.hn)}</span>${allergyTag(p)}</span>`}
   if(['nursing_note','physical_exam','diagnosis'].includes(c.k))return v?`<span class="clamp2" title="${esc(v)}">${esc(v)}</span>`:'-';
   return '';
 }
@@ -1633,7 +1634,7 @@ async function loadTable(t){
       groups=[...by.values()];
     }
     const vcell=t==='visits'?visitCell:null;
-    const rowHTML=r=>`<tr>${cols.map(c=>{const own=vcell&&vcell(c,r);return `<td data-label="${esc(c.l)}" class="${own?'wrap2':c.t==='number'?'num':'clip'} k-${c.k}">${own||fmtCell(c,r[c.k])}</td>`}).join('')}
+    const rowHTML=r=>`<tr${t==='visits'?` class="rowlink" data-row="${r.id}"`:''}>${cols.map(c=>{const own=vcell&&vcell(c,r);return `<td data-label="${esc(c.l)}" class="${own?'wrap2':c.t==='number'?'num':'clip'} k-${c.k}">${own||fmtCell(c,r[c.k])}</td>`}).join('')}
       <td data-label="จัดการ" class="actions">${t==='visits'?`<button type="button" class="btn small" data-e="${r.id}">การตรวจ</button></td></tr>`:`<button type="button" class="btn small" data-e="${r.id}">แก้ไข</button>${isPaid(r)?`<button type="button" class="btn small danger" disabled title="${esc(PAID_NOTE)}" aria-label="ลบไม่ได้ ชำระเงินแล้ว">ลบ</button>`:`<button type="button" class="btn small danger" data-d="${r.id}">ลบ</button>`}</td></tr>`}`;
     const bodyHTML=groups?groups.map(g=>`<tr class="grp"><th scope="colgroup" colspan="${cols.length+1}">${g.p?`<span class="hn">HN ${esc(g.p.hn)}</span> ${esc(g.p.full_name)}${allergyTag(g.p)}`:'ไม่พบข้อมูลผู้ป่วย'} <span class="grpn">${g.rows.length} รายการ</span></th></tr>${g.rows.map(rowHTML).join('')}`).join(''):d.rows.map(rowHTML).join('');
     const aria=k=>st.sort===k?(st.order==='asc'?'ascending':'descending'):'none';
@@ -1646,6 +1647,10 @@ async function loadTable(t){
     tl.querySelectorAll('td.clip').forEach(td=>td.title=td.textContent.trim());
     tl.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;if(st.sort===k)st.order=st.order==='asc'?'desc':'asc';else{st.sort=k;st.order='asc'}st.offset=0;$('#ts').value=k;$('#to').textContent=st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย';loadTable(t)});
     tl.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openForm(t,d.rows.find(r=>r.id==b.dataset.e),{},()=>loadTable(t)));
+    tl.querySelectorAll('tr[data-row]').forEach(tr=>tr.onclick=e=>{
+      if(e.target.closest('button,a,input,select,textarea')||String(getSelection()))return; // its own buttons, or selecting text to copy
+      openForm(t,d.rows.find(r=>r.id==tr.dataset.row),{},()=>loadTable(t));
+    });
     tl.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const r=d.rows.find(x=>x.id==b.dataset.d);delRow(t,r,rowTitle(t,r),()=>loadTable(t))});
     $('#pp').onclick=()=>{st.offset=Math.max(0,st.offset-st.limit);loadTable(t)};
     $('#pn').onclick=()=>{st.offset+=st.limit;loadTable(t)};
