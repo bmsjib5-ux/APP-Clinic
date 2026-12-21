@@ -77,6 +77,20 @@
     };
     if (path.split('/')[0] === 'prescriptions' && body && 'stock_out' in body) { body = Object.assign({}, body); delete body.stock_out; }
     const [table, rawId] = path.split('/');
+    // No card reader in the browser demo: a made-up card, so the flow can be tried.
+    if (table === 'idcard' && !rawId) {
+      const d12 = '199000100010'; // the same card every time, as a real one would be
+      const cid = d12 + (11 - [...d12].reduce((s, d, i) => s + Number(d) * (13 - i), 0) % 11) % 10;
+      return json(200, { demo: true, citizen_id: cid, title: 'นางสาว', first_name: 'ทดลอง', last_name: 'อ่านบัตร', full_name: 'ทดลอง อ่านบัตร',
+        name_en: 'Miss Thodlong Anbat', gender: 'หญิง', birth_date: '1995-06-15', address: '99/9 หมู่ที่ 1 ตำบลตัวอย่าง อำเภอตัวอย่าง จังหวัดตัวอย่าง', reader: 'ตัวอย่าง' });
+    }
+    // Same rule as the server: the ID number kept as 13 digits with a correct check digit, once per patient.
+    if (table === 'patients' && body && typeof body === 'object' && 'citizen_id' in body && window.ClinicIdCard) {
+      const d = window.ClinicIdCard.cidDigits(body.citizen_id);
+      if (d && !window.ClinicIdCard.cidValid(d)) return json(400, { error: 'เลขบัตรประชาชนไม่ถูกต้อง ตรวจ 13 หลักอีกครั้ง (หลักสุดท้ายไม่ตรงกับเลขตรวจสอบ)', code: 'BAD_CID' });
+      if (d && (data.patients || []).some(p => String(p.citizen_id || '') === d && p.id !== Number(rawId))) return json(409, { error: 'เลขบัตรประชาชนนี้มีทะเบียนผู้ป่วยอยู่แล้ว ค้นเวชระเบียนด้วยเลขบัตรเพื่อเปิดทะเบียนเดิม', code: 'DUPLICATE' });
+      body = Object.assign({}, body, { citizen_id: d || null });
+    }
     if (table === 'settings' && !rawId) {
       const defaults = window.ClinicSampleData.SETTINGS_DEFAULTS;
       if (method === 'PUT' && body && typeof body === 'object') {

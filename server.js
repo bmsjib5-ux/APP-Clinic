@@ -11,12 +11,13 @@ const dbadmin = require('./server/dbadmin');
 const files = require('./server/files');
 const share = require('./server/share');
 const backup = require('./server/backup');
+const idcard = require('./server/idcard');
 const { startLocalResults } = require('./server/local-results');
 const { buildSampleData } = require('./sample-data');
 
 const ROOT = __dirname;
 // Only these files are public. data.db, .env, server/ etc. are never served.
-const PUBLIC_FILES = new Set(['index.html', 'sample-data.js', 'stock-rules.js', 'rx-rules.js', 'charge-rules.js', 'report-rules.js', 'appt-rules.js', 'mock-api.js']);
+const PUBLIC_FILES = new Set(['index.html', 'sample-data.js', 'stock-rules.js', 'rx-rules.js', 'charge-rules.js', 'report-rules.js', 'appt-rules.js', 'idcard-rules.js', 'mock-api.js']);
 
 // state.db / state.url can be swapped at runtime from the settings page, so
 // every route reads state.db at request time.
@@ -87,6 +88,8 @@ function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.
   app.post('/api/visits/:id/scan', wrap(async (req, res) => res.json(await repo.scanBarcode(state.db, schema, req.params.id, req.body && req.body.barcode))));
   // the generic routes never serve whole files, however the table name is spelled or encoded
   app.param('table', (req, res, next, table) => String(table).toLowerCase() === 'visit_files' ? res.status(404).json({ error: 'ไม่พบ API นี้' }) : next());
+  // the Thai ID card in the reader plugged into this computer (server/idcard.js)
+  app.get('/api/idcard', wrap(async (req, res) => res.json(await idcard.readCard())));
   app.get('/api/:table', wrap(async (req, res) => res.json(await repo.list(state.db, schema, req.params.table, params(req)))));
   app.get('/api/:table/:id', wrap(async (req, res) => res.json(await repo.get(state.db, schema, req.params.table, req.params.id))));
   app.post('/api/:table', wrap(async (req, res) => res.status(201).json(await repo.create(state.db, schema, req.params.table, req.body))));

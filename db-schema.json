@@ -54,6 +54,11 @@
           "name": "address",
           "label": "ที่อยู่",
           "type": "longtext"
+        },
+        {
+          "name": "citizen_id",
+          "label": "เลขบัตรประชาชน",
+          "type": "text"
         }
       ],
       "managed": true

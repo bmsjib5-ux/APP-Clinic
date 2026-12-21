@@ -5,6 +5,7 @@ const { tableOrder, TEXT_TYPES } = require('./schema');
 const { stockMoves } = require('../stock-rules');
 const { cleanSetItems } = require('../rx-rules');
 const { autoCharges } = require('../charge-rules');
+const { cidValid, cidDigits } = require('../idcard-rules');
 
 class ApiError extends Error {
   constructor(status, message, code) {
@@ -294,15 +295,22 @@ function checkRequired(t, cols, vals) {
 // Rows that may exist only once per combination: one drug once in a visit.
 const UNIQUE = {
   prescriptions: { cols: ['visit_id', 'medicine_id'], msg: 'มียานี้ในการตรวจนี้แล้ว แก้จำนวนที่รายการเดิมแทน' },
-  patients: { cols: ['hn'], msg: 'เลข HN นี้มีผู้ป่วยใช้แล้ว' },
+  patients: [{ cols: ['hn'], msg: 'เลข HN นี้มีผู้ป่วยใช้แล้ว' }, { cols: ['citizen_id'], msg: 'เลขบัตรประชาชนนี้มีทะเบียนผู้ป่วยอยู่แล้ว ค้นเวชระเบียนด้วยเลขบัตรเพื่อเปิดทะเบียนเดิม' }],
   medicine_barcodes: { cols: ['barcode'], msg: 'บาร์โค้ดนี้ใช้กับยาอื่นแล้ว' },
   drug_sets: { cols: ['set_name'], msg: 'มีชุดยาชื่อนี้แล้ว ตั้งชื่ออื่น หรือแก้ชุดยาเดิมแทน' }
 };
 
 // A scanner types the code and then Enter (sometimes CR/LF or spaces): keep the code only.
 const cleanBarcode = v => String(v == null ? '' : v).replace(/[\r\n\t]/g, '').trim();
+// a table's unique rules: one ({cols, msg}) or several ([{cols, msg}, ...])
+const uniquesOf = table => [].concat(UNIQUE[table] || []);
 function normalizeBody(table, body) {
   if (!body) return body;
+  if (table === 'patients' && 'citizen_id' in body) { // kept as 13 digits, or nothing
+    const d = cidDigits(body.citizen_id);
+    if (d && !cidValid(d)) throw new ApiError(400, 'เลขบัตรประชาชนไม่ถูกต้อง ตรวจ 13 หลักอีกครั้ง (หลักสุดท้ายไม่ตรงกับเลขตรวจสอบ)', 'BAD_CID');
+    return { ...body, citizen_id: d || null };
+  }
   // what a prescription took out of stock is kept by the server only
   if (table === 'prescriptions' && 'stock_out' in body) { body = { ...body }; delete body.stock_out; }
   if (table === 'drug_sets') { // the drugs of a set are kept as checked JSON
@@ -349,14 +357,16 @@ async function migrateHnFormat(db) {
     taken.add(hn);
   }
 }
-async function checkUnique(db, table, row, selfId) {
-  const u = UNIQUE[table];
-  if (!u || u.cols.some(c => row[c] == null)) return;
+async function checkUnique(db, table, row, selfId, only) {
   const q = db.quote;
-  const where = u.cols.map(c => `${q(c)} = ?`).join(' AND ') + (selfId != null ? ` AND ${q('id')} <> ?` : '');
-  const vals = [...u.cols.map(c => row[c]), ...(selfId != null ? [Number(selfId)] : [])];
-  const { rows } = await db.query(`SELECT ${q('id')} FROM ${q(table)} WHERE ${where} LIMIT 1`, vals);
-  if (rows.length) throw new ApiError(409, u.msg, 'DUPLICATE');
+  for (const u of uniquesOf(table)) {
+    if (only && !u.cols.some(c => only.includes(c))) continue;
+    if (u.cols.some(c => row[c] == null || row[c] === '')) continue;
+    const where = u.cols.map(c => `${q(c)} = ?`).join(' AND ') + (selfId != null ? ` AND ${q('id')} <> ?` : '');
+    const vals = [...u.cols.map(c => row[c]), ...(selfId != null ? [Number(selfId)] : [])];
+    const { rows } = await db.query(`SELECT ${q('id')} FROM ${q(table)} WHERE ${where} LIMIT 1`, vals);
+    if (rows.length) throw new ApiError(409, u.msg, 'DUPLICATE');
+  }
 }
 
 // Once a visit is paid its receipt is final: its charges (drugs, other charges, the doctor's fee)
@@ -471,8 +481,8 @@ async function update(db, schema, table, id, body) {
     if (t.columns.get(k).required && (vals[i] === null || vals[i] === '')) throw new ApiError(400, `กรุณากรอก "${k}"`, 'REQUIRED');
   }
   await checkPaidLock(db, table, before, Object.fromEntries(cols.map((c, i) => [c, vals[i]])));
-  if (UNIQUE[table] && UNIQUE[table].cols.some(c => cols.includes(c))) {
-    await checkUnique(db, table, Object.assign({}, before, Object.fromEntries(cols.map((c, i) => [c, vals[i]]))), id);
+  if (uniquesOf(table).some(u => u.cols.some(c => cols.includes(c)))) {
+    await checkUnique(db, table, Object.assign({}, before, Object.fromEntries(cols.map((c, i) => [c, vals[i]]))), id, cols);
   }
   if (cols.length) {
     const q = db.quote;

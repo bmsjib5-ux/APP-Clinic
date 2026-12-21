@@ -841,6 +841,11 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   .rx .btnrow{grid-column:1/-1}
 }
 
+/* Thai ID card */
+.cardbar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;grid-column:1/-1;margin:0 0 .3rem;padding:.5rem .7rem;border:1px dashed var(--line-strong);border-radius:var(--radius);background:#f6f9fc}
+.cardbar .hint{margin:0;color:var(--mute);font-size:.88rem}
+.field.fromcard input,.field.fromcard select,.field.fromcard textarea,.field.fromcard .bedate{background:#eaf4ff}
+.cardnote{display:flex;gap:.5rem;align-items:flex-start;padding:.5rem .7rem;border:1px solid #9cc7ee;border-radius:var(--radius);background:#eef6ff;color:#0b4a80;font-weight:600}
 /* appointment reminders */
 .rmsum{margin:0 0 .6rem}.rmtable td{vertical-align:middle}.rmtable .rmtime{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 .rmtable .mute{white-space:nowrap}.rmtable .rmtel a{font-weight:700;white-space:nowrap}.rmtable .rmwhy{max-width:24rem}.rmtable td.acts{white-space:nowrap}
@@ -918,6 +923,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 <script src="charge-rules.js"></script>
 <script src="report-rules.js"></script>
 <script src="appt-rules.js"></script>
+<script src="idcard-rules.js"></script>
 <script src="mock-api.js"></script>
 <script src="assets/qrcode.js"></script>
 <script>
@@ -938,6 +944,7 @@ const F={
   patients:[
     {k:'hn',l:'เลข HN',t:'text',r:1,ph:'ปีพ.ศ.-เลขรัน เช่น 69-00001',hint:'ผู้ป่วยใหม่ ระบบเติมเลขถัดไปให้เอง ไม่ต้องพิมพ์'},
     {k:'full_name',l:'ชื่อ-นามสกุล',t:'text',r:1},
+    {k:'citizen_id',l:'เลขบัตรประชาชน',tl:'เลขบัตร',t:'text',ph:'13 หลัก',hint:'กดปุ่ม “อ่านบัตรประชาชน” ด้านบนเพื่อกรอกให้เอง'},
     {k:'gender',l:'เพศ',t:'select',o:['ชาย','หญิง','อื่นๆ'],r:1},
     {k:'birth_date',l:'วันเกิด',t:'date'},
     {k:'phone',l:'เบอร์โทร',t:'text',tel:1},
@@ -1393,18 +1400,81 @@ async function lowStockBox(){
   $('#lowgo').onclick=()=>go('table',{t:'medicines'});
 }
 
+/* ---------- Thai ID card (idcard-rules.js; the clinic server reads the reader plugged into it) ---------- */
+async function readIdCard(btn){
+  const html=btn&&btn.innerHTML;
+  if(btn){btn.disabled=true;btn.innerHTML=`${ico('scan')} กำลังอ่านบัตร…`}
+  try{const c=await api('api/idcard');if(c.demo)toast('โหมดตัวอย่าง: ใช้ข้อมูลบัตรสมมุติ ไม่ได้อ่านจากเครื่องอ่านจริง');return c}
+  catch(e){toast(e.message,'err');return null}
+  finally{if(btn){btn.disabled=false;btn.innerHTML=html}}
+}
+// Whose card is it: the patient with this number, else one patient with the same name and birth
+// date who has no number yet (registered before cards were read), else nobody.
+async function cardOwner(card){
+  const a=await api('api/patients?'+qs({citizen_id:card.citizen_id,limit:1}));
+  if(a.rows.length)return {p:a.rows[0],by:'id'};
+  if(card.birth_date){
+    const b=await api('api/patients?'+qs({full_name:card.full_name,birth_date:card.birth_date,limit:2}));
+    if(b.rows.length===1&&!b.rows[0].citizen_id)return {p:b.rows[0],by:'name'};
+  }
+  return null;
+}
+const CARD_FIELDS=['full_name','gender','birth_date','address','citizen_id'];
+// The search page's button: open the card's owner, or a new-patient form filled from the card.
+async function registerFromCard(btn){
+  const card=await readIdCard(btn);if(!card)return;
+  let own;try{own=await cardOwner(card)}catch(e){toast(e.message,'err');return}
+  if(own&&own.by==='id'){toast(`บัตรนี้มีทะเบียนแล้ว: ${own.p.full_name} (HN ${own.p.hn})`);go('patient',{id:own.p.id});return}
+  if(own&&await confirmBox(`${own.p.full_name} (HN ${own.p.hn}) ชื่อและวันเกิดตรงกับบัตร แต่ทะเบียนยังไม่มีเลขบัตร จะเปิดทะเบียนนี้และบันทึกเลขบัตรเพิ่มให้ไหม?`,
+      {title:'พบทะเบียนที่น่าจะเป็นคนเดียวกัน',yes:'ใช่ คนเดียวกัน',no:'ไม่ใช่ ลงทะเบียนใหม่',danger:false})){
+    try{await api('api/patients/'+own.p.id,{method:'PUT',body:{citizen_id:card.citizen_id}});toast('บันทึกเลขบัตรประชาชนในทะเบียนเดิมแล้ว')}catch(e){toast(e.message,'err')}
+    go('patient',{id:own.p.id});return;
+  }
+  await openForm('patients',null,Object.fromEntries(CARD_FIELDS.map(k=>[k,card[k]??''])),row=>{if(row&&row.id)go('patient',{id:row.id})});
+  cardFilledNote(CARD_FIELDS);
+}
+function cardFilledNote(keys){
+  const f=$('#fform');if(!f)return;
+  keys.forEach(k=>{const el=f.elements[k];const w=el&&el.closest('.field');if(w)w.classList.add('fromcard')});
+  $('#falert').innerHTML=`<div class="cardnote" role="status">${ico('check')}<span>กรอกจากบัตรประชาชนแล้ว (ช่องสีฟ้า) ตรวจความถูกต้อง แล้วเพิ่มเบอร์โทร ประวัติแพ้ยา และโรคประจำตัว ก่อนบันทึก</span></div>`;
+  if(f.elements.phone)f.elements.phone.focus();
+}
+// The patient form's button: fill this form from the card. A new patient's fields are replaced;
+// an existing record keeps what it has and only gets what is missing.
+function wirePatientCard(form,row){
+  const btn=$('#fcard');if(!btn)return;
+  btn.onclick=async()=>{
+    const card=await readIdCard(btn);if(!card)return;
+    let own=null;try{own=await cardOwner(card)}catch(e){}
+    if(own&&own.by==='id'&&(!row||Number(own.p.id)!==Number(row.id))){
+      if(await confirmBox(`บัตรนี้เป็นของ ${own.p.full_name} (HN ${own.p.hn}) ซึ่งมีทะเบียนอยู่แล้ว จะปิดฟอร์มนี้แล้วเปิดทะเบียนเดิมไหม?`,{title:'บัตรนี้มีทะเบียนแล้ว',yes:'เปิดทะเบียนเดิม',no:'อยู่ที่ฟอร์มนี้',danger:false})){
+        $('#fdlg').close();formCtx=null;go('patient',{id:own.p.id});
+      }
+      return;
+    }
+    const E=form.elements,set=[];
+    for(const k of CARD_FIELDS){
+      const el=E[k],v=card[k];if(!el||v==null||v==='')continue;
+      if(row&&String(el.value||'').trim()&&k!=='citizen_id')continue;
+      if(el.value!==v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));set.push(k)}
+    }
+    if(set.length)cardFilledNote(set);else toast('ข้อมูลในฟอร์มตรงกับบัตรอยู่แล้ว');
+  };
+}
+
 /* ---------- search ---------- */
 let lastQ='',searchOff=0;
 function renderSearch(m){
-  m.innerHTML=`<div class="pagetop"><div class="tablehead"><h1 tabindex="-1">ค้นเวชระเบียน</h1><button type="button" id="newp" class="btn success">+ ลงทะเบียนผู้ป่วยใหม่</button></div>
+  m.innerHTML=`<div class="pagetop"><div class="tablehead"><h1 tabindex="-1">ค้นเวชระเบียน</h1><div class="cotools"><button type="button" id="readcard" class="btn primary">${ico('scan')} อ่านบัตรประชาชน</button><button type="button" id="newp" class="btn success">+ ลงทะเบียนผู้ป่วยใหม่</button></div></div>
   <form id="sf" class="bigsearch card" role="search">
-    <label for="sq">พิมพ์ ชื่อ-นามสกุล, เบอร์โทร หรือ เลข HN</label>
+    <label for="sq">พิมพ์ ชื่อ-นามสกุล, เบอร์โทร, เลข HN หรือเลขบัตรประชาชน</label>
     <div class="row"><input id="sq" type="search" autocomplete="off" value="${esc(lastQ)}" placeholder="เช่น สมชาย หรือ 081 หรือ 69-00001">
     <button class="btn primary big" type="submit">ค้นหา</button></div>
   </form></div>
   <div id="sr" class="frame" aria-live="polite"></div>`;
   $('#sf').onsubmit=e=>{e.preventDefault();lastQ=$('#sq').value.trim();searchOff=0;doSearch()};
   $('#newp').onclick=()=>openForm('patients',null,{},row=>{if(row&&row.id)go('patient',{id:row.id});else doSearch()});
+  $('#readcard').onclick=e=>registerFromCard(e.currentTarget);
   if(lastQ)doSearch();else $('#sr').innerHTML=emptyHTML('พิมพ์คำค้นด้านบน แล้วกดปุ่ม “ค้นหา”');
   $('#sq').focus();
 }
@@ -1413,7 +1483,8 @@ async function doSearch(){
   if(!lastQ){sr.innerHTML=emptyHTML('กรุณาพิมพ์ชื่อ เบอร์โทร หรือเลข HN ก่อนกดค้นหา');return}
   sr.innerHTML=LOADING;
   try{
-    const d=await api('api/patients?'+qs({q:lastQ,limit:PAGE_ROWS,offset:searchOff,sort:'full_name',order:'asc'}));
+    const cid=ClinicIdCard.cidDigits(lastQ),q=/^[\d\s-]+$/.test(lastQ)&&cid.length===13?cid:lastQ; // a typed ID number, with or without dashes
+    const d=await api('api/patients?'+qs({q,limit:PAGE_ROWS,offset:searchOff,sort:'full_name',order:'asc'}));
     if(!d.rows.length&&searchOff>0){searchOff=0;return doSearch()}
     if(!d.rows.length){sr.innerHTML=emptyHTML(`ไม่พบผู้ป่วยที่ตรงกับ “${esc(lastQ)}”<br>ลองพิมพ์คำอื่น หรือลงทะเบียนผู้ป่วยใหม่`);return}
     sr.innerHTML=`<ul class="cards srcards fscroll">${d.rows.map(p=>`<li><button type="button" class="pcard" data-id="${p.id}">
@@ -1509,6 +1580,7 @@ async function renderPatient(m,id){
       <div><span>เพศ</span><b>${esc(p.gender||'-')}</b></div>
       <div><span>วันเกิด</span><b>${thDate(p.birth_date)}${p.birth_date?' ('+ageOf(p.birth_date)+')':''}</b></div>
       <div><span>เบอร์โทร</span><b>${esc(p.phone||'-')}</b></div>
+      <div><span>เลขบัตรประชาชน</span><b>${p.citizen_id?esc(ClinicIdCard.formatCid(p.citizen_id)):'-'}</b></div>
       <div><span>โรคประจำตัว</span><b>${esc(p.chronic_disease||'-')}</b></div>
       <div><span>ที่อยู่</span><b>${esc(p.address||'-')}</b></div>
       <div><span>นัดครั้งถัดไป</span><b>${nextAp?`${thDate(nextAp.appt_date)}${nextAp.appt_time?' '+esc(String(nextAp.appt_time).slice(0,5))+' น.':''}${nextAp.reason?' · '+esc(nextAp.reason):''}`:'-'}</b></div>
@@ -2560,9 +2632,10 @@ async function openForm(t,row,defs={},after){
     info.hidden=false;
   }
   const ff=$('#ffields');ff.classList.toggle('vform',t==='visits');ff.classList.toggle('has3',t==='visits'&&!!row);
-  ff.innerHTML=t==='visits'?visitFormHTML(vals,!!row):fields.map(f=>fieldHTML(f,vals[f.k])).join('');
+  ff.innerHTML=t==='visits'?visitFormHTML(vals,!!row):(t==='patients'?`<div class="cardbar"><button type="button" class="btn primary" id="fcard">${ico('scan')} อ่านบัตรประชาชน</button><p class="hint">เสียบบัตรที่เครื่องอ่าน แล้วกดปุ่ม ระบบจะกรอกชื่อ เพศ วันเกิด ที่อยู่ และเลขบัตรให้</p></div>`:'')+fields.map(f=>fieldHTML(f,vals[f.k])).join('');
   const form=$('#fform');
   if(t==='visits')wireVisitForm(form,row);
+  if(t==='patients')wirePatientCard(form,row);
   if(t==='prescriptions'){
     const sel=form.elements.medicine_id,use=form.elements.usage_instruction;
     sel.addEventListener('change',()=>{const md=REF.medicines.get(Number(sel.value));if(md&&md.default_usage&&!use.value.trim())use.value=md.default_usage});
