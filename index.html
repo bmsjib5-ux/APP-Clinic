@@ -165,9 +165,11 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
 .stauto{font-size:.8rem;font-weight:600;color:var(--ok)}
 .rxalg{display:inline-block;margin-left:.35rem;background:var(--bad);color:#fff;border-radius:4px;padding:0 .4rem;font-size:.78rem;font-weight:700;vertical-align:middle}
 .rxtools{display:flex;flex-wrap:wrap;gap:.35rem .7rem;align-items:center;margin:0 0 .35rem;font-size:.92rem}
-.rxdays input{width:4.2rem;min-height:2.1rem;padding:.15rem .35rem}.rxtools select{max-width:15rem;min-height:2.1rem;padding:.15rem .35rem}
-.rxsuggest{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:0 0 .35rem;font-size:.9rem;font-weight:700;color:var(--pri-d)}
-.rxsuggest .btn.small{min-height:2.1rem;padding:.1rem .6rem}
+.rxdays{white-space:nowrap}.rxdays input{width:3.6rem;min-height:2.1rem;padding:.15rem .35rem}
+.rxtools select{flex:1 1 7rem;min-width:0;max-width:16rem;min-height:2.1rem;padding:.15rem .35rem}.rxsavebtn{display:inline-flex;align-items:center;gap:.3rem;background:none;border:0;padding:.15rem 0;margin:.1rem 0 0;color:var(--pri);font:inherit;font-size:.85rem;font-weight:600;text-decoration:underline;cursor:pointer}
+.rxsavebtn .i{width:1em;height:1em}.rxsavebtn:hover{color:var(--pri-d)}
+.rxsuggest{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;margin:0 0 .35rem;font-size:.88rem;font-weight:700;color:var(--pri-d)}
+.rxsuggest .btn.small{min-height:2rem;padding:.1rem .55rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .setdlg{width:min(64rem,96vw)}.setdlg .dlg-foot .grow{flex:1}
 .setrow{display:grid;grid-template-columns:1fr 1.5fr 7rem;gap:.2rem .8rem}
 .settable select,.settable input{width:100%;min-height:2.2rem;padding:.15rem .35rem}.settable td:nth-child(4){width:5.5rem}.settable td:nth-child(3){width:8.5rem}
@@ -2013,7 +2015,7 @@ function wireVisitRx(form,row){
       <tr class="sub"><th colspan="4">ค่ายา</th></tr>${drugs.length?drugs.map(x=>x.html).join(''):'<tr><td colspan="4" class="mute">ยังไม่มีรายการยา</td></tr>'}
       <tr class="sub"><th colspan="4">ค่าบริการอื่น</th></tr>${extras.length?extras.map(x=>x.html).join(''):'<tr><td colspan="4" class="mute">ยังไม่มีค่าบริการอื่น</td></tr>'}
     </tbody></table></div>
-    ${addRow}
+    ${addRow}<div id="rxsaveline"></div>
     <dl class="rxsum"><dt>ค่ายา</dt><dd>${money(dt)}</dd><dt>บริการอื่น</dt><dd>${money(et)}</dd><dt>ค่าแพทย์</dt><dd>${E.service_fee.value.trim()===''?'<span class="mute">ยังไม่กรอก</span>':money(fee)}</dd><dt class="rxtot">รวมทั้งหมด</dt><dd class="rxtot">${money(dt+et+fee)} บาท</dd></dl>`;
     paintSets();
     if(locked)return;
@@ -2076,9 +2078,11 @@ function wireVisitRx(form,row){
     const short=locked?[]:shortOf();
     bar.innerHTML=`<div class="rxtools">${locked?'':`<label class="rxdays">จำนวนวัน <input id="rxdays" type="number" min="1" max="365" step="1" inputmode="numeric" value="${esc(days)}" title="จำนวนยา = ครั้งละ × วันละ × จำนวนวัน (ยาที่วิธีใช้บอกได้)"> วัน</label>
       ${sets.length?`<select id="rxset" aria-label="ใช้ชุดยา"><option value="">ใช้ชุดยา…</option>${hit.length?`<optgroup label="ตรงกับการวินิจฉัย">${hit.map(opt).join('')}</optgroup>`:''}${rest.length?`<optgroup label="${hit.length?'ชุดยาอื่น':'ชุดยา'}">${rest.map(opt).join('')}</optgroup>`:''}</select>`:''}`}
-      ${pr.length?`<button type="button" class="btn small" id="rxsave" title="เก็บยาในรายการนี้ไว้สั่งทั้งชุดครั้งหน้า">บันทึกเป็นชุดยา</button>`:''}</div>
-      ${sug.length?`<p class="rxsuggest">${ico('pill')} ชุดยาตรงกับการวินิจฉัย ${sug.map(s=>`<button type="button" class="btn small primary" data-useset="${esc(s.id)}">ใช้ชุด ${esc(s.set_name)} (${setItems(s).length} รายการ)</button>`).join('')}</p>`:''}
+</div>
+      ${sug.length?`<p class="rxsuggest" title="ชุดยาที่ตรงกับการวินิจฉัย">${ico('pill')} แนะนำ ${sug.map(s=>`<button type="button" class="btn small primary" data-useset="${esc(s.id)}" title="ใช้ชุดยา ${esc(s.set_name)}: ${esc(setItems(s).map(i=>med(i.medicine_id).drug_name||'').join(', '))}">ใช้ชุด ${esc(s.set_name)}</button>`).join('')}</p>`:''}
       ${short.length?`<p class="rxsuggest"><button type="button" class="btn small" id="rxredo">ปรับจำนวนยา ${short.length} รายการ ให้พอ ${esc(days)} วัน</button></p>`:''}`;
+    const sl=$('#rxsaveline'); // an occasional action: below the list, out of the way
+    if(sl)sl.innerHTML=pr.length?`<button type="button" class="rxsavebtn" id="rxsave">${ico('clipboard')} บันทึกยาในรายการนี้เป็นชุดยา</button>`:'';
     const di=$('#rxdays');
     if(di){di.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();di.blur()}};
       di.onchange=()=>{const v=Math.round(Number(di.value));days=v>=1&&v<=365?v:'';
