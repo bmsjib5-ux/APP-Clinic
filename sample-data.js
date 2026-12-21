@@ -143,7 +143,9 @@
       ['ค่าพ่นยา', 150, 'ครั้ง'],
       ['ค่าเจาะน้ำตาลปลายนิ้ว', 60, 'ครั้ง'],
       ['ค่าใบรับรองแพทย์', 100, 'ฉบับ']
-    ].map((r, i) => ({ id: i + 1, item_name: r[0], price: r[1], unit: r[2], active: true }));
+    ].map((r, i) => ({ id: i + 1, item_name: r[0], price: r[1], unit: r[2], active: true, auto_all: false,
+      // words in the visit's notes that add the charge by itself (charge-rules.js)
+      auto_words: ({ 'ค่าทำแผล': 'ทำแผล, ล้างแผล', 'ค่าฉีดยา': 'ฉีดยา', 'ค่าพ่นยา': 'พ่นยา, nebulizer', 'ค่าเจาะน้ำตาลปลายนิ้ว': 'เจาะน้ำตาล, dtx' })[r[0]] || '' }));
     // Visit 5 (asthma, not yet paid) had a nebuliser treatment.
     const visit_charges = [{ id: 1, visit_id: 5, charge_item_id: 3, quantity: 1, unit_price: 150 }];
 

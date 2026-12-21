@@ -4,6 +4,7 @@
 const { tableOrder, TEXT_TYPES } = require('./schema');
 const { stockMoves } = require('../stock-rules');
 const { cleanSetItems } = require('../rx-rules');
+const { autoCharges } = require('../charge-rules');
 
 class ApiError extends Error {
   constructor(status, message, code) {
@@ -413,6 +414,31 @@ async function putBackStock(db, rx) {
   await db.query(`UPDATE ${q('medicines')} SET ${q('stock_qty')} = ${q('stock_qty')} + ? WHERE ${q('id')} = ? AND ${q('stock_qty')} IS NOT NULL`, [n, Number(rx.medicine_id)]);
 }
 
+// ---------- charges that add themselves (charge-rules.js) ----------
+// After a visit is made or its notes saved: add the charge items it now calls for, one of each,
+// at the item's price. A paid visit is never touched. Returns the names added. A failure here is
+// logged and never undoes the visit's own save.
+async function addAutoCharges(db, schema, visitId, before, after) {
+  try {
+    const vid = Number(visitId);
+    if (await isPaid(db, vid)) return [];
+    const t = tableOf(schema, 'charge_items');
+    if (!t.columns.has('auto_words')) return [];
+    const q = db.quote;
+    const items = (await db.query(`SELECT * FROM ${q('charge_items')}`)).rows.map(r => fromDb(t, r));
+    const have = (await db.query(`SELECT ${q('charge_item_id')} FROM ${q('visit_charges')} WHERE ${q('visit_id')} = ?`, [vid])).rows.map(r => r.charge_item_id);
+    const names = [];
+    for (const { item } of autoCharges(items, before, after, have)) {
+      await create(db, schema, 'visit_charges', { visit_id: vid, charge_item_id: item.id, quantity: 1, unit_price: item.price });
+      names.push(item.item_name);
+    }
+    return names;
+  } catch (e) {
+    console.warn('เพิ่มค่าบริการอัตโนมัติไม่สำเร็จ:', e.message);
+    return [];
+  }
+}
+
 async function create(db, schema, table, body) {
   const t = tableOf(schema, table);
   body = normalizeBody(table, body);
@@ -428,6 +454,11 @@ async function create(db, schema, table, body) {
   const res = await run(db, db.dialect === 'pg' ? sql + ` RETURNING ${q('id')}` : sql, vals);
   const id = db.dialect === 'pg' ? res.rows[0].id : res.insertId;
   if (table === 'prescriptions') await syncVisitStock(db, row.visit_id); // added to a visit already dispensed
+  if (table === 'visits') {
+    const added = await addAutoCharges(db, schema, id, null, row);
+    const out = await get(db, schema, table, id);
+    return added.length ? Object.assign(out, { auto_added: added }) : out;
+  }
   return get(db, schema, table, id);
 }
 
@@ -455,7 +486,11 @@ async function update(db, schema, table, id, body) {
       await db.query(`UPDATE ${db.quote('prescriptions')} SET ${db.quote('stock_out')} = 0 WHERE ${db.quote('id')} = ?`, [Number(id)]);
     }
     await syncVisitStock(db, after.visit_id);
-  } else if (table === 'visits' && cols.includes('status')) await syncVisitStock(db, id);
+  } else if (table === 'visits') {
+    if (cols.includes('status')) await syncVisitStock(db, id);
+    const added = await addAutoCharges(db, schema, id, before, Object.fromEntries(cols.map((c, i) => [c, vals[i]])));
+    if (added.length) return Object.assign(await get(db, schema, table, id), { auto_added: added });
+  }
   return get(db, schema, table, id);
 }
 

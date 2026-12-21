@@ -666,6 +666,8 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 .paidnote{display:flex;gap:.5rem;align-items:flex-start;margin:0 0 .8rem;padding:.6rem .8rem;border:1px solid var(--warn);background:var(--warn-l);color:var(--warn);border-radius:var(--radius);font-weight:700}
 .paidnote svg{flex:none;margin-top:.15rem}
 #ffields input[readonly]{background:#eef1f4;color:var(--mute)}
+.vrxauto{display:flex;align-items:flex-start;gap:.4rem;margin:.3rem 0 0;padding:.35rem .55rem;border:1px dashed #c9b98a;border-radius:var(--radius);background:#fffbea;font-size:.85rem;color:#5d4300}
+.vrxauto[hidden]{display:none}.vrxauto .i{flex:none;width:1.1em;height:1.1em;margin-top:.1em}.vrxauto .why{color:var(--mute)}
 .vrxmsg{margin:.2rem 0 .2rem;font-size:.85rem;font-weight:600;color:var(--ok,#2f6a2c);min-height:1.1em}
 .vrxmsg.bad{color:var(--danger,#b42318)}
 .vrxmsg.idle{color:var(--mute);font-weight:400}
@@ -839,6 +841,24 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   .rx .btnrow{grid-column:1/-1}
 }
 
+/* daily close-out */
+.cotools{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.codate{display:flex;align-items:center;gap:.5rem;font-weight:700}.codate .bedate{width:14rem}.codate input:not([type=date]){font:inherit;font-size:1rem;font-weight:400;padding:.45rem .6rem;border:1px solid var(--line-strong);border-radius:var(--radius);min-height:2.8rem;background:#fff}.codate .becal{min-height:2.8rem}
+.costats{margin-bottom:1rem}.costats small{font-size:.9rem;color:var(--mute);font-weight:600}
+.cogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:0 1rem;align-items:start}
+.cocard.cowide{grid-column:1/-1}.cocard h2{margin:0 0 .6rem;font-size:1.15rem}.cocard .coempty{margin:.3rem 0}
+.cotable td.num,.cotable th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cotable tfoot td{padding:.35rem .7rem;border-bottom:0;color:var(--mute)}.cotable tfoot tr.cototal td{color:var(--pri-d);font-weight:800;border-top:2px solid var(--line-strong);font-size:1.05rem}
+.cosub3{margin:.2rem 0 .4rem;font-size:1rem;color:var(--warn,#8a5a00)}.coprint .cosub3{font-size:10.5pt;margin:.05cm 0}
+.costatus{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;margin:0 0 .6rem}
+.coprint{font-size:10.5pt;color:#000}.coprint h2{margin:0;font-size:15pt}.coprint .cosub{margin:.1rem 0 .5rem}
+.coprint .stats{grid-template-columns:repeat(4,1fr);gap:.3cm}.coprint .stat{padding:.15cm .25cm;border-top-width:2px}.coprint .stat .n{font-size:14pt}
+.coprint .cogrid{grid-template-columns:1fr 1fr;gap:0 .5cm}.coprint .card{border:1px solid #999;padding:.2cm .3cm;margin-bottom:.3cm;break-inside:avoid}
+.coprint .card h2{font-size:11.5pt;margin-bottom:.1cm}.coprint table.data{font-size:9.5pt}.coprint table.data th,.coprint table.data td{padding:.06cm .12cm}
+.coprint table.data{line-height:1.25}
+.coprint .counpaid{list-style:none;margin:0;padding:0;column-count:2;column-gap:.5cm;font-size:9.5pt;line-height:1.3}
+.coprint .counpaid li{break-inside:avoid;border-bottom:1px dotted #bbb;padding:.03cm 0}.coprint .counpaid .q{display:inline-block;min-width:1.6em;text-align:right;font-weight:700}.coprint .counpaid .st{color:#444;font-size:8.5pt}
+.coprint table.data thead th{position:static;background:#eee;color:#000}
+
 @media print{
   @page{margin:8mm}
   body{background:#fff}
@@ -888,6 +908,8 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 <script src="sample-data.js"></script>
 <script src="stock-rules.js"></script>
 <script src="rx-rules.js"></script>
+<script src="charge-rules.js"></script>
+<script src="report-rules.js"></script>
 <script src="mock-api.js"></script>
 <script src="assets/qrcode.js"></script>
 <script>
@@ -954,7 +976,9 @@ const F={
     {k:'item_name',l:'ชื่อรายการ',t:'text',r:1,hint:'เช่น ค่าทำแผล ค่าฉีดยา ค่าใบรับรองแพทย์'},
     {k:'price',tl:'ราคา/หน่วย',l:'ราคาต่อหน่วย (บาท)',t:'number',r:1},
     {k:'unit',l:'หน่วย',t:'text',hint:'เช่น ครั้ง ฉบับ ชิ้น'},
-    {k:'active',tl:'เปิดใช้',l:'เปิดใช้งาน (แสดงให้เลือกตอนคิดเงิน)',t:'bool',yes:'ใช้งาน',no:'ปิดใช้'}],
+    {k:'active',tl:'เปิดใช้',l:'เปิดใช้งาน (แสดงให้เลือกตอนคิดเงิน)',t:'bool',yes:'ใช้งาน',no:'ปิดใช้'},
+    {k:'auto_words',tl:'เพิ่มเองเมื่อมีคำว่า',l:'เพิ่มให้เองเมื่อบันทึกการตรวจมีคำว่า',t:'text',hint:'คั่นด้วยจุลภาค เช่น พ่นยา, nebulizer — ดูจากอาการสำคัญ บันทึกพยาบาล ตรวจร่างกาย และการวินิจฉัย เว้นว่าง = ไม่เพิ่มเอง'},
+    {k:'auto_all',tl:'ทุกการตรวจ',l:'เพิ่มให้ทุกการตรวจใหม่ (เช่น ค่าบริการทางการแพทย์)',t:'bool',yes:'ทุกการตรวจ',no:'-'}],
   appointments:[
     {k:'appt_date',l:'วันที่นัด',t:'date',r:1},
     {k:'appt_time',l:'เวลานัด',tl:'เวลา',t:'time'},
@@ -988,7 +1012,7 @@ const META={
       {k:'_total',l:'ราคารวม (บาท)',tl:'ราคารวม',t:'number',calc:1},{k:'_files',l:'จำนวนไฟล์แนบ เช่น ใบที่แพทย์เขียน',tl:'ไฟล์',t:'count',calc:1}]}, // queue_no is given by the server: listed, never in the form
   prescriptions:{name:'รายการสั่งยา (ฉลากยา)',icon:'list',add:'เพิ่มรายการสั่งยา',list:['visit_id','medicine_id','quantity','usage_instruction','meal_timing','sticker_printed'],sort:'id',group:'hn'},
   payments:{name:'การชำระเงิน',icon:'receipt',add:'เพิ่มการชำระเงิน',list:['receipt_no','visit_id','medicine_total','service_total','other_total','discount','grand_total','method','paid_at'],sort:'paid_at'},
-  charge_items:{name:'รายการค่าใช้จ่าย',icon:'calc',add:'เพิ่มรายการค่าใช้จ่าย',list:['item_name','price','unit','active'],sort:'item_name',order:'asc',
+  charge_items:{name:'รายการค่าใช้จ่าย',icon:'calc',add:'เพิ่มรายการค่าใช้จ่าย',list:['item_name','price','unit','auto_words','auto_all','active'],sort:'item_name',order:'asc',
     intro:'รายการที่เก็บเงินจากผู้ป่วยนอกจากค่ายาและค่าแพทย์ เลือกใช้ได้ที่หน้าคิดเงิน รายการที่เลิกใช้ให้ปิดใช้งานแทนการลบ'},
   visit_charges:{name:'ค่าใช้จ่ายของการตรวจ',icon:'calc',add:'เพิ่มค่าใช้จ่าย',list:['visit_id','charge_item_id','quantity','unit_price'],sort:'id',date:{via:'visits'}},
   appointments:{name:'ทะเบียนนัด',icon:'calendar',add:'เพิ่มนัด',list:['appt_date','appt_time','patient_id','reason','status'],sort:'appt_date',order:'asc',date:{col:'appt_date',future:1}}
@@ -1122,7 +1146,7 @@ function toast(msg,type='ok'){
 }
 
 /* ---------- navigation ---------- */
-const NAV_MAIN=[['home','home','หน้าหลัก'],['search','search','ค้นเวชระเบียน'],['sticker','label','จ่ายยา'],['bill','cash','คิดเงิน'],['t:appointments','calendar','ทะเบียนนัด']];
+const NAV_MAIN=[['home','home','หน้าหลัก'],['search','search','ค้นเวชระเบียน'],['sticker','label','จ่ายยา'],['bill','cash','คิดเงิน'],['closeout','receipt','ปิดยอดประจำวัน'],['t:appointments','calendar','ทะเบียนนัด']];
 function buildNav(){
   const li=(key,ic,txt,cls='')=>`<li><button type="button" class="navbtn ${cls}" data-nav="${key}">${ico(ic,'ic')}<span>${txt}</span></button></li>`;
   $('#nav').innerHTML=`<div class="navgroup"><div class="navlabel">งานหลัก</div><ul>${NAV_MAIN.map(n=>li(n[0],n[1],n[2],'main')).join('')}</ul></div>
@@ -1144,6 +1168,7 @@ async function render(focus=false){
       case 'patient':await renderPatient(m,view.p.id);break;
       case 'sticker':view.p.vid?await renderSticker(m,view.p.vid):await renderPicker(m,'sticker');break;
       case 'bill':view.p.vid?await renderBill(m,view.p.vid):await renderPicker(m,'bill');break;
+      case 'closeout':await renderCloseout(m);break;
       case 'table':renderTableView(m,view.p.t);break;
       case 'settings':renderSettingsHub(m);break;
       case 'setclinic':renderSettings(m);break;
@@ -1154,6 +1179,69 @@ async function render(focus=false){
     }
   }catch(e){m.innerHTML=`<h1 tabindex="-1">เกิดข้อผิดพลาด</h1>${errHTML(e.message)}<p><button class="btn" onclick="render()">ลองใหม่อีกครั้ง</button></p>`}
   if(focus){const h=m.querySelector('h1');if(h)h.focus({preventScroll:true})}
+}
+
+/* ---------- daily close-out (สรุปปิดยอดประจำวัน; totals in report-rules.js) ---------- */
+async function renderCloseout(m){
+  const day=/^\d{4}-\d{2}-\d{2}$/.test(view.p.date||'')?view.p.date:todaySQL();
+  m.innerHTML=`<div class="tablehead"><h1 tabindex="-1">ปิดยอดประจำวัน</h1>
+    <div class="cotools"><label class="codate">วันที่ <input type="date" id="codate" value="${esc(day)}"></label>
+    ${day!==todaySQL()?'<button type="button" class="btn" id="cotoday">วันนี้</button>':''}
+    <button type="button" class="btn primary" id="coprint" disabled>${ico('receipt')} พิมพ์สรุป</button></div></div>
+    <div id="cobody">${LOADING}</div>`;
+  $('#codate').addEventListener('change',e=>{const v=e.target.value;if(/^\d{4}-\d{2}-\d{2}$/.test(v)&&v!==day)go('closeout',{date:v})});
+  if($('#cotoday'))$('#cotoday').onclick=()=>go('closeout',{});
+  const from=day+' 00:00:00',to=day+' 23:59:59';
+  const [pays,vis]=await Promise.all([
+    api('api/payments?'+qs({paid_at_from:from,paid_at_to:to,sort:'paid_at',order:'asc',limit:1000})),
+    api('api/visits?'+qs({visit_date_from:from,visit_date_to:to,sort:'visit_date',order:'asc',limit:1000})),
+    loadRefs(['patients','medicines','charge_items'])]);
+  const ids=vis.rows.map(v=>v.id).join(',');
+  const [rx,vc,vp]=ids?await Promise.all([
+    api('api/prescriptions?'+qs({visit_id_in:ids,limit:1000})),api('api/visit_charges?'+qs({visit_id_in:ids,limit:1000})),
+    api('api/payments?'+qs({visit_id_in:ids,limit:1000}))]):[{rows:[]},{rows:[]},{rows:[]}];
+  if(!$('#cobody'))return; // left the page meanwhile
+  const s=ClinicReport.dailySummary({payments:pays.rows,visits:vis.rows,paidVisitIds:[...vp.rows,...pays.rows].map(p=>p.visit_id),
+    prescriptions:rx.rows,visit_charges:vc.rows,medicines:[...REF.medicines.values()],charge_items:[...REF.charge_items.values()],
+    patients:[...REF.patients.values()],outStatuses:ClinicStock.OUT_STATUSES});
+  $('#cobody').innerHTML=closeoutHTML(s,day,false);
+  m.querySelectorAll('[data-cobill]').forEach(b=>b.onclick=()=>go('bill',{vid:b.dataset.cobill}));
+  const pr=$('#coprint');pr.disabled=false;
+  pr.onclick=()=>printHTML(`<div class="coprint"><h2>${esc(SET.clinic_name||'คลินิก')}</h2>
+    <p class="cosub">สรุปปิดยอดประจำวันที่ ${thDate(day)} · พิมพ์เมื่อ ${thDate(todaySQL())} ${new Date().toTimeString().slice(0,5)} น.</p>${closeoutHTML(s,day,true)}</div>`);
+}
+// The summary, on screen (with buttons to bill the unpaid) or for print (one A4 page, no buttons).
+function closeoutHTML(s,day,print){
+  const I=s.income,P=s.patients,num=n=>Number(n).toLocaleString('th-TH');
+  const tile=(l,v,hl)=>`<div class="stat${hl?' hl':''}"><div class="l">${l}</div><div class="n">${v}</div></div>`;
+  const none=t=>`<p class="mute coempty">${t}</p>`;
+  const card=(title,body,wide)=>`<section class="card cocard${wide?' cowide':''}"><h2>${title}</h2>${body}</section>`;
+  const income=I.count?`<table class="data cotable"><thead><tr><th>วิธีชำระ</th><th class="num">ใบเสร็จ</th><th class="num">ยอดเงิน (บาท)</th></tr></thead><tbody>
+      ${I.byMethod.map(r=>`<tr><td>${esc(r.method)}</td><td class="num">${num(r.count)}</td><td class="num">${money(r.total)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td>ค่ายา</td><td></td><td class="num">${money(I.medicine)}</td></tr>
+      <tr><td>ค่าแพทย์ / ค่าบริการ</td><td></td><td class="num">${money(I.service)}</td></tr>
+      ${I.other?`<tr><td>ค่าใช้จ่ายอื่น</td><td></td><td class="num">${money(I.other)}</td></tr>`:''}
+      ${I.discount?`<tr><td>ส่วนลด</td><td></td><td class="num">−${money(I.discount)}</td></tr>`:''}
+      <tr class="cototal"><td>รวมรับสุทธิ</td><td class="num">${num(I.count)}</td><td class="num">${money(I.grand)}</td></tr></tfoot></table>`
+    :none('ยังไม่มีการรับเงินในวันนี้');
+  const who=u=>`${esc(u.patient.full_name||'ผู้ป่วย #'+u.visit.patient_id)}`;
+  const unpaid=P.unpaid.length&&print?`<ol class="counpaid">${P.unpaid.map(u=>`<li><span class="q">${esc(u.visit.queue_no??'-')}</span> ${esc(u.patient.hn||'-')} ${who(u)} <span class="st">${esc(u.visit.status||'-')}</span></li>`).join('')}</ol>`
+    :P.unpaid.length?`<table class="data cotable"><thead><tr><th class="num">คิว</th><th>HN</th><th>ชื่อ-นามสกุล</th><th>สถานะ</th>${print?'':'<th></th>'}</tr></thead><tbody>
+      ${P.unpaid.map(u=>`<tr><td class="num">${esc(u.visit.queue_no??'-')}</td><td>${esc(u.patient.hn||'-')}</td><td>${esc(u.patient.full_name||'ผู้ป่วย #'+u.visit.patient_id)}</td><td>${print?esc(u.visit.status||'-'):badge(u.visit.status)}</td>
+      ${print?'':`<td class="acts"><button type="button" class="btn small primary" data-cobill="${esc(u.visit.id)}">คิดเงิน</button></td>`}</tr>`).join('')}</tbody></table>`
+    :none(P.visits?'ชำระเงินครบทุกราย ✓':'ไม่มีผู้ป่วยในวันนี้');
+  const drugs=s.drugs.length?`<table class="data cotable"><thead><tr><th>ยา</th><th class="num">จำนวน</th><th>หน่วย</th><th class="num">มูลค่า (บาท)</th></tr></thead><tbody>
+      ${s.drugs.map(d=>`<tr><td>${esc(d.name)}${d.strength?' '+esc(d.strength):''}</td><td class="num">${num(d.qty)}</td><td>${esc(d.unit)}</td><td class="num">${money(d.value)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr class="cototal"><td>รวม ${num(s.drugs.length)} รายการ</td><td></td><td></td><td class="num">${money(s.drugs.reduce((a,d)=>a+d.value,0))}</td></tr></tfoot></table>`
+    :none('ยังไม่มียาที่จ่ายออกในวันนี้');
+  const charges=s.charges.length?`<table class="data cotable"><thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">รวม (บาท)</th></tr></thead><tbody>
+      ${s.charges.map(c=>`<tr><td>${esc(c.name)}</td><td class="num">${num(c.qty)}${c.unit?' '+esc(c.unit):''}</td><td class="num">${money(c.total)}</td></tr>`).join('')}</tbody></table>`
+    :none('ไม่มีค่าบริการอื่นในวันนี้');
+  return `<div class="stats costats">${tile('รับเงินรวม (บาท)',money(I.grand),1)}${tile('ใบเสร็จ',num(I.count))}${tile('ผู้ป่วยที่มาตรวจ',num(P.people)+(P.visits!==P.people?` <small>(${num(P.visits)} ครั้ง)</small>`:''))}${tile('ยังไม่ชำระเงิน',num(P.unpaid.length),P.unpaid.length>0)}</div>
+    <div class="cogrid">${card('รายรับแยกตามวิธีชำระ',income)}${card('ค่าบริการอื่น',charges)}
+    ${card('ผู้ป่วยวันนี้',(P.byStatus.length?`<p class="costatus">${P.byStatus.map(x=>print?`<span>${esc(x.status)} <b>${num(x.count)}</b></span>`:`<span>${badge(x.status)} ${num(x.count)}</span>`).join(print?' · ':'')}</p>`:'')+(P.unpaid.length?`<h3 class="cosub3">ยังไม่ชำระเงิน ${num(P.unpaid.length)} ราย</h3>`:'')+unpaid,1)}
+    ${card('ยาที่จ่ายออก',drugs,1)}</div>
+    ${print?'':`<p class="hint">รายรับนับจากใบเสร็จที่ออกในวันนี้ (รวมการตรวจของวันก่อนที่มาชำระวันนี้) · ยาที่จ่ายออกนับจากการตรวจวันนี้ที่จ่ายยาแล้ว มูลค่าคิดตามราคาขายต่อหน่วย</p>`}`;
 }
 
 /* ---------- home ---------- */
@@ -1886,7 +1974,7 @@ function visitFormHTML(vals,withRx){
   <div class="vcol vright">
     <fieldset class="vsec vsec1"><legend>1. ซักประวัติ / บันทึกการพยาบาล <button type="button" class="btn small vprevbtn" id="vprev" hidden></button><span id="vprevmsg" class="sr-only" role="status"></span><span id="vautomsg" class="vautomsg" role="status"></span></legend><div class="vgrid">${keep}${fs('s1')}${appt}</div></fieldset>
     ${withRx?'':sec2}
-  </div>${withRx?`<div class="vcol vrxcol">${sec2}<fieldset class="vsec vsec3"><legend>3. รายการยาและค่าบริการ</legend><div id="vrx">${LOADING}</div><p id="vrxmsg" class="vrxmsg idle" role="status">เพิ่ม แก้จำนวน หรือลบ จะบันทึกทันที</p></fieldset></div>`:''}`;
+  </div>${withRx?`<div class="vcol vrxcol">${sec2}<fieldset class="vsec vsec3"><legend>3. รายการยาและค่าบริการ</legend><div id="vrx">${LOADING}</div><p id="vrxauto" class="vrxauto" role="status" hidden></p><p id="vrxmsg" class="vrxmsg idle" role="status">เพิ่ม แก้จำนวน หรือลบ จะบันทึกทันที</p></fieldset></div>`:''}`;
 }
 // Appointment: "อีก 2 สัปดาห์" from the visit day gives the date; a picked date gives back the count.
 const TH_DAY=['วันอาทิตย์','วันจันทร์','วันอังคาร','วันพุธ','วันพฤหัสบดี','วันศุกร์','วันเสาร์'];
@@ -1995,6 +2083,13 @@ function wireVisitRx(form,row){
   // the idle hint keeps its place until the first change
   const med=id=>REF.medicines.get(Number(id))||{};
   const item=id=>REF.charge_items.get(Number(id))||{};
+  const autoNote=()=>{
+    const el=$('#vrxauto');if(!el)return;
+    const now={};ClinicCharges.TEXT_FIELDS.forEach(k=>{if(E[k])now[k]=E[k].value});
+    const add=locked?[]:ClinicCharges.autoCharges([...REF.charge_items.values()],row,now,vc.map(r=>r.charge_item_id));
+    el.hidden=!add.length;
+    el.innerHTML=add.length?`${ico('calc')}<span>บันทึกแล้วจะเพิ่ม ${add.map(a=>`<b>${esc(a.item.item_name)}</b> ${money(a.item.price)} บาท <span class="why">(${a.why==='ทุกการตรวจ'?'ทุกการตรวจ':'มีคำว่า “'+esc(a.why)+'”'})</span>`).join(', ')}</span>`:'';
+  };
   const load=async()=>{
     try{
       const [a,b,p,ds]=await Promise.all([api('api/prescriptions?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),api('api/visit_charges?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),api('api/payments?'+qs({visit_id:vid,limit:1})),
@@ -2051,7 +2146,7 @@ function wireVisitRx(form,row){
     ${addRow}
     <div class="rxsum"><span>ค่ายา <b>${money(dt)}</b></span>${et?`<span>บริการอื่น <b>${money(et)}</b></span>`:''}<span>ค่าแพทย์ <b>${E.service_fee.value.trim()===''?'<span class="mute">ยังไม่กรอก</span>':money(fee)}</b></span>
       <span class="rxtot">รวม <b>${money(dt+et+fee)}</b> บาท</span></div>`;
-    paintSets();
+    paintSets();autoNote();
     if(locked)return;
     box.querySelectorAll('.rxq').forEach(i=>{
       i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}};
@@ -2159,6 +2254,9 @@ function wireVisitRx(form,row){
   };
   let dxT=0;
   if(E.diagnosis)E.diagnosis.addEventListener('input',()=>{clearTimeout(dxT);dxT=setTimeout(paintSets,250)});
+  // charges this visit will call for when saved (charge-rules.js; the server adds them)
+  let autoT=null;
+  ClinicCharges.TEXT_FIELDS.forEach(k=>E[k]&&E[k].addEventListener('input',()=>{clearTimeout(autoT);autoT=setTimeout(autoNote,300)}));
   // Type to search: every word typed must appear in the name (Thai or English, any case).
   // ↑/↓ move, Enter picks (then the quantity box), Esc closes the list without closing the form.
   const wirePicker=()=>{
@@ -2469,6 +2567,7 @@ $('#fform').addEventListener('submit',async e=>{
     if(t==='patients'&&!row&&saved.hn&&autoHn&&saved.hn!==autoHn)toast('ได้เลข HN '+saved.hn);
     $('#fdlg').close();formCtx=null;if(t==='visits')SGDATA=null;
     toast(row?'แก้ไขข้อมูลเรียบร้อยแล้ว':'บันทึกข้อมูลใหม่เรียบร้อยแล้ว');
+    if(t==='visits'&&saved&&(saved.auto_added||[]).length)toast('เพิ่มค่าบริการอัตโนมัติ: '+saved.auto_added.join(', ')+' — ดูหรือเอาออกได้ที่หน้าคิดเงิน');
     if(after)after(saved);
   }catch(err){$('#falert').innerHTML=errHTML(err.message);toast(err.message,'err');btn.disabled=false;btn.textContent='บันทึก';$('#falert').scrollIntoView({block:'nearest'})}
 });

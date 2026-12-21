@@ -25,6 +25,12 @@
     for (const name of window.ClinicSampleData.TABLE_ORDER) {
       if (!Array.isArray(db[name])) { db[name] = name === 'visit_charges' ? [] : fresh[name]; added = true; }
     }
+    // charge items saved before they could add themselves: take the sample's words for the same item
+    (db.charge_items || []).forEach(c => {
+      if ('auto_words' in c) return;
+      const f = (fresh.charge_items || []).find(x => x.id === c.id && x.item_name === c.item_name);
+      c.auto_words = f ? f.auto_words : ''; c.auto_all = false; added = true;
+    });
     // visits saved before queue numbers existed: number them by arrival time within the day, as the server does
     if ((db.visits || []).some(v => v.queue_no == null)) {
       const top = {};
@@ -180,6 +186,17 @@
       if (before && after && LOCK.every(c => !(c in after) || same(before[c], after[c]))) return false;
       return (table === 'visits' ? [before && before.id] : [before && before.visit_id, after && after.visit_id]).some(paid);
     };
+    // Same rule as the server (charge-rules.js): charge items a visit now calls for add themselves,
+    // never to a paid visit. Returns the names added.
+    const autoAdd = (vid, before, after) => {
+      if (!window.ClinicCharges || paid(vid)) return [];
+      const vc = data.visit_charges = data.visit_charges || [];
+      const have = vc.filter(r => Number(r.visit_id) === Number(vid)).map(r => r.charge_item_id);
+      return window.ClinicCharges.autoCharges(data.charge_items || [], before, after, have).map(({ item }) => {
+        vc.push({ id: vc.reduce((m, r) => Math.max(m, r.id), 0) + 1, visit_id: Number(vid), charge_item_id: item.id, quantity: 1, unit_price: Number(item.price) || 0 });
+        return item.item_name;
+      });
+    };
     // Same rules as the server for drug sets: checked drugs kept as JSON, one set per name.
     if (table === 'drug_sets' && body && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
       body = Object.assign({}, body);
@@ -212,8 +229,9 @@
       const row = Object.assign({}, body || {}, { id: rows.reduce((m, r) => Math.max(m, r.id), 0) + 1 });
       rows.push(row);
       if (table === 'prescriptions') syncStock(row.visit_id);
+      const added = table === 'visits' ? autoAdd(row.id, null, row) : [];
       save();
-      return json(201, row);
+      return json(201, added.length ? Object.assign({}, row, { auto_added: added }) : row);
     }
     if (method === 'PUT' || method === 'PATCH') {
       if (idx < 0) return json(404, { error: 'ไม่พบข้อมูล' });
@@ -226,8 +244,9 @@
         if (['medicine_id', 'visit_id'].some(c => !same(before[c], rows[idx][c])) && Number(before.stock_out)) { putBack(before); rows[idx].stock_out = 0; }
         syncStock(rows[idx].visit_id);
       } else if (table === 'visits' && body && 'status' in body) syncStock(id);
+      const added = table === 'visits' ? autoAdd(id, before, body || {}) : [];
       save();
-      return json(200, rows[idx]);
+      return json(200, added.length ? Object.assign({}, rows[idx], { auto_added: added }) : rows[idx]);
     }
     if (method === 'DELETE') {
       if (idx < 0) return json(404, { error: 'ไม่พบข้อมูล' });

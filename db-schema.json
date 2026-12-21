@@ -389,6 +389,16 @@
           "name": "active",
           "label": "เปิดใช้งาน",
           "type": "boolean"
+        },
+        {
+          "name": "auto_all",
+          "label": "เพิ่มให้ทุกการตรวจ",
+          "type": "boolean"
+        },
+        {
+          "name": "auto_words",
+          "label": "เพิ่มเมื่อบันทึกการตรวจมีคำว่า",
+          "type": "text"
         }
       ]
     },
