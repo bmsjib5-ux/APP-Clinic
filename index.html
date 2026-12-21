@@ -1069,7 +1069,7 @@ function toast(msg,type='ok'){
 }
 
 /* ---------- navigation ---------- */
-const NAV_MAIN=[['home','home','หน้าหลัก'],['search','search','ค้นเวชระเบียน'],['sticker','label','พิมพ์ฉลากยา'],['bill','cash','คิดเงิน'],['t:appointments','calendar','ทะเบียนนัด']];
+const NAV_MAIN=[['home','home','หน้าหลัก'],['search','search','ค้นเวชระเบียน'],['sticker','label','จ่ายยา'],['bill','cash','คิดเงิน'],['t:appointments','calendar','ทะเบียนนัด']];
 function buildNav(){
   const li=(key,ic,txt,cls='')=>`<li><button type="button" class="navbtn ${cls}" data-nav="${key}">${ico(ic,'ic')}<span>${txt}</span></button></li>`;
   $('#nav').innerHTML=`<div class="navgroup"><div class="navlabel">งานหลัก</div><ul>${NAV_MAIN.map(n=>li(n[0],n[1],n[2],'main')).join('')}</ul></div>
@@ -1264,7 +1264,7 @@ async function renderPatient(m,id){
 const pickStatus={sticker:ST_RX,bill:'รอชำระเงิน'},pickOff={sticker:0,bill:0};
 const PICK_CHIPS={sticker:[...STATUSES,'ทั้งหมด'],bill:['รอชำระเงิน',...STATUSES,'ทั้งหมด']}; // รอชำระเงิน = drugs handed over or not
 async function renderPicker(m,mode){
-  const title=mode==='sticker'?'พิมพ์ฉลากยา':'คิดเงิน';
+  const title=mode==='sticker'?'จ่ายยา':'คิดเงิน';
   const st=pickStatus[mode];
   m.innerHTML=`<div class="pagetop"><div class="tablehead"><h1 tabindex="-1">${title}</h1>${rangeHTML('pick:'+mode)}</div>
   <p class="steps">ขั้นที่ 1: เลือกผู้ป่วยที่ต้องการ${mode==='sticker'?'จ่ายยา':'คิดเงิน'}</p>
