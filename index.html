@@ -24,6 +24,17 @@ h2{font-size:1.2rem;font-weight:700;color:var(--ink);margin:1.6rem 0 .7rem}
 .drange .rl{font-weight:600;color:var(--mute);font-size:.9rem}
 .drange select,.drange input{font:inherit;font-size:.92rem;padding:.3rem .55rem;border:1px solid var(--line-strong);border-radius:var(--radius);min-height:2.5rem;background:#fff;color:var(--ink)}
 .drange input{width:10.2rem}
+/* searchable dropdowns: a text box over the hidden real <select> */
+.ssel{position:relative;display:inline-flex;width:100%;min-width:0;vertical-align:middle}
+.ssel .sseltext{flex:1 1 auto;width:100%;min-width:0;padding-right:2rem!important;cursor:text;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23486581' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .7rem center;background-size:.75rem}
+.ssel .sseltext:not(:focus){text-overflow:ellipsis}
+.ssel .sseltext[aria-invalid]{border-color:var(--bad);background-color:#fff8f7}
+.ssel .sselreal{position:absolute;left:0;bottom:0;width:1px!important;height:1px!important;min-height:0!important;opacity:0;pointer-events:none;border:0!important;padding:0!important}
+.ssellist{z-index:1000}
+.rxtools .ssel{flex:1 1 7rem;max-width:16rem}
+.rxtools .ssel .sseltext{min-height:2.1rem;padding:.15rem .35rem;border:1px solid var(--line-strong);border-radius:var(--radius);font:inherit;font-size:.9rem}
+.toolbar .ssel{width:auto;max-width:15rem}
+.toolbar .ssel .sseltext,.tsearch .ssel .sseltext{font:inherit;font-size:1rem;padding:.5rem .8rem;border:1px solid var(--line-strong);border-radius:var(--radius);min-height:3rem}
 .bedate{display:inline-flex;align-items:stretch;gap:.3rem;position:relative;width:100%;min-width:0}
 .bedate.bedt{container-type:inline-size} /* datetime boxes are full width in forms; never on the shrink-to-fit range bar */
 .bedate .betext{flex:1 1 7em;min-width:6em;padding-left:.5rem!important;padding-right:.4rem!important}
@@ -170,7 +181,7 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
 .rxsuggest .btn.small{min-height:2rem;padding:.1rem .55rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .setdlg{width:min(64rem,96vw)}.setdlg .dlg-foot .grow{flex:1}
 .setrow{display:grid;grid-template-columns:1fr 1.5fr 7rem;gap:.2rem .8rem}
-.settable select,.settable input{width:100%;min-height:2.2rem;padding:.15rem .35rem}.settable td:nth-child(4){width:5.5rem}.settable td:nth-child(3){width:8.5rem}
+.settable select,.settable input{width:100%;min-height:2.4rem;padding:.2rem .45rem;font:inherit;font-size:.95rem;border:1px solid var(--line-strong);border-radius:var(--radius);background-color:#fff}.settable td:nth-child(4){width:5.5rem}.settable td:nth-child(3){width:8.5rem}
 .setadd{margin:.5rem 0 0}.setlist td{vertical-align:top}
 @media (max-width:760px){.setrow{grid-template-columns:1fr}}
 .bkhead{display:flex;gap:1rem;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:.6rem}.bkhead>div{flex:1 1 24rem}
@@ -1703,7 +1714,7 @@ function renderTableView(m,t){
   <div class="toolbar">
     <form id="tf" class="tsearch" role="search"><label for="tq" class="sr-only">ค้นหา${M.title||M.name}</label>
       <input id="tq" type="search" placeholder="พิมพ์คำค้นหา..." value="${esc(st.q)}"><button class="btn primary" type="submit">ค้นหา</button></form>
-    <label class="sortsel">เรียงตาม<select id="ts">${[{k:'id',l:'ลำดับที่บันทึก'},...cols].map(c=>`<option value="${c.k}" ${c.k===st.sort?'selected':''}>${esc(c.l)}</option>`).join('')}</select></label>
+    <label class="sortsel">เรียงตาม<select id="ts" data-plain>${[{k:'id',l:'ลำดับที่บันทึก'},...cols].map(c=>`<option value="${c.k}" ${c.k===st.sort?'selected':''}>${esc(c.l)}</option>`).join('')}</select></label>
     <button type="button" class="btn" id="to">${st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย'}</button>
     <button type="button" class="btn success" id="tadd">+ ${M.add}</button>
   </div><div id="tl" class="fit" aria-live="polite"></div>`;
@@ -1844,7 +1855,7 @@ function fieldHTML(f,v){
   switch(f.t){
     case 'longtext':inp=`<textarea id="${id}" name="${f.k}"${ra} ${db} rows="2">${esc(v??'')}</textarea>`;break;
     case 'select':inp=`<select id="${id}" name="${f.k}"${ra} ${db}><option value="">— เลือก${esc(f.l)} —</option>${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;break;
-    case 'ref':inp=`<select id="${id}" name="${f.k}"${ra} ${db}><option value="">— เลือก${esc(f.l)} —</option>${[...REF[f.ref].values()].filter(r=>r.active!==false||Number(v)===Number(r.id)).map(r=>`<option value="${r.id}" ${Number(v)===Number(r.id)?'selected':''}>${esc(refText(f.ref,r.id))}</option>`).join('')}</select>`;break;
+    case 'ref':inp=`<select id="${id}" name="${f.k}" data-search${ra} ${db}><option value="">— เลือก${esc(f.l)} —</option>${[...REF[f.ref].values()].filter(r=>r.active!==false||Number(v)===Number(r.id)).map(r=>`<option value="${r.id}" ${Number(v)===Number(r.id)?'selected':''}>${esc(refText(f.ref,r.id))}</option>`).join('')}</select>`;break;
     case 'time':inp=`<input id="${id}" name="${f.k}" type="time" value="${esc(v?String(v).slice(0,5):'')}"${ra} ${db}>`;break;
     case 'date':inp=`<input id="${id}" name="${f.k}" type="date" value="${esc(v?String(v).slice(0,10):'')}"${ra} ${db}>`;break;
     case 'datetime':inp=`<input id="${id}" name="${f.k}" type="datetime-local" step="60" value="${esc(v?String(v).replace(' ','T').slice(0,16):'')}"${ra} ${db}>`;break;
@@ -2100,7 +2111,7 @@ function wireVisitRx(form,row){
     const sug=locked?[]:hit.filter(s=>setItems(s).some(i=>!pr.some(r=>Number(r.medicine_id)===Number(i.medicine_id)))).slice(0,3);
     const short=locked?[]:shortOf();
     bar.innerHTML=`<div class="rxtools">${locked?'':`<label class="rxdays">จำนวนวัน <input id="rxdays" type="number" min="1" max="365" step="1" inputmode="numeric" value="${esc(days)}" title="จำนวนยา = ครั้งละ × วันละ × จำนวนวัน (ยาที่วิธีใช้บอกได้)"> วัน</label>
-      `}${sets.length||pr.length?`<select id="rxset" aria-label="ชุดยา: ใช้ชุดยา หรือบันทึกยาในรายการนี้เป็นชุดยา"><option value="">ชุดยา…</option>
+      `}${sets.length||pr.length?`<select id="rxset" data-search aria-label="ชุดยา: ใช้ชุดยา หรือบันทึกยาในรายการนี้เป็นชุดยา"><option value="">ชุดยา…</option>
         ${locked?'':`${hit.length?`<optgroup label="ใช้ชุดยา — ตรงกับการวินิจฉัย">${hit.map(opt).join('')}</optgroup>`:''}${rest.length?`<optgroup label="${hit.length?'ใช้ชุดยาอื่น':'ใช้ชุดยา'}">${rest.map(opt).join('')}</optgroup>`:''}`}
         ${pr.length?'<optgroup label="สร้างชุดยา"><option value="save">บันทึกยาในรายการนี้เป็นชุดยา…</option></optgroup>':''}</select>`:''}</div>
       ${sug.length?`<p class="rxsuggest" title="ชุดยาที่ตรงกับการวินิจฉัย">${ico('pill')} แนะนำ ${sug.map(s=>`<button type="button" class="btn small primary" data-useset="${esc(s.id)}" title="ใช้ชุดยา ${esc(s.set_name)}: ${esc(setItems(s).map(i=>med(i.medicine_id).drug_name||'').join(', '))}">ใช้ชุด ${esc(s.set_name)}</button>`).join('')}</p>`:''}
@@ -2898,7 +2909,7 @@ async function openSetEditor(set,pre,after){
   if(!dl){document.body.insertAdjacentHTML('beforeend','<dialog id="sdlg" class="setdlg" aria-labelledby="sdlgTitle"></dialog>');dl=$('#sdlg')}
   const medOpts=sel=>'<option value="">เลือกยา…</option>'+meds.map(x=>`<option value="${esc(x.id)}"${Number(sel)===Number(x.id)?' selected':''}>${esc(x.drug_name)}${x.strength?' '+esc(x.strength):''} (${esc(x.unit||'')})</option>`).join('');
   const mealOpts=sel=>'<option value="">-</option>'+ClinicRx.MEALS.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
-  const rowHTML=it=>`<tr><td><select class="s-med" aria-label="ยา">${medOpts(it.medicine_id)}</select></td>
+  const rowHTML=it=>`<tr><td><select class="s-med" aria-label="ยา" data-search>${medOpts(it.medicine_id)}</select></td>
     <td><input class="s-use" type="text" value="${esc(it.usage_instruction||'')}" aria-label="วิธีใช้"></td>
     <td><select class="s-meal" aria-label="เวลาทาน">${mealOpts(it.meal_timing)}</select></td>
     <td class="num"><input class="s-qty" type="number" min="1" step="1" inputmode="numeric" value="${esc(it.quantity||'')}" aria-label="จำนวน"></td>
@@ -3202,6 +3213,89 @@ const enhanceDates=root=>root.querySelectorAll?.('input[type=date]:not([data-be]
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches('input[type=date],input[type=datetime-local]'))enhanceDate(n);else enhanceDates(n)}})
   .observe(document.body,{childList:true,subtree:true});
 enhanceDates(document.body);
+
+// Dropdowns with a long list (patients, drugs, charge items, drug sets... any of 8+ choices, or marked
+// data-search) take typing: a text box filters the choices as you type, ↑ ↓ Enter picks, Esc closes the
+// list. The real <select> stays in the page, hidden, holding the value every other part of the app reads
+// and writes, and fires its usual change event when a choice is picked.
+const SELECT_VALUE=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+const SELECT_INDEX=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex');
+let sselN=0;
+const sselNorm=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
+function enhanceSelect(sel){
+  if(sel.dataset.ss||sel.multiple||'plain' in sel.dataset)return;
+  if(!('search' in sel.dataset)&&sel.options.length<8)return;
+  sel.dataset.ss='1';const n=++sselN;
+  const wrap=document.createElement('span');wrap.className='ssel';sel.before(wrap);
+  const box=document.createElement('input');
+  Object.assign(box,{type:'text',autocomplete:'off',spellcheck:false,className:'sseltext'}); // not the select's classes: code finds the select by them
+  box.setAttribute('role','combobox');box.setAttribute('aria-autocomplete','list');box.setAttribute('aria-expanded','false');
+  const list=document.createElement('ul');list.className='picklist ssellist';list.id='ssel'+n;list.setAttribute('role','listbox');list.hidden=true;
+  box.setAttribute('aria-controls',list.id);
+  const lab=sel.getAttribute('aria-label')||[...sel.labels].map(l=>l.textContent.trim()).join(' ');
+  if(sel.id){box.id=sel.id+'_ss';[...sel.labels].forEach(l=>l.htmlFor=box.id)}
+  if(lab)box.setAttribute('aria-label',lab+' (พิมพ์เพื่อค้นหา)');
+  for(const a of ['aria-describedby','aria-required','title'])if(sel.hasAttribute(a))box.setAttribute(a,sel.getAttribute(a));
+  wrap.append(box,list,sel);
+  sel.classList.add('sselreal');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+  const cur=()=>sel.options[SELECT_INDEX.get.call(sel)]||null;
+  const blank=()=>[...sel.options].find(o=>o.value==='');
+  const show=()=>{const o=cur();box.value=o&&o.value!==''?o.text.trim():'';box.placeholder=(blank()?.text||'').trim()||'พิมพ์เพื่อค้นหา'};
+  Object.defineProperty(sel,'value',{configurable:true,get(){return SELECT_VALUE.get.call(sel)},set(v){SELECT_VALUE.set.call(sel,v);show()}});
+  Object.defineProperty(sel,'selectedIndex',{configurable:true,get(){return SELECT_INDEX.get.call(sel)},set(v){SELECT_INDEX.set.call(sel,v);show()}});
+  sel.focus=o=>box.focus(o); // "fix this field" focuses the box people see
+  let items=[],on=-1,typed=false;
+  const pick=o=>{
+    close();if(!o||o.disabled)return show();
+    if(o.value!==SELECT_VALUE.get.call(sel)){SELECT_VALUE.set.call(sel,o.value);sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}
+    show();
+  };
+  const mark=i=>{on=i;[...list.querySelectorAll('li[role=option]')].forEach((li,k)=>{li.classList.toggle('on',k===i);li.setAttribute('aria-selected',k===i)});
+    const li=list.querySelectorAll('li[role=option]')[i];if(li){box.setAttribute('aria-activedescendant',li.id);li.scrollIntoView({block:'nearest'})}else box.removeAttribute('aria-activedescendant')};
+  const paint=()=>{
+    const words=typed?sselNorm(box.value).split(' ').filter(Boolean):[];
+    const hit=o=>{const t=sselNorm(o.text);return words.every(w=>t.includes(w))};
+    let html='',k=0;items=[];
+    const add=o=>{if(o.value===''&&typed)return;if(!hit(o)||items.length>=300)return;items.push(o);
+      html+=`<li role="option" id="${list.id}_${k}" data-k="${k++}" class="${o.disabled?'off':''}" aria-selected="false"><b>${esc(o.text.trim())}</b></li>`};
+    for(const c of sel.children){
+      if(c.tagName==='OPTGROUP'){const before=items.length;const at=html.length;[...c.children].forEach(add);
+        if(items.length>before)html=html.slice(0,at)+`<li class="pickg" role="presentation">${esc(c.label)}</li>`+html.slice(at)}
+      else add(c);
+    }
+    list.innerHTML=html||'<li class="pickg none" role="presentation">ไม่พบรายการที่ค้นหา</li>';
+    const r=box.getBoundingClientRect(),room=window.innerHeight-r.bottom-8,up=room<180&&r.top>room;
+    Object.assign(list.style,{left:r.left+'px',width:Math.max(r.width,220)+'px',top:up?'':(r.bottom+2)+'px',bottom:up?(window.innerHeight-r.top+2)+'px':'',maxHeight:Math.max(140,Math.min(360,up?r.top-8:room))+'px'});
+    list.hidden=false;box.setAttribute('aria-expanded','true');
+    const i=typed?items.findIndex(o=>!o.disabled):items.indexOf(cur());mark(i);
+  };
+  const close=()=>{list.hidden=true;box.setAttribute('aria-expanded','false');box.removeAttribute('aria-activedescendant');typed=false};
+  box.addEventListener('focus',()=>{if(box.readOnly)return;box.select();typed=false;paint()});
+  box.addEventListener('click',()=>{if(list.hidden&&!box.readOnly){box.select();typed=false;paint()}});
+  box.addEventListener('input',()=>{typed=true;paint()});
+  box.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(list.hidden)return paint();
+      const d=e.key==='ArrowDown'?1:-1;let i=on;do{i+=d}while(items[i]&&items[i].disabled);if(items[i])mark(i)}
+    else if(e.key==='Enter'){e.preventDefault();if(!list.hidden&&items[on])pick(items[on])} // Enter never sends the form from here
+    else if(e.key==='Escape'&&!list.hidden){e.preventDefault();e.stopPropagation();close();show()}
+    else if(e.key==='Tab'&&!list.hidden){if(typed&&items[on])pick(items[on]);else{close();show()}}
+  });
+  list.addEventListener('mousedown',e=>{e.preventDefault();const li=e.target.closest('li[data-k]');if(li)pick(items[li.dataset.k])});
+  box.addEventListener('blur',()=>{if(list.hidden)return;
+    if(typed&&box.value.trim()===''&&blank())pick(blank()); // cleared: no choice
+    else{close();show()}});
+  sel.addEventListener('change',show);
+  list._close=()=>{if(list.hidden)return;const t=typed;close();if(!t)show()}; // keeps half-typed text
+  const sync=()=>{box.disabled=sel.disabled;box.toggleAttribute('aria-invalid',sel.getAttribute('aria-invalid')==='true');if(!list.hidden&&!box.matches(':focus'))close();show()};
+  new MutationObserver(sync).observe(sel,{attributes:true,attributeFilter:['disabled','aria-invalid'],childList:true,subtree:true});
+  sync();
+}
+const enhanceSelects=root=>root.querySelectorAll?.('select:not([data-ss])').forEach(enhanceSelect);
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches('select'))enhanceSelect(n);else enhanceSelects(n)}})
+  .observe(document.body,{childList:true,subtree:true});
+enhanceSelects(document.body);
+// the open list is placed under its box; when the page scrolls under it, the list closes (the box keeps the focus)
+window.addEventListener('scroll',e=>{if(!e.target.closest?.('.ssellist'))document.querySelectorAll('.ssellist:not([hidden])').forEach(l=>l._close())},true);
 
 /* ---------- font size + init ---------- */
 let fs=20;
