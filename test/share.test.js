@@ -138,3 +138,26 @@ test('the live link says when the result changed after sending', async () => {
     assert.ok(!JSON.stringify(pv.data).includes('ความลับ'));
   } finally { await call('PUT', `api/visits/${V}`, { diagnosis: 'ไข้หวัด' }); }
 });
+
+test('revoking with no internet fails loudly and keeps the link live until it works', async () => {
+  const sent = await call('POST', `api/visits/${V}/share`);
+  assert.equal(sent.status, 201);
+  const closed = require('http').createServer().listen(0);
+  const port = closed.address().port;
+  await new Promise(r => closed.close(r));
+  process.env.RESULTS_URL = `http://127.0.0.1:${port}/`;
+  try {
+    const r = await call('DELETE', `api/visits/${V}/share`);
+    assert.equal(r.status, 502);
+    assert.equal(r.data.error, 'ยกเลิกลิงก์ไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ต แล้วลองอีกครั้ง');
+    const again = await call('POST', `api/visits/${V}/share`);
+    assert.equal(again.status, 502, 'sending again cannot revoke the old link either');
+    delete process.env.RESULTS_URL;
+    assert.equal((await call('DELETE', `api/visits/${V}/share`)).status, 503);
+  } finally { process.env.RESULTS_URL = rsBase; }
+  assert.equal((await call('GET', `api/visits/${V}/share`)).data.url, sent.data.url, 'still live here');
+  assert.equal((await call('POST', `r/${tokenOf(sent.data.url)}/open`, { birth_date: '1987-05-20' }, rsBase)).status, 200, 'and still open there');
+  assert.equal((await call('DELETE', `api/visits/${V}/share`)).status, 200);
+  assert.equal((await call('POST', `r/${tokenOf(sent.data.url)}/open`, { birth_date: '1987-05-20' }, rsBase)).status, 410);
+  assert.equal((await call('GET', `api/visits/${V}/share`)).data, null);
+});

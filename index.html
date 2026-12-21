@@ -2229,9 +2229,12 @@ async function openShareDialog(visitId,onChange=()=>{}){
     $('#shok').onchange=e=>{$('#shgo').disabled=!e.target.checked};
     $('#shclose').onclick=()=>d.close();
     $('#shgo').onclick=async()=>{
-      const b=$('#shgo');b.disabled=true;b.textContent='กำลังส่ง…';
+      const b=$('#shgo');b.disabled=true;b.textContent='กำลังส่ง… (ครั้งแรกของวันอาจใช้เวลาถึง 1 นาที)';
       try{const r=await api(`api/visits/${visitId}/share`,{method:'POST'});live={...r,expired:false,changed:false};onChange(live);toast('สร้างลิงก์ผลตรวจแล้ว');draw()}
-      catch(e){$('#sherr').innerHTML=errHTML(e.message);b.disabled=false;b.innerHTML=`${ico('send')} ลองอีกครั้ง`}
+      catch(e){ // the old link may have been closed before the send failed: show what is live now
+        try{live=await api(`api/visits/${visitId}/share`)}catch(x){/* keep what we had */}
+        onChange(live);draw();$('#sherr').innerHTML=errHTML(e.message);
+      }
     };
     if(live){
       $('#shcopy').onclick=()=>navigator.clipboard.writeText(live.url).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>toast('คัดลอกไม่ได้ — เลือกข้อความแล้วกด Ctrl+C','err'));

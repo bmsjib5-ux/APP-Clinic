@@ -63,7 +63,7 @@ function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.
   app.post('/api/visits/:id/share', wrap(async (req, res) => res.status(201).json(await share.shareVisit(state.db, req.params.id, share.config()))));
   app.delete('/api/visits/:id/share', wrap(async (req, res) => {
     let cfg = {};
-    try { cfg = share.config(); } catch (e) { /* not set up: still mark the local link revoked */ }
+    try { cfg = share.config(); } catch (e) { /* not set up: revokeShare says so if there is a live link */ }
     res.json(await share.revokeShare(state.db, req.params.id, cfg));
   }));
   app.post('/api/visits/:id/scan', wrap(async (req, res) => res.json(await repo.scanBarcode(state.db, schema, req.params.id, req.body && req.body.barcode))));

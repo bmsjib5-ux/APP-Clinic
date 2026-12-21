@@ -5,7 +5,8 @@ const crypto = require('crypto');
 const { ApiError } = require('./repo');
 const { getSettings } = require('./settings');
 
-const TIMEOUT_MS = 10000;
+// Render's free plan sleeps when idle and takes up to ~50 s to wake: wait long enough for that.
+const TIMEOUT_MS = 70000;
 const OFFLINE = 'ส่งผลไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ต';
 const pad = n => String(n).padStart(2, '0');
 const nowLocal = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
@@ -86,16 +87,19 @@ async function liveRows(db, visitId) {
   return (await rowsOf(db, 'result_shares', 'visit_id', Number(visitId))).filter(r => !isTrue(r.revoked));
 }
 
-// Marks this visit's live links revoked here, and tells the service. A service failure is logged:
-// the link still expires on its own, and the local row says it was revoked.
+// Revokes this visit's live links on the service, and marks each one revoked here only once the
+// service has confirmed it. A link the service could not be told about stays live here, so staff
+// are never told a link is closed while a patient (or whoever got it) can still open it.
 async function revokeShare(db, visitId, { url, key, fetch: fetchFn = globalThis.fetch } = {}) {
   const rows = await liveRows(db, visitId);
+  if (rows.length && !(url && key)) config(); // throws 503 with the setup message
   for (const r of rows) {
-    await db.query(`UPDATE ${db.quote('result_shares')} SET ${db.quote('revoked')} = ? WHERE ${db.quote('id')} = ?`, [true, r.id]);
-    if (url && key) {
-      const out = await callService(fetchFn, 'DELETE', `${url}/v1/shares/${encodeURIComponent(r.token)}`, key);
-      if (out.status !== 200 && out.status !== 404) console.error(`ยกเลิกลิงก์ผลตรวจที่บริการส่งผลไม่สำเร็จ (visit ${visitId}):`, out.error ? out.error.message : out.status);
+    const out = await callService(fetchFn, 'DELETE', `${url}/v1/shares/${encodeURIComponent(r.token)}`, key);
+    if (out.status !== 200 && out.status !== 404) {
+      console.error(`ยกเลิกลิงก์ผลตรวจที่บริการส่งผลไม่สำเร็จ (visit ${visitId}):`, out.error ? out.error.message : out.status);
+      throw new ApiError(502, 'ยกเลิกลิงก์ไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ต แล้วลองอีกครั้ง', 'RESULTS_UNAVAILABLE');
     }
+    await db.query(`UPDATE ${db.quote('result_shares')} SET ${db.quote('revoked')} = ? WHERE ${db.quote('id')} = ?`, [true, r.id]);
   }
   return { ok: true, revoked: rows.length };
 }
@@ -109,13 +113,15 @@ async function shareVisit(db, visitId, { url, key, fetch: fetchFn = globalThis.f
   if (!birth) throw new ApiError(422, 'กรุณากรอกวันเกิดผู้ป่วยก่อนส่งผล', 'NO_BIRTH');
   const payload = await buildPayload(db, v.id);
 
+  // one live link per visit: close the old one first (needs the service too; nothing changes if it can't)
+  try { await revokeShare(db, v.id, { url, key, fetch: fetchFn }); }
+  catch (e) { if (e.status === 502) throw new ApiError(502, OFFLINE, 'RESULTS_UNAVAILABLE'); throw e; }
   const out = await callService(fetchFn, 'POST', `${url}/v1/shares`, key, { payload, birth_date: birth.slice(0, 10), expires_days: 7 });
   if (out.status !== 201 || !out.data || !out.data.token) {
     if (out.status) console.error('บริการส่งผลตอบกลับ', out.status, out.data && out.data.error);
     throw new ApiError(502, out.status === 401 ? 'ส่งผลไม่สำเร็จ — RESULTS_KEY ไม่ตรงกับบริการส่งผล' : OFFLINE, 'RESULTS_UNAVAILABLE');
   }
-  // the new link is live: retire the old one, then keep a record of this one
-  await revokeShare(db, v.id, { url, key, fetch: fetchFn });
+  // keep a record of the new link
   const sent_at = nowLocal();
   const q = db.quote;
   await db.query(`INSERT INTO ${q('result_shares')} (${['visit_id', 'token', 'url', 'expires_at', 'sent_at', 'payload_hash', 'revoked'].map(q).join(', ')}) VALUES (?, ?, ?, ?, ?, ?, ?)`,
