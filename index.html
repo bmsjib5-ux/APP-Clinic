@@ -277,6 +277,7 @@ ul.files li.fadd{width:auto;justify-content:center}
 .scanbar label{font-weight:800;color:var(--pri-d);display:flex;align-items:center;gap:.3rem}
 .scanbar input{font:inherit;font-size:1.05rem;min-height:2.6rem;padding:.3rem .7rem;border:2px solid var(--pri);border-radius:var(--radius);width:min(22rem,100%)}
 .scanbar input:disabled{opacity:.6}
+.scanst{font-weight:700;color:var(--pri-d)}
 .tablehead h1{border:0;margin:0;padding:0}
 .tablehead+.steps{margin:-.3rem 0 .7rem}
 .tsearch input,.toolbar select{font:inherit;font-size:1rem;padding:.5rem .8rem;border:1px solid var(--line-strong);border-radius:var(--radius);min-height:3rem}
@@ -1302,7 +1303,7 @@ async function renderSticker(m,vid){
   <p class="steps">ขั้นที่ 2: ตรวจรายการยา เลือกรายการที่จะพิมพ์ แล้วกด “พิมพ์ฉลาก”</p>
   ${v.status===ST_PAID?'':`<form class="scanbar" id="scanf" autocomplete="off"><label for="scan">${ico('scan')} สแกนยา</label>
     <input id="scan" name="scan" inputmode="none" autocomplete="off" spellcheck="false" placeholder="ยิงบาร์โค้ดที่กล่องหรือถุงยา" aria-describedby="scanh">
-    <span id="scanh" class="pmeta">สแกนแล้วระบบเพิ่มยา คิดเงิน และพิมพ์ฉลากให้ทันที · สแกนยาเดิมซ้ำ = เพิ่มจำนวน</span></form>`}
+    <span id="scanh" class="pmeta">สแกนแล้วระบบเพิ่มยา คิดเงิน และพิมพ์ฉลากให้ทันที · สแกนยาเดิมซ้ำ = เพิ่มจำนวน</span><span id="scanst" class="scanst" role="status"></span></form>`}
   <div class="twocol"><div class="colmain">${patientBanner(p,v,true)}
   ${rows.length?`<ul class="rxlist fitcol">${rows.map(r=>{const md=REF.medicines.get(Number(r.medicine_id))||{};return `<li class="rx">
     <input type="checkbox" id="ck${r.id}" data-ck="${r.id}" ${r.sticker_printed?'':'checked'} aria-label="เลือกพิมพ์ฉลาก ${esc(md.drug_name||'')}">
@@ -1326,24 +1327,13 @@ async function renderSticker(m,vid){
   const sf=$('#scanf'),sc=$('#scan');
   if(sf){
     setTimeout(()=>{if(!document.querySelector('dialog[open]'))sc.focus()},0); // after render() focuses the heading
-    sf.onsubmit=async e=>{
-      e.preventDefault();const code=sc.value.trim();if(!code)return;
-      sc.disabled=true;
-      try{
-        const r=await api(`api/visits/${encodeURIComponent(vid)}/scan`,{method:'POST',body:{barcode:code}});
-        const md=r.medicine,rx=r.prescription,name=`${md.drug_name}${md.strength?' '+md.strength:''}`;
-        REF.medicines.set(Number(md.id),md);
-        if(r.created){
-          if(printHTML(`<div class="stickers">${stickerHTML(rx,p,v)}</div>`,'label'))await api('api/prescriptions/'+rx.id,{method:'PUT',body:{sticker_printed:true}});
-          toast(`เพิ่ม ${name} จำนวน ${rx.quantity} ${md.unit||''} และพิมพ์ฉลากแล้ว`);
-        }else toast(`เพิ่ม ${name} +${r.added} เป็น ${rx.quantity} ${md.unit||''} — กดพิมพ์ฉลากใหม่`);
-        await render();
-      }catch(err){
-        sc.disabled=false;sc.value='';
-        if(err.data&&err.data.code==='NO_USAGE'){toast(err.message,'err');openForm('prescriptions',null,{visit_id:Number(vid),medicine_id:err.data.medicine_id,quantity:err.data.added,sticker_printed:false,meal_timing:'หลังอาหาร'},()=>render());return}
-        toast(err.message,'err');sc.focus();
-      }
+    // The box is never disabled: a second scan typed while the first is still being added joins the queue.
+    sf.onsubmit=e=>{
+      e.preventDefault();const code=sc.value.trim();sc.value='';if(!code)return;
+      SCANQ({vid,p,v,code});scanStatus();
     };
+    sf.addEventListener('scancode',e=>{SCANQ({vid,p,v,code:e.detail});scanStatus()}); // codes typed during a re-render
+    scanStatus();
   }
   m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openForm('prescriptions',rows.find(r=>r.id==b.dataset.e),{},()=>render()));
   m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>x.id==b.dataset.d);delRow('prescriptions',r,refText('medicines',r.medicine_id))});
@@ -2142,6 +2132,56 @@ $('#fform').addEventListener('submit',async e=>{
 });
 document.querySelectorAll('#fdlg [data-close]').forEach(b=>b.onclick=()=>{$('#fdlg').close();formCtx=null});
 // Esc (or a phone's back gesture) must not throw away what was typed: ask first when the form has changes.
+/*scanqueue*/
+// One scan at a time, in order; the worker reports its own errors. onIdle runs once the queue is empty.
+function serialQueue(worker,onIdle=()=>{}){
+  const items=[];let busy=false;
+  const run=async()=>{
+    if(busy)return;busy=true;
+    while(items.length){const it=items.shift();try{await worker(it)}catch(e){/* reported by the worker */}}
+    busy=false;await onIdle();
+  };
+  const push=it=>{items.push(it);run();return items.length+(busy?1:0)};
+  push.pending=()=>items.length+(busy?1:0);
+  return push;
+}
+// Keys typed while the label page re-renders (no scan box on screen): whole codes, and a partly typed rest.
+function splitScanKeys(s){const parts=String(s).split(/\r\n|\n|\r/);const rest=parts.pop();return {codes:parts.map(x=>x.trim()).filter(Boolean),rest}}
+/*/scanqueue*/
+async function scanOne({vid,p,v,code}){
+  try{
+    const r=await api(`api/visits/${encodeURIComponent(vid)}/scan`,{method:'POST',body:{barcode:code}});
+    const md=r.medicine,rx=r.prescription,name=`${md.drug_name}${md.strength?' '+md.strength:''}`;
+    REF.medicines.set(Number(md.id),md);
+    if(r.created){
+      if(printHTML(`<div class="stickers">${stickerHTML(rx,p,v)}</div>`,'label'))await api('api/prescriptions/'+rx.id,{method:'PUT',body:{sticker_printed:true}});
+      toast(`เพิ่ม ${name} จำนวน ${rx.quantity} ${md.unit||''} และพิมพ์ฉลากแล้ว`);
+    }else toast(`เพิ่ม ${name} +${r.added} เป็น ${rx.quantity} ${md.unit||''} — กดพิมพ์ฉลากใหม่`);
+  }catch(err){
+    toast(err.message,'err');
+    if(err.data&&err.data.code==='NO_USAGE')openForm('prescriptions',null,{visit_id:Number(vid),medicine_id:err.data.medicine_id,quantity:err.data.added,sticker_printed:false,meal_timing:'หลังอาหาร'},()=>render());
+  }finally{scanStatus()}
+}
+function scanStatus(){const el=$('#scanst');if(el){const n=SCANQ.pending();el.textContent=n?`กำลังเพิ่ม… (เหลือ ${n})`:''}}
+// After the last scan the page re-renders. Keys a scanner types meanwhile, into the old box or with no box on
+// screen, are kept (with what the old box already held) and replayed into the new box.
+let SCANKEYS=null;
+document.addEventListener('keydown',e=>{
+  if(SCANKEYS===null||e.ctrlKey||e.altKey||e.metaKey)return;
+  const a=document.activeElement;if(a&&a!==document.body&&a.id!=='scan'&&!a.matches('main,h1,[tabindex="-1"]'))return;
+  if(e.key==='Enter')SCANKEYS.push('\n');else if(e.key.length===1)SCANKEYS.push(e.key);else return;
+  e.preventDefault();
+},true);
+const SCANQ=serialQueue(scanOne,async()=>{
+  if(view.name!=='sticker')return;
+  const old=$('#scan');SCANKEYS=old?[...old.value]:[];if(old)old.value='';
+  try{await render()}finally{
+    const {codes,rest}=splitScanKeys(SCANKEYS.join(''));SCANKEYS=null;
+    const sc=$('#scan');
+    if(sc){sc.value=rest;if(!document.querySelector('dialog[open]'))sc.focus()}
+    if(codes.length&&$('#scanf'))codes.forEach(c=>$('#scanf').dispatchEvent(new CustomEvent('scancode',{detail:c})));
+  }
+});
 // Results sent to the patient: a private link (and QR code) on the results service.
 // The clinic server builds what is sent; the browser only previews and asks for consent.
 const shareLabel=s=>!s||s.expired?'ส่งผล':s.changed?'ส่งผลใหม่ (ข้อมูลเปลี่ยนหลังส่ง)':'ส่งผลแล้ว · ดูลิงก์';
