@@ -42,6 +42,7 @@ function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.
   }));
   app.get('/api/settings', wrap(async (req, res) => res.json(await settings.getSettings(state.db))));
   app.put('/api/settings', wrap(async (req, res) => res.json(await settings.saveSettings(state.db, req.body))));
+  app.post('/api/visits/:id/scan', wrap(async (req, res) => res.json(await repo.scanBarcode(state.db, schema, req.params.id, req.body && req.body.barcode))));
   app.get('/api/:table', wrap(async (req, res) => res.json(await repo.list(state.db, schema, req.params.table, params(req)))));
   app.get('/api/:table/:id', wrap(async (req, res) => res.json(await repo.get(state.db, schema, req.params.table, req.params.id))));
   app.post('/api/:table', wrap(async (req, res) => res.status(201).json(await repo.create(state.db, schema, req.params.table, req.body))));
@@ -57,7 +58,7 @@ function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
-    if (err instanceof repo.ApiError) return res.status(err.status).json({ error: err.message, code: err.code });
+    if (err instanceof repo.ApiError) return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra || {}) });
     if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'ข้อมูลที่ส่งมาไม่ถูกต้อง' });
     console.error(err);
     res.status(500).json({ error: 'เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่อีกครั้ง' });

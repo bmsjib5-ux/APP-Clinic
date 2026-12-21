@@ -418,6 +418,39 @@
       ]
     },
     {
+      "table": "medicine_barcodes",
+      "name": "medicine_barcodes",
+      "pk": "id",
+      "label": "บาร์โค้ดยา",
+      "managed": true,
+      "columns": [
+        {
+          "name": "medicine_id",
+          "label": "ยา",
+          "type": "integer",
+          "required": true,
+          "ref": "medicines"
+        },
+        {
+          "name": "barcode",
+          "label": "บาร์โค้ด",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "qty_per_scan",
+          "label": "จำนวนต่อการสแกน",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "note",
+          "label": "หมายเหตุ",
+          "type": "text"
+        }
+      ]
+    },
+    {
       "table": "appointments",
       "name": "appointments",
       "pk": "id",
