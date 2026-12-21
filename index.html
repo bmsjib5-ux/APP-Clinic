@@ -244,6 +244,15 @@ button.stbtn .badge::after{content:" ⇄";font-weight:700}
 .tsearch{display:flex;gap:.5rem;flex:1 1 260px;min-width:0}
 .toolbar select{max-width:15rem}
 .tablehead{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 .8rem;padding-bottom:.4rem}
+.bcsec{grid-column:1/-1;border-top:1px solid var(--line);margin-top:.6rem;padding-top:.6rem}
+.bcsec h3{font-size:1rem;margin:0 0 .4rem;color:var(--pri-d)}
+.bctable{margin-bottom:.5rem}.bctable code{font-size:.95rem}
+.bcadd{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:flex-end}
+.bcadd label{display:flex;flex-direction:column;font-size:.9rem;font-weight:700}
+.bcadd label:nth-child(2){flex-direction:row;align-items:center;gap:.3rem;white-space:nowrap}
+.bcadd input{font:inherit;padding:.3rem .5rem;border:1px solid var(--line-strong);border-radius:var(--radius);min-height:2.3rem}
+#bcQty{width:4.5rem}
+.bclabel{width:60mm;padding:2mm;text-align:center;font-size:10pt}.bclabel .bcname{font-weight:800}.bclabel svg{width:100%;height:auto}
 .scanbar{display:flex;align-items:center;gap:.4rem .8rem;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:var(--radius);padding:.5rem .8rem;margin:0 0 .8rem}
 .scanbar label{font-weight:800;color:var(--pri-d);display:flex;align-items:center;gap:.3rem}
 .scanbar input{font:inherit;font-size:1.05rem;min-height:2.6rem;padding:.3rem .7rem;border:2px solid var(--pri);border-radius:var(--radius);width:min(22rem,100%)}
@@ -887,7 +896,8 @@ const F={
 };
 const META={
   patients:{name:'ผู้ป่วย',title:'ทะเบียนผู้ป่วย',icon:'user',add:'เพิ่มผู้ป่วย',list:['hn','full_name','gender','phone','drug_allergy','chronic_disease'],sort:'id'},
-  medicines:{name:'รายการยา',icon:'pill',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage'],sort:'drug_name',order:'asc'},
+  medicines:{name:'รายการยา',icon:'pill',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage','_bc'],sort:'drug_name',order:'asc',
+    shown:[{k:'_bc',l:'จำนวนบาร์โค้ดของยานี้',tl:'บาร์โค้ด',t:'count',calc:1}]},
   visits:{name:'การตรวจ (เวชระเบียน)',title:'ห้องตรวจ',icon:'clipboard',add:'เพิ่มการตรวจ',list:['queue_no','visit_date','patient_id','nursing_note','physical_exam','diagnosis','_rx','_vc','service_fee','_total','status'],sort:'visit_date',
     // queue_no is given by the server: listed, never in the form; _ columns are worked out from other tables (calc: sorted in the browser, see fetchPage)
     shown:[{k:'queue_no',l:'คิว',tl:'คิว',t:'integer'},{k:'_rx',l:'จำนวนยา (รายการ)',tl:'ยา',t:'count',calc:1},{k:'_vc',l:'จำนวนค่าใช้จ่าย (รายการ)',tl:'ค่าใช้จ่าย',t:'count',calc:1},
@@ -957,6 +967,14 @@ function refText(t,id){
   if(t==='charge_items')return `${r.item_name} (${money(r.price)} บาท${r.unit?'/'+r.unit:''})${r.active===false?' – ปิดใช้':''}`;
   const p=REF.patients.get(Number(r.patient_id));
   return `${thDT(r.visit_date)} · ${p?p.full_name:'ผู้ป่วย #'+r.patient_id} · ${r.diagnosis||''}`;
+}
+// columns worked out from other tables (calc), per table
+async function addCalc(t,rows){
+  if(t==='visits')return addVisitTotals(rows);
+  if(t==='medicines'&&rows.length){
+    const d=await api('api/medicine_barcodes?'+qs({medicine_id_in:rows.map(r=>r.id).join(','),limit:1000}));
+    for(const r of rows)r._bc=d.rows.filter(b=>Number(b.medicine_id)===Number(r.id)).length;
+  }
 }
 // exam room list: how many drugs and other charges each visit has, and what it comes to
 async function addVisitTotals(rows){
@@ -1211,6 +1229,27 @@ async function renderPicker(m,mode){
 }
 
 /* ---------- stickers ---------- */
+/*code128*/
+// Code 128, subset B (printable ASCII): bar/space widths per symbol, value = char code - 32.
+const C128=('212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112').split(' ');
+function code128Widths(text){
+  const s=String(text);
+  if(!/^[\x20-\x7e]+$/.test(s))throw new Error('บาร์โค้ดใช้ได้เฉพาะตัวเลขและอักษรอังกฤษ');
+  const vals=[...s].map(c=>c.charCodeAt(0)-32);
+  const check=vals.reduce((a,v,i)=>a+v*(i+1),104)%103;
+  const widths=[104,...vals,check,106].flatMap(v=>[...C128[v]].map(Number));
+  return {widths,check};
+}
+function code128B(text,h=50){
+  const {widths}=code128Widths(text),q=10,total=widths.reduce((a,b)=>a+b,0)+q*2;
+  let x=q,bars='';
+  widths.forEach((w,i)=>{if(i%2===0)bars+=`<rect x="${x}" y="0" width="${w}" height="${h}"/>`;x+=w});
+  const t=String(text).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${h+14}" class="bc128" role="img" aria-label="บาร์โค้ด ${t}"><g fill="#000">${bars}</g><text x="${total/2}" y="${h+12}" font-size="11" text-anchor="middle" font-family="monospace">${t}</text></svg>`;
+}
+// a barcode the clinic prints for a drug that has none of its own (repacked drugs)
+function clinicBarcode(medId,qty){return 'CL'+String(medId).padStart(6,'0')+(Number(qty)>1?'-'+Number(qty):'')}
+/*/code128*/
 function stickerHTML(r,p,v){
   const md=REF.medicines.get(Number(r.medicine_id))||{};
   return `<div class="sticker"><div class="st-clinic"><span>${esc(SET.clinic_name)}</span><span>${thDate(v.visit_date)}</span></div>
@@ -1526,7 +1565,7 @@ async function fetchPage(t,st,extra){
   const c=colOf(t,st.sort);
   if(!(c&&(c.calc||c.t==='ref')))return api(`api/${t}?`+qs({q:st.q,sort:st.sort,order:st.order,limit:st.limit,offset:st.offset,...extra}));
   const all=await api(`api/${t}?`+qs({q:st.q,sort:'id',order:'desc',limit:1000,...extra}));
-  if(c.calc)await addVisitTotals(all.rows);else await loadRefs([c.ref]);
+  if(c.calc)await addCalc(t,all.rows);else await loadRefs([c.ref]);
   const key=r=>c.calc?Number(r[c.k])||0:refKey(c.ref,r[c.k]);
   const dir=st.order==='asc'?1:-1;
   all.rows.sort((a,b)=>dir*byKey(key(a),key(b))||b.id-a.id);
@@ -1543,7 +1582,7 @@ async function loadTable(t){
     if(extra===null){tl.innerHTML=emptyHTML(noneMsg);return}
     const [d,paidV]=await Promise.all([fetchPage(t,st,extra),PAID_LOCK[t]?paidVisitIds().catch(()=>new Set()):null,needs.length?loadRefs(needs):null]);
     const isPaid=r=>!!paidV&&paidV.has(Number(r.visit_id));
-    if(t==='visits'&&d.rows.length&&!d.calcSorted)await addVisitTotals(d.rows);
+    if(d.rows.length&&!d.calcSorted)await addCalc(t,d.rows);
     if(!d.rows.length&&st.offset>0){st.offset=0;return loadTable(t)}
     if(!d.rows.length&&M.date&&rangeOn('t:'+t)){tl.innerHTML=emptyHTML(noneMsg);return}
     if(!d.rows.length){tl.innerHTML=emptyHTML(st.q?`ไม่พบข้อมูลที่ตรงกับ “${esc(st.q)}”`:`ยังไม่มีข้อมูล${M.name} กดปุ่ม “+ ${M.add}” เพื่อเริ่มต้น`);return}
@@ -2017,6 +2056,7 @@ async function openForm(t,row,defs={},after){
     const rc=()=>{E.grand_total.value=Math.max(0,n('medicine_total')+n('service_total')+n('other_total')-n('discount')).toFixed(2)};
     ['medicine_total','service_total','other_total','discount'].forEach(k=>E[k].addEventListener('input',rc));
   }
+  if(t==='medicines')ff.insertAdjacentHTML('beforeend',`<section class="bcsec" id="bcsec" aria-labelledby="bch"><h3 id="bch">บาร์โค้ด</h3><div id="bcbody"></div></section>`),renderBarcodes(row);
   if(t==='visit_charges'){
     const sel=form.elements.charge_item_id,price=form.elements.unit_price;
     sel.addEventListener('change',()=>{const it=REF.charge_items.get(Number(sel.value));if(it)price.value=it.price});
@@ -2076,6 +2116,47 @@ $('#fform').addEventListener('submit',async e=>{
 });
 document.querySelectorAll('#fdlg [data-close]').forEach(b=>b.onclick=()=>{$('#fdlg').close();formCtx=null});
 // Esc (or a phone's back gesture) must not throw away what was typed: ask first when the form has changes.
+// The medicine form's barcode list. Its inputs have no name, so they are not part of the form's own save.
+async function renderBarcodes(med){
+  const box=$('#bcbody');if(!box)return;
+  if(!med){box.innerHTML='<p class="pmeta">บันทึกยาก่อน แล้วจึงเพิ่มบาร์โค้ดได้</p>';return}
+  let rows=[];
+  try{rows=(await api('api/medicine_barcodes?'+qs({medicine_id:med.id,limit:100,sort:'id',order:'asc'}))).rows}catch(e){box.innerHTML=errHTML(e.message);return}
+  const unit=esc(med.unit||'หน่วย');
+  box.innerHTML=`${rows.length?`<table class="data bctable"><thead><tr><th scope="col">บาร์โค้ด</th><th scope="col">สแกน 1 ครั้ง</th><th scope="col">หมายเหตุ</th><th scope="col"><span class="sr-only">ลบ</span></th></tr></thead><tbody>
+    ${rows.map(b=>`<tr><td><code>${esc(b.barcode)}</code></td><td>${esc(b.qty_per_scan)} ${unit}</td><td>${esc(b.note||'-')}</td><td><button type="button" class="btn small danger" data-bcdel="${b.id}">ลบ</button></td></tr>`).join('')}</tbody></table>`
+    :'<p class="pmeta">ยังไม่มีบาร์โค้ด — ยิงบาร์โค้ดที่กล่องยาลงช่องด้านล่าง</p>'}
+  <div class="bcadd"><label>บาร์โค้ด<input id="bcCode" autocomplete="off" spellcheck="false" placeholder="ยิงบาร์โค้ดหรือพิมพ์"></label>
+    <label>สแกน 1 ครั้ง = <input id="bcQty" type="number" min="1" step="1" value="1" inputmode="numeric"> ${unit}</label>
+    <label>หมายเหตุ<input id="bcNote" placeholder="เช่น แผง 10 เม็ด"></label>
+    <button type="button" class="btn small success" id="bcAddBtn">+ เพิ่มบาร์โค้ด</button></div>
+  <p><button type="button" class="btn small" id="bcPrint">${ico('scan')} พิมพ์บาร์โค้ดของคลินิก</button> <span class="pmeta">สำหรับยาที่ไม่มีบาร์โค้ด เช่น ยาแบ่งบรรจุ</span></p>`;
+  const code=$('#bcCode'),qty=$('#bcQty'),note=$('#bcNote');
+  const add=async()=>{
+    const c=code.value.trim();if(!c){code.focus();return}
+    try{await api('api/medicine_barcodes',{method:'POST',body:{medicine_id:med.id,barcode:c,qty_per_scan:Number(qty.value)||1,note:note.value.trim()}});toast('เพิ่มบาร์โค้ดแล้ว');await renderBarcodes(med);$('#bcCode')&&$('#bcCode').focus()}
+    catch(e){toast(e.message,'err');code.select()}
+  };
+  // a scanner ends with Enter: add the barcode instead of saving the whole form
+  [code,qty,note].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();add()}}));
+  $('#bcAddBtn').onclick=add;
+  box.querySelectorAll('[data-bcdel]').forEach(b=>b.onclick=async()=>{
+    const r=rows.find(x=>x.id==b.dataset.bcdel);if(!confirm(`ลบบาร์โค้ด ${r.barcode} ?`))return;
+    try{await api('api/medicine_barcodes/'+r.id,{method:'DELETE'});toast('ลบบาร์โค้ดแล้ว');renderBarcodes(med)}catch(e){toast(e.message,'err')}
+  });
+  $('#bcPrint').onclick=async()=>{
+    const n=prompt(`บาร์โค้ดของคลินิกสำหรับ “${med.drug_name}”\nสแกน 1 ครั้งเท่ากับกี่ ${med.unit||'หน่วย'}?`,'1');if(n==null)return;
+    const q=Math.floor(Number(n));if(!(q>=1)){toast('จำนวนต้องเป็นตัวเลขอย่างน้อย 1','err');return}
+    const c=clinicBarcode(med.id,q);
+    try{
+      let have=rows.find(b=>b.barcode===c);
+      if(!have)have=await api('api/medicine_barcodes',{method:'POST',body:{medicine_id:med.id,barcode:c,qty_per_scan:q,note:'บาร์โค้ดของคลินิก'}});
+      if(Number(have.medicine_id)!==Number(med.id)){toast('บาร์โค้ดนี้ใช้กับยาอื่นแล้ว','err');return}
+      printHTML(`<div class="bclabel"><div class="bcname">${esc(med.drug_name)}${med.strength?' '+esc(med.strength):''}</div>${code128B(c)}<div class="bcqty">สแกน 1 ครั้ง = ${have.qty_per_scan} ${esc(med.unit||'')}</div></div>`,'label');
+      renderBarcodes(med);
+    }catch(e){toast(e.message,'err')}
+  };
+}
 const formSnap=f=>[...f.elements].filter(e=>e.name).map(e=>e.type==='checkbox'||e.type==='radio'?e.checked:e.value).join('\u0001');
 const formDirty=()=>!!formCtx&&formCtx.snap!=null&&formSnap($('#fform'))!==formCtx.snap;
 function closeRequest(e){
