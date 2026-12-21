@@ -164,6 +164,13 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
 .adlg .adrug{font-size:1.45rem;font-weight:800;margin:.2rem 0 .3rem}.adlg .awhy{font-size:1.1rem;margin:0 0 .8rem}.adlg .dlg-body{padding-bottom:1rem}
 .stauto{font-size:.8rem;font-weight:600;color:var(--ok)}
 .rxalg{display:inline-block;margin-left:.35rem;background:var(--bad);color:#fff;border-radius:4px;padding:0 .4rem;font-size:.78rem;font-weight:700;vertical-align:middle}
+.bkhead{display:flex;gap:1rem;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:.6rem}.bkhead>div{flex:1 1 24rem}
+.bkhead code{background:var(--pri-l);padding:.1rem .4rem;border-radius:4px;word-break:break-all}.bktable td.acts{white-space:nowrap}
+.stockwarn{display:flex;align-items:flex-start;gap:.7rem;margin:.7rem 0 0;padding:.6rem .9rem;background:var(--warn-l);border:1px solid #e2c36b;border-left:6px solid #c98a00;border-radius:var(--radius);color:var(--warn)}
+.stockwarn>.i{flex:none;margin-top:.2rem}.stockwarn>div{flex:1}.stockwarn ul{list-style:none;margin:.2rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.15rem 1.4rem;font-size:.95rem}
+.stockwarn .btn{flex:none;align-self:center}
+.lowtag{display:inline-block;background:var(--warn-l);color:var(--warn);border:1px solid #e2c36b;border-radius:4px;padding:0 .4rem;font-weight:700;font-size:.9em}
+.lowtag.out{background:var(--bad);color:#fff;border-color:var(--bad)}
 .allergy-tag{display:inline-flex;align-items:center;gap:.25rem;background:var(--bad);color:#fff;border-radius:4px;padding:.1rem .6rem;font-weight:700;font-size:.95rem}
 .allergy-box{display:flex;align-items:center;gap:.5rem;background:var(--bad-l);border:1px solid var(--bad);border-left:6px solid var(--bad);color:#6d120d;border-radius:var(--radius);padding:.7rem 1rem;font-weight:700;font-size:1.1rem;margin:.6rem 0}
 .allergy-box.fbox{margin:0 0 .5rem;padding:.4rem .8rem;font-size:1rem}
@@ -813,7 +820,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L16 7"/></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-backup" viewBox="0 0 24 24"><path d="M21 8v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8M2 3h20v5H2zM10 12h4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L16 7"/></symbol></svg>
 <a class="skip" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
 <header class="topbar">
   <div class="brand" id="brand"><span class="logo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-clinic"></use></svg></span><span>คลินิกง่าย<small>ระบบบริหารงานคลินิก</small></span></div>
@@ -848,6 +855,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 <div id="printArea"></div>
 
 <script src="sample-data.js"></script>
+<script src="stock-rules.js"></script>
 <script src="mock-api.js"></script>
 <script src="assets/qrcode.js"></script>
 <script>
@@ -881,7 +889,8 @@ const F={
     {k:'price_per_unit',tl:'ราคา/หน่วย',l:'ราคาต่อหน่วย (บาท)',t:'number',r:1},
     {k:'default_usage',l:'วิธีใช้มาตรฐาน',t:'text',hint:'เช่น ครั้งละ 1 เม็ด วันละ 3 ครั้ง'},
     {k:'warning',l:'คำเตือน',t:'text'},
-    {k:'stock_qty',tl:'คงเหลือ',l:'จำนวนคงเหลือ',t:'integer'}],
+    {k:'stock_qty',tl:'คงเหลือ',l:'จำนวนคงเหลือ',t:'integer',hint:'ระบบตัดให้เองเมื่อจ่ายยา · รับยาเข้าแล้วให้บวกเพิ่มที่นี่ · เว้นว่าง = ไม่นับสต็อก'},
+    {k:'min_stock',tl:'เตือนเมื่อเหลือ',l:'แจ้งเตือนเมื่อเหลือไม่เกิน',t:'integer',hint:'เว้นว่าง = เตือนเมื่อยาหมด'}],
   // Visit form groups: nurse = บันทึกการพยาบาล, doc = บันทึกแพทย์ (left column);
   // s1 = ซักประวัติ, s2 = การวินิจฉัยของแพทย์ (right column).
   visits:[
@@ -1051,6 +1060,12 @@ async function addVisitTotals(rows){
        +myVc.reduce((a,x)=>a+Number(x.quantity||0)*Number(x.unit_price||0),0)+Number(r.service_fee||0);
   }
 }
+// drug list: stock at or under its warning level is marked
+function medCell(c,r){
+  if(c.k!=='stock_qty'||r.stock_qty==null||r.stock_qty==='')return null;
+  if(!ClinicStock.lowStock([r]).length)return null;
+  return `<span class="lowtag${Number(r.stock_qty)<=0?' out':''}" title="${r.min_stock!=null&&r.min_stock!==''?`เตือนเมื่อเหลือไม่เกิน ${esc(r.min_stock)}`:'ยาหมด'}">${esc(r.stock_qty)} ${Number(r.stock_qty)<=0?'หมด':'ใกล้หมด'}</span>`;
+}
 function fmtCell(f,v){
   if(f.t==='bool')return v?`<span class="badge bp">${esc(f.yes||'ใช่')}</span>`:`<span class="badge bn">${esc(f.no||'ไม่ใช่')}</span>`;
   if(v==null||v==='')return '-';
@@ -1101,6 +1116,7 @@ async function render(focus=false){
       case 'settings':renderSettingsHub(m);break;
       case 'setclinic':renderSettings(m);break;
       case 'dbsettings':renderDbSettings(m);break;
+      case 'setbackup':await renderBackup(m);break;
       case 'setphrases':renderPhrases(m);break;
     }
   }catch(e){m.innerHTML=`<h1 tabindex="-1">เกิดข้อผิดพลาด</h1>${errHTML(e.message)}<p><button class="btn" onclick="render()">ลองใหม่อีกครั้ง</button></p>`}
@@ -1149,7 +1165,7 @@ function renderQueue(refit){
 }
 async function renderHome(m){
   m.innerHTML=`<div class="pagehead headrow"><div><h1 tabindex="-1">หน้าหลัก</h1><p>${esc(SET.clinic_name)} · ประจำวันที่ ${thDate(todaySQL())}</p></div>${rangeHTML('home')}</div>
-  <section aria-labelledby="sumh"><h2 id="sumh" class="sec">ภาพรวม</h2><div id="stats">${LOADING}</div></section>
+  <section aria-labelledby="sumh"><h2 id="sumh" class="sec">ภาพรวม</h2><div id="stats">${LOADING}</div><div id="lowstock"></div></section>
   <section aria-labelledby="qh"><div class="sechead"><h2 id="qh" class="sec">ผู้ป่วยที่รอดำเนินการ</h2><a class="btn small" href="?screen=queue" target="clinic-queue-display" title="เปิดจอแสดงคิวสำหรับทีวีหน้าห้องตรวจ ในหน้าต่างใหม่">${ico('tv')} เปิดจอเรียกคิว</a></div><div id="queue" class="fit">${LOADING}</div></section>`;
   wireRange(m,'home',()=>render());
   try{
@@ -1160,6 +1176,7 @@ async function renderHome(m){
     const st=(n,l,hl)=>`<div class="stat${hl?' hl':''}"><div class="l">${l}</div><div class="n">${Number(n).toLocaleString('th-TH')}</div></div>`;
     $('#stats').innerHTML=`<div class="stats">${st(w0,'รอตรวจ',1)}${st(w1,'รอจ่ายยา/ชำระเงิน',1)}${st(ap,'นัด'+day)}${st(pay,'ใบเสร็จ'+day)}${st(p,'ผู้ป่วยทั้งหมด')}</div>`;
   }catch(e){$('#stats').innerHTML=errHTML(e.message)}
+  lowStockBox(); // not awaited: the queue does not wait for it
   try{
     const VR=rangeParams('home','visit_date',1);
     const [a,b,all0,all1]=await Promise.all([...[{status:ST_WAIT},{status_in:UNPAID}].map(s=>api('api/visits?'+qs({...s,limit:100,sort:'visit_date',order:'asc',...VR}))),
@@ -1170,6 +1187,20 @@ async function renderHome(m){
     HOMEQ={rows,page:0,size:0,outside:Math.max(0,all0.total+all1.total-a.total-b.total),sort:HOMEQ.sort,order:HOMEQ.order}; // the chosen sort stays
     renderQueue(true);
   }catch(e){const q=$('#queue');if(q)q.innerHTML=errHTML(e.message)}
+}
+
+// Drugs at or under their warning level, on the home page (stock is taken out when drugs are dispensed).
+async function lowStockBox(){
+  const box=$('#lowstock');if(!box)return;
+  let low=[];
+  try{low=ClinicStock.lowStock((await api('api/medicines?limit=1000')).rows)}catch(e){return}
+  if(!$('#lowstock'))return;
+  if(!low.length){box.innerHTML='';return}
+  low.sort((a,b)=>Number(a.stock_qty)-Number(b.stock_qty));
+  const item=m=>`<li><b>${esc(m.drug_name)}${m.strength?' '+esc(m.strength):''}</b> ${Number(m.stock_qty)<=0?'<span class="lowtag out">หมด</span>':`เหลือ ${esc(m.stock_qty)} ${esc(m.unit||'')}`}</li>`;
+  box.innerHTML=`<div class="stockwarn" role="note">${ico('alert')}<div><b>ยาใกล้หมด ${low.length} รายการ</b><ul>${low.slice(0,8).map(item).join('')}${low.length>8?`<li>และอีก ${low.length-8} รายการ</li>`:''}</ul></div>
+    <button type="button" class="btn small" id="lowgo">ดูรายการยา</button></div>`;
+  $('#lowgo').onclick=()=>go('table',{t:'medicines'});
 }
 
 /* ---------- search ---------- */
@@ -1714,7 +1745,7 @@ async function loadTable(t){
       for(const g of by.values()){const first=new Map();g.rows.forEach((r,i)=>{if(!first.has(r.visit_id))first.set(r.visit_id,i)});g.rows.sort((a,b)=>first.get(a.visit_id)-first.get(b.visit_id))}
       groups=[...by.values()];
     }
-    const vcell=t==='visits'?visitCell:null;
+    const vcell=t==='visits'?visitCell:t==='medicines'?medCell:null;
     const rowHTML=r=>`<tr${t==='visits'?` class="rowlink" data-row="${r.id}"`:''}>${cols.map(c=>{const own=vcell&&vcell(c,r);return `<td data-label="${esc(c.l)}" class="${own?'wrap2':c.t==='number'?'num':'clip'} k-${c.k}">${own||fmtCell(c,r[c.k])}</td>`}).join('')}
       <td data-label="จัดการ" class="actions">${t==='visits'?`<button type="button" class="btn small" data-e="${r.id}">การตรวจ</button></td></tr>`:`<button type="button" class="btn small" data-e="${r.id}">แก้ไข</button>${isPaid(r)?`<button type="button" class="btn small danger" disabled title="${esc(PAID_NOTE)}" aria-label="ลบไม่ได้ ชำระเงินแล้ว">ลบ</button>`:`<button type="button" class="btn small danger" data-d="${r.id}">ลบ</button>`}</td></tr>`}`;
     const bodyHTML=groups?groups.map(g=>`<tr class="grp"><th scope="colgroup" colspan="${cols.length+1}">${g.p?`<span class="hn">HN ${esc(g.p.hn)}</span> ${esc(g.p.full_name)}${allergyTag(g.p)}`:'ไม่พบข้อมูลผู้ป่วย'} <span class="grpn">${g.rows.length} รายการ</span></th></tr>${g.rows.map(rowHTML).join('')}`).join(''):d.rows.map(rowHTML).join('');
@@ -1955,7 +1986,7 @@ function wireVisitRx(form,row){
     const items=[...REF.charge_items.values()].filter(r=>r.active!==false).sort((a,b)=>String(a.item_name).localeCompare(String(b.item_name),'th'));
     // one picker for both, searched by typing: drugs and other charges in their own groups
     pickList=[...meds.map(m=>{const has=pr.some(r=>Number(r.medicine_id)===Number(m.id));
-        return {v:'rx:'+m.id,g:'ยา',name:`${m.drug_name}${m.strength?' '+m.strength:''}`,meta:(alg(m)?'⚠ แพ้ยา · ':'')+(has?'มีในรายการแล้ว':`${money(m.price_per_unit)}/${m.unit||''}${m.stock_qty!=null?` · เหลือ ${m.stock_qty}`:''}`),off:has}}),
+        return {v:'rx:'+m.id,g:'ยา',name:`${m.drug_name}${m.strength?' '+m.strength:''}`,meta:(alg(m)?'⚠ แพ้ยา · ':'')+(has?'มีในรายการแล้ว':`${money(m.price_per_unit)}/${m.unit||''}${m.stock_qty!=null&&m.stock_qty!==''?(Number(m.stock_qty)<=0?' · ⚠ ยาหมด':` · เหลือ ${m.stock_qty}`):''}`),off:has}}),
       ...items.map(i=>({v:'vc:'+i.id,g:'ค่าบริการอื่น',name:i.item_name,meta:`${money(i.price)}/${i.unit||'หน่วย'}`,off:false}))];
     const addRow=locked?'':`<div class="rxadd"><div class="pickbox"><input id="addsearch" type="text" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="addlist" placeholder="+ พิมพ์ค้นหายาหรือค่าบริการที่จะเพิ่ม" aria-label="ค้นหายาหรือค่าบริการที่จะเพิ่ม"><input type="hidden" id="addpick" value="">
       <ul id="addlist" class="picklist" role="listbox" aria-label="ยาและค่าบริการ" hidden></ul></div>
@@ -2638,7 +2669,9 @@ const SET_PAGES=[
   {ic:'list',title:'ข้อความสำเร็จรูป',desc:'ข้อความที่ใช้บ่อยในบันทึกการตรวจ เช่น บันทึกการพยาบาล การตรวจร่างกาย การวินิจฉัย',go:['setphrases',{}],
     sum:async()=>`มี ${Object.values(quickPhrases()).reduce((a,l)=>a+(Array.isArray(l)?l.length:0),0)} ข้อความ`},
   {ic:'db',title:'ฐานข้อมูล',desc:'ดูว่าระบบใช้ฐานข้อมูลไหนอยู่ และเปลี่ยนการเชื่อมต่อ (เฉพาะเครื่องที่รันเซิร์ฟเวอร์)',go:['dbsettings',{}],
-    sum:async()=>{try{const d=await api('api/system/db');return d.connected?`${d.version} · ${d.host}:${d.port}/${d.database}`:'เชื่อมต่อไม่ได้'}catch(e){return 'โหมดตัวอย่าง: ข้อมูลเก็บในเบราว์เซอร์นี้'}}}
+    sum:async()=>{try{const d=await api('api/system/db');return d.connected?`${d.version} · ${d.host}:${d.port}/${d.database}`:'เชื่อมต่อไม่ได้'}catch(e){return 'โหมดตัวอย่าง: ข้อมูลเก็บในเบราว์เซอร์นี้'}}},
+  {ic:'backup',title:'สำรองข้อมูล',desc:'ระบบสำรองข้อมูลทั้งหมดให้เองวันละครั้ง เก็บไว้ 30 วัน · สำรองตอนนี้ ดาวน์โหลด หรือคืนค่าข้อมูล',go:['setbackup'],
+    sum:async()=>{try{const d=await api('api/system/backups');return d.rows.length?`ล่าสุด ${beText(d.rows[0].date)} ${d.rows[0].time.slice(0,5)} น. · มี ${d.rows.length} ชุด`:'ยังไม่มีข้อมูลสำรอง'}catch(e){return 'โหมดตัวอย่าง: ไม่มีการสำรองข้อมูล'}}},
 ];
 function renderSettingsHub(m){
   m.innerHTML=`<h1 tabindex="-1">ตั้งค่า</h1>
@@ -2717,6 +2750,59 @@ function renderPhrases(m){
 /* ---------- settings: database ---------- */
 const DB_TYPES={postgres:{l:'PostgreSQL',port:5432},mysql:{l:'MySQL',port:3306}};
 const TABLE_TH={patients:'ผู้ป่วย',medicines:'รายการยา',visits:'การตรวจ',prescriptions:'รายการสั่งยา',payments:'การชำระเงิน',charge_items:'รายการค่าใช้จ่าย',visit_charges:'ค่าใช้จ่ายของการตรวจ'};
+/* ---------- backups ---------- */
+const BK_KIND={'':'อัตโนมัติประจำวัน',manual:'สำรองเอง','before-restore':'ก่อนคืนค่าข้อมูล'};
+const fileSize=n=>n>=1048576?(n/1048576).toLocaleString('th-TH',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(n/1024)).toLocaleString('th-TH')+' KB';
+async function renderBackup(m){
+  m.innerHTML=`${setHead('สำรองข้อมูล')}<div id="bkbody">${LOADING}</div>`;
+  wireBackSettings(m);
+  let d;
+  try{d=await api('api/system/backups')}catch(e){
+    $('#bkbody').innerHTML=`<section class="card"><p>โหมดตัวอย่างเก็บข้อมูลไว้ในเบราว์เซอร์นี้เท่านั้น จึงไม่มีการสำรองข้อมูล — เมื่อใช้งานจริงกับฐานข้อมูลของคลินิก ระบบจะสำรองข้อมูลให้วันละครั้ง</p></section>`;return}
+  if(!$('#bkbody'))return;
+  const rows=d.rows.map(b=>`<tr><td>${thDate(b.date)} ${esc(b.time.slice(0,5))} น.</td><td>${esc(BK_KIND[b.tag]||b.tag)}</td><td class="num">${fileSize(b.size)}</td>
+    <td class="acts">${d.on_server?`<a class="btn small" href="api/system/backups/${encodeURIComponent(b.name)}" download>ดาวน์โหลด</a> <button type="button" class="btn small danger" data-restore="${esc(b.name)}">คืนค่า</button>`:'-'}</td></tr>`).join('');
+  $('#bkbody').innerHTML=`<p class="steps">ระบบสำรองข้อมูลทั้งหมด (ผู้ป่วย การตรวจ ยา ใบเสร็จ ไฟล์แนบ และการตั้งค่า) ให้เองวันละครั้งตอนเปิดโปรแกรม และเก็บไว้ ${esc(d.keep_days)} วัน</p>
+  <section class="card bkcard" aria-label="ข้อมูลสำรอง">
+    <div class="bkhead"><div><b>ที่เก็บไฟล์</b> <code>${esc(d.dir)}</code>
+      <p class="hint">ไฟล์อยู่ในเครื่องที่รันโปรแกรม ถ้าเครื่องนี้เสียจะหายไปด้วย — ควรคัดลอกไฟล์ล่าสุดไปเก็บในแฟลชไดรฟ์หรือเครื่องอื่นเป็นประจำ (อย่างน้อยสัปดาห์ละครั้ง)</p></div>
+      <button type="button" class="btn primary" id="bknow">${ico('backup')} สำรองตอนนี้</button></div>
+    ${d.on_server?'':`<p class="hint">ดาวน์โหลดหรือคืนค่าข้อมูลได้เฉพาะเครื่องที่รันโปรแกรม</p>`}
+    ${d.rows.length?`<div class="tablewrap"><table class="data bktable"><caption class="sr-only">ข้อมูลสำรอง ล่าสุดอยู่บน</caption>
+      <thead><tr><th>สำรองเมื่อ</th><th>ชนิด</th><th class="num">ขนาด</th><th>จัดการ</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p>ยังไม่มีข้อมูลสำรอง กด “สำรองตอนนี้” เพื่อสำรองครั้งแรก</p>'}
+  </section>`;
+  $('#bknow').onclick=async e=>{
+    const b=e.currentTarget;b.disabled=true;
+    try{const r=await api('api/system/backups',{method:'POST'});toast(`สำรองข้อมูลแล้ว (${fileSize(r.size)})`);renderBackup(m)}catch(err){toast(err.message,'err');b.disabled=false}
+  };
+  m.querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>restoreBackup(b.dataset.restore,d.rows.find(x=>x.name===b.dataset.restore),m));
+}
+// Putting a backup back replaces everything: it takes the typed word คืนค่า, and the server backs up what is there first.
+function restoreBackup(name,b,m){
+  let dl=$('#bkdlg');
+  if(!dl){document.body.insertAdjacentHTML('beforeend',`<dialog id="bkdlg" class="adlg" aria-labelledby="bkdlgTitle"><div class="dlg-head"><h2 id="bkdlgTitle">${ico('alert')} คืนค่าข้อมูลจากข้อมูลสำรอง</h2></div>
+    <form method="dialog" id="bkform"><div class="dlg-body" id="bkdlgMsg"></div>
+    <div class="dlg-foot"><button type="submit" class="btn danger big" id="bkYes" disabled>คืนค่าข้อมูล</button><button type="button" class="btn primary big" id="bkNo">ยกเลิก</button></div></form></dialog>`);dl=$('#bkdlg')}
+  $('#bkdlgMsg').innerHTML=`<p class="awhy">ข้อมูลทั้งหมดในโปรแกรมตอนนี้ จะถูกแทนที่ด้วยข้อมูลสำรองเมื่อ <b>${thDate(b.date)} ${esc(b.time.slice(0,5))} น.</b>
+    สิ่งที่บันทึกหลังจากเวลานั้นจะหายไปจากโปรแกรม</p>
+    <p class="hint">ก่อนคืนค่า ระบบจะสำรองข้อมูลตอนนี้ไว้ให้อีกชุด (ชนิด “ก่อนคืนค่าข้อมูล”) ถ้าเลือกผิดยังกลับมาได้ · ให้เครื่องอื่นหยุดบันทึกข้อมูลก่อน</p>
+    <div class="field"><label for="bkword">พิมพ์คำว่า <b>คืนค่า</b> เพื่อยืนยัน</label><input id="bkword" type="text" autocomplete="off"></div><div id="bkmsg" role="status" aria-live="polite"></div>`;
+  const yes=$('#bkYes'),word=$('#bkword');
+  word.oninput=()=>{yes.disabled=word.value.trim()!=='คืนค่า'};
+  $('#bkNo').onclick=()=>dl.close();
+  $('#bkform').onsubmit=async e=>{
+    e.preventDefault();if(yes.disabled)return;
+    yes.disabled=true;$('#bkNo').disabled=true;$('#bkmsg').textContent='กำลังคืนค่าข้อมูล…';
+    try{
+      const r=await api(`api/system/backups/${encodeURIComponent(name)}/restore`,{method:'POST',body:{confirm:'คืนค่า'}});
+      dl.close();toast(`คืนค่าข้อมูลแล้ว ${Number(r.rows).toLocaleString('th-TH')} รายการ`);
+      await loadSettings().catch(()=>{});renderBackup(m);
+    }catch(err){$('#bkmsg').innerHTML=errHTML(err.message);yes.disabled=false}
+    finally{$('#bkNo').disabled=false}
+  };
+  dl.showModal();word.focus();
+}
+
 function renderDbSettings(m){
   m.innerHTML=`${setHead('ฐานข้อมูล')}
   <p class="steps">ฐานข้อมูลที่ทุกเครื่องในคลินิกใช้อยู่ตอนนี้</p>

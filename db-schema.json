@@ -108,6 +108,11 @@
           "name": "stock_qty",
           "label": "จำนวนคงเหลือ",
           "type": "integer"
+        },
+        {
+          "name": "min_stock",
+          "label": "แจ้งเตือนเมื่อเหลือไม่เกิน",
+          "type": "integer"
         }
       ],
       "managed": true
@@ -280,6 +285,11 @@
           "name": "sticker_printed",
           "label": "พิมพ์สติ๊กเกอร์แล้ว",
           "type": "boolean"
+        },
+        {
+          "name": "stock_out",
+          "label": "จำนวนที่ตัดออกจากสต็อกแล้ว (ระบบใช้)",
+          "type": "integer"
         }
       ],
       "managed": true

@@ -3,3 +3,4 @@ node_modules/
 .pgdata/
 .env
 *.local.sql
+backups/

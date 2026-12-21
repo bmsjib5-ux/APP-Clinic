@@ -2,6 +2,7 @@
 // Table access for the api/<table> routes. Identifiers come only from the
 // schema whitelist; every value goes in as a bound parameter.
 const { tableOrder, TEXT_TYPES } = require('./schema');
+const { stockMoves } = require('../stock-rules');
 
 class ApiError extends Error {
   constructor(status, message, code) {
@@ -298,7 +299,10 @@ const UNIQUE = {
 // A scanner types the code and then Enter (sometimes CR/LF or spaces): keep the code only.
 const cleanBarcode = v => String(v == null ? '' : v).replace(/[\r\n\t]/g, '').trim();
 function normalizeBody(table, body) {
-  if (table !== 'medicine_barcodes' || !body) return body;
+  if (!body) return body;
+  // what a prescription took out of stock is kept by the server only
+  if (table === 'prescriptions' && 'stock_out' in body) { body = { ...body }; delete body.stock_out; }
+  if (table !== 'medicine_barcodes') return body;
   const out = { ...body };
   if ('barcode' in out) out.barcode = cleanBarcode(out.barcode);
   if ('qty_per_scan' in out && !(Number.isInteger(Number(out.qty_per_scan)) && Number(out.qty_per_scan) >= 1)) {
@@ -370,6 +374,32 @@ async function checkPaidLock(db, table, before, after) {
   }
 }
 
+// ---------- stock ----------
+// Brings the stock of one visit's drugs in line with its status (rules in stock-rules.js). The visit
+// row is locked first, so two saves at once never take the same drugs out twice. A drug whose stock
+// is not counted (stock_qty empty) stays empty.
+async function syncVisitStock(db, visitId) {
+  const vid = Number(visitId);
+  if (!Number.isInteger(vid)) return;
+  await db.transaction(async tx => {
+    const q = tx.quote;
+    const v = (await tx.query(`SELECT ${q('status')} FROM ${q('visits')} WHERE ${q('id')} = ? FOR UPDATE`, [vid])).rows[0];
+    if (!v) return;
+    const rows = (await tx.query(`SELECT ${q('id')}, ${q('medicine_id')}, ${q('quantity')}, ${q('stock_out')} FROM ${q('prescriptions')} WHERE ${q('visit_id')} = ?`, [vid])).rows;
+    for (const m of stockMoves(v.status, rows)) {
+      await tx.query(`UPDATE ${q('medicines')} SET ${q('stock_qty')} = ${q('stock_qty')} - ? WHERE ${q('id')} = ? AND ${q('stock_qty')} IS NOT NULL`, [m.delta, Number(m.medicine_id)]);
+      await tx.query(`UPDATE ${q('prescriptions')} SET ${q('stock_out')} = ? WHERE ${q('id')} = ?`, [m.target, Number(m.id)]);
+    }
+  });
+}
+// A prescription that had taken drugs out is removed (or switched to another drug or visit): put them back.
+async function putBackStock(db, rx) {
+  const n = Number(rx && rx.stock_out) || 0;
+  if (!n) return;
+  const q = db.quote;
+  await db.query(`UPDATE ${q('medicines')} SET ${q('stock_qty')} = ${q('stock_qty')} + ? WHERE ${q('id')} = ? AND ${q('stock_qty')} IS NOT NULL`, [n, Number(rx.medicine_id)]);
+}
+
 async function create(db, schema, table, body) {
   const t = tableOf(schema, table);
   body = normalizeBody(table, body);
@@ -384,6 +414,7 @@ async function create(db, schema, table, body) {
   const sql = `INSERT INTO ${q(table)} (${cols.map(q).join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`;
   const res = await run(db, db.dialect === 'pg' ? sql + ` RETURNING ${q('id')}` : sql, vals);
   const id = db.dialect === 'pg' ? res.rows[0].id : res.insertId;
+  if (table === 'prescriptions') await syncVisitStock(db, row.visit_id); // added to a visit already dispensed
   return get(db, schema, table, id);
 }
 
@@ -403,6 +434,15 @@ async function update(db, schema, table, id, body) {
     const q = db.quote;
     await run(db, `UPDATE ${q(table)} SET ${cols.map(k => `${q(k)} = ?`).join(', ')} WHERE ${q('id')} = ?`, [...vals, Number(id)]);
   }
+  if (table === 'prescriptions') {
+    const after = await get(db, schema, table, id);
+    const moved = ['medicine_id', 'visit_id'].some(c => !sameValue(before[c], after[c]));
+    if (moved && Number(before.stock_out)) {
+      await putBackStock(db, before);
+      await db.query(`UPDATE ${db.quote('prescriptions')} SET ${db.quote('stock_out')} = 0 WHERE ${db.quote('id')} = ?`, [Number(id)]);
+    }
+    await syncVisitStock(db, after.visit_id);
+  } else if (table === 'visits' && cols.includes('status')) await syncVisitStock(db, id);
   return get(db, schema, table, id);
 }
 
@@ -414,7 +454,7 @@ async function scanBarcode(db, schema, visitId, barcode) {
   const vid = Number(visitId);
   if (!Number.isInteger(vid)) throw new ApiError(404, 'ไม่พบการตรวจนี้', 'NOT_FOUND');
   if (!code) throw new ApiError(400, 'ไม่มีบาร์โค้ด', 'NO_BARCODE');
-  return db.transaction(async tx => {
+  const out = await db.transaction(async tx => {
     const q = tx.quote;
     const v = await tx.query(`SELECT ${q('id')} FROM ${q('visits')} WHERE ${q('id')} = ? FOR UPDATE`, [vid]);
     if (!v.rows.length) throw new ApiError(404, 'ไม่พบการตรวจนี้', 'NOT_FOUND');
@@ -442,12 +482,17 @@ async function scanBarcode(db, schema, visitId, barcode) {
     const id = tx.dialect === 'pg' ? res.rows[0].id : res.insertId;
     return { prescription: await get(tx, schema, 'prescriptions', id), medicine, created: true, added };
   });
+  await syncVisitStock(db, vid); // a visit already dispensed takes the scanned drug out of stock too
+  out.prescription = await get(db, schema, 'prescriptions', out.prescription.id);
+  out.medicine = await get(db, schema, 'medicines', out.medicine.id);
+  return out;
 }
 
 async function remove(db, schema, table, id) {
   const before = await get(db, schema, table, id);
   if (table !== 'visits') await checkPaidLock(db, table, before, null); // a paid visit itself is kept by its receipt row
   await run(db, `DELETE FROM ${db.quote(table)} WHERE ${db.quote('id')} = ?`, [Number(id)]);
+  if (table === 'prescriptions') await putBackStock(db, before);
   return { ok: true };
 }
 
@@ -468,4 +513,4 @@ async function run(db, sql, vals) {
   }
 }
 
-module.exports = { scanBarcode, nextQueueNo, nextHn, hnPrefix, ApiError, ensureTables, seedIfEmpty, syncIdCounters, createTableSql, list, get, create, update, remove, toDb, fromDb };
+module.exports = { syncVisitStock, scanBarcode, nextQueueNo, nextHn, hnPrefix, ApiError, ensureTables, seedIfEmpty, syncIdCounters, createTableSql, list, get, create, update, remove, toDb, fromDb };

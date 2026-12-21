@@ -53,6 +53,23 @@
 
   function handle(method, path, params, body) {
     const data = load();
+    // Stock, as on the server (rules in stock-rules.js): drugs leave the shelf once the visit is
+    // dispensed or paid; a removed or switched prescription puts back what it took.
+    const counted = m => m && m.stock_qty != null && m.stock_qty !== '';
+    const syncStock = vid => {
+      const v = data.visits.find(x => x.id === Number(vid));
+      if (!v) return;
+      for (const m of window.ClinicStock.stockMoves(v.status, data.prescriptions.filter(r => Number(r.visit_id) === v.id))) {
+        const med = data.medicines.find(x => x.id === Number(m.medicine_id));
+        if (counted(med)) med.stock_qty = Number(med.stock_qty) - m.delta;
+        data.prescriptions.find(r => r.id === m.id).stock_out = m.target;
+      }
+    };
+    const putBack = r => {
+      const n = Number(r && r.stock_out) || 0, med = n && data.medicines.find(x => x.id === Number(r.medicine_id));
+      if (counted(med)) med.stock_qty = Number(med.stock_qty) + n;
+    };
+    if (path.split('/')[0] === 'prescriptions' && body && 'stock_out' in body) { body = Object.assign({}, body); delete body.stock_out; }
     const [table, rawId] = path.split('/');
     if (table === 'settings' && !rawId) {
       const defaults = window.ClinicSampleData.SETTINGS_DEFAULTS;
@@ -76,10 +93,10 @@
       const added = Math.max(1, Number(bc.qty_per_scan) || 1);
       if ((data.payments || []).some(p => Number(p.visit_id) === vid)) return json(409, { error: 'การตรวจนี้ชำระเงินและออกใบเสร็จแล้ว จึงเพิ่ม แก้ไข หรือลบค่าใช้จ่ายไม่ได้', code: 'PAID' });
       const have = data.prescriptions.find(r => Number(r.visit_id) === vid && Number(r.medicine_id) === medicine.id);
-      if (have) { have.quantity = Number(have.quantity || 0) + added; have.sticker_printed = false; save(); return json(200, { prescription: have, medicine, created: false, added }); }
+      if (have) { have.quantity = Number(have.quantity || 0) + added; have.sticker_printed = false; syncStock(vid); save(); return json(200, { prescription: have, medicine, created: false, added }); }
       if (!String(medicine.default_usage || '').trim()) return json(422, { error: `ยา “${medicine.drug_name}” ยังไม่ได้ตั้งวิธีใช้ — กรอกวิธีใช้ในฟอร์มที่เปิดขึ้น`, code: 'NO_USAGE', medicine_id: medicine.id, added });
       const row = { id: data.prescriptions.reduce((m, r) => Math.max(m, r.id), 0) + 1, visit_id: vid, medicine_id: medicine.id, quantity: added, usage_instruction: medicine.default_usage, meal_timing: 'หลังอาหาร', sticker_printed: false };
-      data.prescriptions.push(row); save();
+      data.prescriptions.push(row); syncStock(vid); save();
       return json(200, { prescription: row, medicine, created: true, added });
     }
     // files attached to a visit: kept in the demo store, 1 MB each (browser storage is small)
@@ -184,7 +201,9 @@
       if (dupOf(body || {})) return json(409, DUP);
       if (locked(null, body || {})) return json(409, PAID);
       const row = Object.assign({}, body || {}, { id: rows.reduce((m, r) => Math.max(m, r.id), 0) + 1 });
-      rows.push(row); save();
+      rows.push(row);
+      if (table === 'prescriptions') syncStock(row.visit_id);
+      save();
       return json(201, row);
     }
     if (method === 'PUT' || method === 'PATCH') {
@@ -192,14 +211,21 @@
       if (dupOf(Object.assign({}, rows[idx], body || {}), id)) return json(409, DUP);
       if (table === 'patients' && body && body.hn != null && rows.some(r => r.id !== id && String(r.hn) === String(body.hn))) return json(409, { error: 'เลข HN นี้มีผู้ป่วยใช้แล้ว', code: 'DUPLICATE' });
       if (locked(rows[idx], body || {})) return json(409, PAID);
+      const before = rows[idx];
       rows[idx] = Object.assign({}, rows[idx], body || {}, { id });
+      if (table === 'prescriptions') {
+        if (['medicine_id', 'visit_id'].some(c => !same(before[c], rows[idx][c])) && Number(before.stock_out)) { putBack(before); rows[idx].stock_out = 0; }
+        syncStock(rows[idx].visit_id);
+      } else if (table === 'visits' && body && 'status' in body) syncStock(id);
       save();
       return json(200, rows[idx]);
     }
     if (method === 'DELETE') {
       if (idx < 0) return json(404, { error: 'ไม่พบข้อมูล' });
       if (table !== 'visits' && locked(rows[idx], null)) return json(409, PAID);
-      rows.splice(idx, 1); save();
+      const [gone] = rows.splice(idx, 1);
+      if (table === 'prescriptions') putBack(gone);
+      save();
       return json(200, { ok: true });
     }
     return json(405, { error: 'ไม่รองรับคำสั่งนี้' });

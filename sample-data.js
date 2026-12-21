@@ -43,7 +43,7 @@
       ['แอมโลดิปีน', '5 มก.', 'เม็ด', 2, 'ครั้งละ 1 เม็ด วันละ 1 ครั้ง', 'อาจมีอาการข้อเท้าบวม', 600],
       ['ลอราทาดีน', '10 มก.', 'เม็ด', 2, 'ครั้งละ 1 เม็ด วันละ 1 ครั้ง', '', 350],
       ['ซัลบูทามอล (ยาพ่น)', '100 ไมโครกรัม', 'ขวด', 120, 'พ่น 1-2 ครั้ง เมื่อมีอาการหอบ', 'บ้วนปากหลังใช้', 25]
-    ].map((r, i) => ({ id: i + 1, drug_name: r[0], strength: r[1], unit: r[2], price_per_unit: r[3], default_usage: r[4], warning: r[5], stock_qty: r[6] }));
+    ].map((r, i) => ({ id: i + 1, drug_name: r[0], strength: r[1], unit: r[2], price_per_unit: r[3], default_usage: r[4], warning: r[5], stock_qty: r[6], min_stock: ({ 'เม็ด': 100, 'แคปซูล': 50, 'ซอง': 30 })[r[2]] || 10 }));
 
     const W = 'รอตรวจ', R = 'ตรวจแล้ว รอจ่ายยา', P = 'ชำระเงินแล้ว';
     // Vital signs written as "BP 120/78, T 38.1, P 92, RR 26" become separate fields.

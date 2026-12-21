@@ -10,17 +10,20 @@ const settings = require('./server/settings');
 const dbadmin = require('./server/dbadmin');
 const files = require('./server/files');
 const share = require('./server/share');
+const backup = require('./server/backup');
 const { startLocalResults } = require('./server/local-results');
 const { buildSampleData } = require('./sample-data');
 
 const ROOT = __dirname;
 // Only these files are public. data.db, .env, server/ etc. are never served.
-const PUBLIC_FILES = new Set(['index.html', 'sample-data.js', 'mock-api.js']);
+const PUBLIC_FILES = new Set(['index.html', 'sample-data.js', 'stock-rules.js', 'mock-api.js']);
 
 // state.db / state.url can be swapped at runtime from the settings page, so
 // every route reads state.db at request time.
 // opts.envFile: where a new DATABASE_URL is saved (null = do not save).
-function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.join(ROOT, '.env') } = {}) {
+// opts.backupDir: where backups are kept (BACKUP_DIR, else backups/ beside this file).
+const defaultBackupDir = () => path.resolve(ROOT, process.env.BACKUP_DIR || 'backups');
+function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.join(ROOT, '.env'), backupDir = defaultBackupDir() } = {}) {
   const app = express();
   app.disable('x-powered-by');
   // a file upload is the one request allowed a large body (5 MB file as base64)
@@ -45,6 +48,20 @@ function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.
     const r = await dbadmin.switchDatabase(req.body, state, schema, { envFile, sampleData: buildSampleData });
     console.log(`สลับฐานข้อมูลแล้ว: ${JSON.stringify(dbadmin.describeUrl(state.url))}`);
     res.json({ ...r, status: await dbadmin.status(state, schema, req) });
+  }));
+  // backups: anyone in the clinic sees the list and can make one; taking the file away or putting
+  // one back only from the computer that runs the server
+  const onServer = (req, res, next) => dbadmin.isLocalRequest(req) ? next() : next(new repo.ApiError(403, 'ดาวน์โหลดหรือคืนค่าข้อมูลสำรองได้เฉพาะเครื่องที่รันโปรแกรม', 'LOCAL_ONLY'));
+  app.get('/api/system/backups', wrap(async (req, res) => res.json({ dir: backupDir, keep_days: backup.KEEP_DAYS, on_server: dbadmin.isLocalRequest(req), rows: await backup.listBackups(backupDir) })));
+  app.post('/api/system/backups', wrap(async (req, res) => res.status(201).json(await backup.writeBackup(state.db, schema, backupDir, { tag: 'manual' }))));
+  app.get('/api/system/backups/:name', onServer, wrap(async (req, res) => res.download(await backup.backupPath(backupDir, req.params.name), req.params.name)));
+  app.post('/api/system/backups/:name/restore', onServer, wrap(async (req, res) => {
+    if (!req.body || req.body.confirm !== 'คืนค่า') throw new repo.ApiError(400, 'พิมพ์คำว่า “คืนค่า” เพื่อยืนยัน', 'CONFIRM');
+    const data = await backup.readBackup(backupDir, req.params.name);
+    const before = await backup.writeBackup(state.db, schema, backupDir, { tag: 'before-restore' }); // what is there now, in case
+    const r = await backup.restoreAll(state.db, schema, data);
+    console.log(`คืนค่าข้อมูลจาก ${req.params.name} แล้ว (${r.rows} แถว) — ข้อมูลก่อนคืนค่าเก็บไว้ที่ ${before.name}`);
+    res.json({ ...r, before: before.name });
   }));
   app.get('/api/settings', wrap(async (req, res) => res.json(await settings.getSettings(state.db))));
   app.put('/api/settings', wrap(async (req, res) => res.json(await settings.saveSettings(state.db, req.body))));
@@ -119,6 +136,12 @@ async function start({ url = process.env.DATABASE_URL, port = Number(process.env
       console.error('เปิดบริการส่งผลในคลินิกไม่สำเร็จ:', e.code === 'EADDRINUSE' ? `พอร์ต ${Number(process.env.RESULTS_PORT) || 3100} ถูกใช้อยู่` : e.message);
     }
   }
+  // daily backup: checked now and every hour, so a server left on overnight still makes the next day's
+  const backupDir = defaultBackupDir();
+  const runBackup = () => backup.dailyBackup(app.locals.state, schema, backupDir)
+    .then(r => { if (r.made) console.log(`สำรองข้อมูลประจำวันแล้ว: ${path.join(backupDir, r.made)}`); if (r.deleted.length) console.log(`ลบข้อมูลสำรองเก่าเกิน ${backup.KEEP_DAYS} วัน ${r.deleted.length} ไฟล์`); })
+    .catch(e => console.error('สำรองข้อมูลประจำวันไม่สำเร็จ:', e.message));
+  if (String(process.env.BACKUP_DAILY).toLowerCase() !== 'off') { runBackup(); setInterval(runBackup, 60 * 60 * 1000).unref(); }
   const stop = async () => { server.close(); if (results) results.server.close(); await app.locals.state.db.close(); };
   return { app, server, stop };
 }
