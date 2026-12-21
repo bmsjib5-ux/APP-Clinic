@@ -504,3 +504,10 @@ test('prescriptions: one row per drug per visit', async () => {
   assert.equal(q.status, 200);
   assert.equal(q.data.quantity, 3);
 });
+
+test('system/db lists the server LAN addresses for other computers in the clinic', async () => {
+  const r = await call('GET', 'api/system/db');
+  assert.equal(r.status, 200);
+  assert.ok(Array.isArray(r.data.lan), JSON.stringify(r.data));
+  for (const u of r.data.lan) assert.match(u, /^http:\/\/\d+\.\d+\.\d+\.\d+:\d+$/);
+});

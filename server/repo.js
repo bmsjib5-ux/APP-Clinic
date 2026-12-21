@@ -291,8 +291,21 @@ function checkRequired(t, cols, vals) {
 // Rows that may exist only once per combination: one drug once in a visit.
 const UNIQUE = {
   prescriptions: { cols: ['visit_id', 'medicine_id'], msg: 'มียานี้ในการตรวจนี้แล้ว แก้จำนวนที่รายการเดิมแทน' },
-  patients: { cols: ['hn'], msg: 'เลข HN นี้มีผู้ป่วยใช้แล้ว' }
+  patients: { cols: ['hn'], msg: 'เลข HN นี้มีผู้ป่วยใช้แล้ว' },
+  medicine_barcodes: { cols: ['barcode'], msg: 'บาร์โค้ดนี้ใช้กับยาอื่นแล้ว' }
 };
+
+// A scanner types the code and then Enter (sometimes CR/LF or spaces): keep the code only.
+const cleanBarcode = v => String(v == null ? '' : v).replace(/[\r\n\t]/g, '').trim();
+function normalizeBody(table, body) {
+  if (table !== 'medicine_barcodes' || !body) return body;
+  const out = { ...body };
+  if ('barcode' in out) out.barcode = cleanBarcode(out.barcode);
+  if ('qty_per_scan' in out && !(Number.isInteger(Number(out.qty_per_scan)) && Number(out.qty_per_scan) >= 1)) {
+    throw new ApiError(400, 'จำนวนต่อการสแกนต้องเป็นจำนวนเต็มอย่างน้อย 1', 'BAD_QTY');
+  }
+  return out;
+}
 
 // HN is "<Buddhist year, 2 digits>-<5-digit run>", e.g. 69-00001. A new patient saved
 // without one gets this year's prefix and the next run number; the run carries on
@@ -359,6 +372,7 @@ async function checkPaidLock(db, table, before, after) {
 
 async function create(db, schema, table, body) {
   const t = tableOf(schema, table);
+  body = normalizeBody(table, body);
   if (table === 'patients' && body && (body.hn == null || String(body.hn).trim() === '')) body = { ...body, hn: await nextHn(db) };
   if (table === 'visits' && body && body.queue_no == null && t.columns.has('queue_no')) body = { ...body, queue_no: await nextQueueNo(db, body.visit_date) };
   const { cols, vals } = pickColumns(db, t, body);
@@ -375,6 +389,7 @@ async function create(db, schema, table, body) {
 
 async function update(db, schema, table, id, body) {
   const t = tableOf(schema, table);
+  body = normalizeBody(table, body);
   const before = await get(db, schema, table, id); // 404 when missing
   const { cols, vals } = pickColumns(db, t, body);
   for (const [i, k] of cols.entries()) {
@@ -389,6 +404,44 @@ async function update(db, schema, table, id, body) {
     await run(db, `UPDATE ${q(table)} SET ${cols.map(k => `${q(k)} = ?`).join(', ')} WHERE ${q('id')} = ?`, [...vals, Number(id)]);
   }
   return get(db, schema, table, id);
+}
+
+// A drug's barcode scanned at the label page: add the drug to the visit, or add
+// that barcode's units to the row it already has. The visit row is locked first so
+// two quick scans of one box are counted one after the other, never as two rows.
+async function scanBarcode(db, schema, visitId, barcode) {
+  const code = cleanBarcode(barcode);
+  const vid = Number(visitId);
+  if (!Number.isInteger(vid)) throw new ApiError(404, 'ไม่พบการตรวจนี้', 'NOT_FOUND');
+  if (!code) throw new ApiError(400, 'ไม่มีบาร์โค้ด', 'NO_BARCODE');
+  return db.transaction(async tx => {
+    const q = tx.quote;
+    const v = await tx.query(`SELECT ${q('id')} FROM ${q('visits')} WHERE ${q('id')} = ? FOR UPDATE`, [vid]);
+    if (!v.rows.length) throw new ApiError(404, 'ไม่พบการตรวจนี้', 'NOT_FOUND');
+    const bc = (await tx.query(`SELECT * FROM ${q('medicine_barcodes')} WHERE ${q('barcode')} = ?`, [code])).rows[0];
+    if (!bc) throw new ApiError(404, 'ไม่พบยาที่มีบาร์โค้ดนี้ — เพิ่มบาร์โค้ดที่หน้าตั้งค่า → รายการยา', 'NO_BARCODE');
+    const medicine = await get(tx, schema, 'medicines', bc.medicine_id);
+    const added = Math.max(1, Number(bc.qty_per_scan) || 1);
+    if (await isPaid(tx, vid)) throw new ApiError(409, PAID_MSG, 'PAID');
+    const rx = tableOf(schema, 'prescriptions');
+    const have = (await tx.query(`SELECT ${q('id')}, ${q('quantity')} FROM ${q('prescriptions')} WHERE ${q('visit_id')} = ? AND ${q('medicine_id')} = ?`, [vid, medicine.id])).rows[0];
+    if (have) {
+      await tx.query(`UPDATE ${q('prescriptions')} SET ${q('quantity')} = ?, ${q('sticker_printed')} = ? WHERE ${q('id')} = ?`,
+        [Number(have.quantity || 0) + added, toDb(tx, rx.columns.get('sticker_printed'), false), have.id]);
+      return { prescription: await get(tx, schema, 'prescriptions', have.id), medicine, created: false, added };
+    }
+    if (!String(medicine.default_usage || '').trim()) {
+      const e = new ApiError(422, `ยา “${medicine.drug_name}” ยังไม่ได้ตั้งวิธีใช้ — กรอกวิธีใช้ในฟอร์มที่เปิดขึ้น`, 'NO_USAGE');
+      e.extra = { medicine_id: medicine.id, added };
+      throw e;
+    }
+    const row = { visit_id: vid, medicine_id: medicine.id, quantity: added, usage_instruction: medicine.default_usage, meal_timing: 'หลังอาหาร', sticker_printed: false };
+    const cols = Object.keys(row), vals = cols.map(k => toDb(tx, rx.columns.get(k), row[k]));
+    const sql = `INSERT INTO ${q('prescriptions')} (${cols.map(q).join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`;
+    const res = await tx.query(tx.dialect === 'pg' ? sql + ` RETURNING ${q('id')}` : sql, vals);
+    const id = tx.dialect === 'pg' ? res.rows[0].id : res.insertId;
+    return { prescription: await get(tx, schema, 'prescriptions', id), medicine, created: true, added };
+  });
 }
 
 async function remove(db, schema, table, id) {
@@ -415,4 +468,4 @@ async function run(db, sql, vals) {
   }
 }
 
-module.exports = { nextQueueNo, nextHn, hnPrefix, ApiError, ensureTables, seedIfEmpty, syncIdCounters, createTableSql, list, get, create, update, remove, toDb, fromDb };
+module.exports = { scanBarcode, nextQueueNo, nextHn, hnPrefix, ApiError, ensureTables, seedIfEmpty, syncIdCounters, createTableSql, list, get, create, update, remove, toDb, fromDb };

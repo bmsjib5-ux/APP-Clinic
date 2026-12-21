@@ -154,7 +154,11 @@
     appointments.push({ id: appointments.length + 1, patient_id: 6, visit_id: 8, appt_date: today, appt_time: '10:30', reason: 'ติดตามอาการถ่ายเหลว ถ้ายังถ่ายบ่อยให้มาก่อนนัด', status: 'นัดไว้' });
     payments.forEach(p => { p.other_total = 0; });
 
-    return { patients, medicines, visits, prescriptions, payments, charge_items, visit_charges, appointments };
+    // barcodes on the boxes / bags, as scanned at the label page (paracetamol comes in clinic bags of 10)
+    const medicine_barcodes = [
+      [1, '8850000000011', 10, 'ถุงแบ่ง 10 เม็ด'], [2, '8850000000028', 1, 'แผง'], [4, '8850000000042', 1, 'ขวด'], [7, '8850000000073', 1, 'ซอง']
+    ].map((r, i) => ({ id: i + 1, medicine_id: r[0], barcode: r[1], qty_per_scan: r[2], note: r[3] }));
+    return { patients, medicines, medicine_barcodes, visits, prescriptions, payments, charge_items, visit_charges, appointments };
   }
 
   // Clinic settings shown before anything is saved in the settings menu.
@@ -179,5 +183,5 @@
     })
   };
 
-  return { buildSampleData, SETTINGS_DEFAULTS, TABLE_ORDER: ['patients', 'medicines', 'visits', 'prescriptions', 'payments', 'charge_items', 'visit_charges', 'appointments'] };
+  return { buildSampleData, SETTINGS_DEFAULTS, TABLE_ORDER: ['patients', 'medicines', 'medicine_barcodes', 'visits', 'prescriptions', 'payments', 'charge_items', 'visit_charges', 'appointments'] };
 });

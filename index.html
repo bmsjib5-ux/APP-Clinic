@@ -218,7 +218,7 @@ table.data th.k-queue_no,table.data td.k-queue_no{text-align:center}
 #tl table.data th.k-queue_no{width:4.5rem}
 #tl table.data th.c-count{width:4.4rem}
 #tl table.t-visits th.k-patient_id{width:16%}
-#tl table.t-visits{min-width:1450px} /* many columns: on a narrower screen the table scrolls sideways inside its box */
+#tl table.t-visits{min-width:1520px} /* many columns: on a narrower screen the table scrolls sideways inside its box */
 #tl table.t-visits :is(th,td).k-queue_no{position:sticky;left:0}#tl table.t-visits :is(th.c-act,td.actions){position:sticky;right:0}
 #tl table.t-visits td:is(.k-queue_no,.actions){background:#fff;z-index:1}#tl table.t-visits th:is(.k-queue_no,.c-act){z-index:3}
 #tl table.t-visits td.actions{box-shadow:-1px 0 0 var(--line)}
@@ -244,6 +244,40 @@ button.stbtn .badge::after{content:" ⇄";font-weight:700}
 .tsearch{display:flex;gap:.5rem;flex:1 1 260px;min-width:0}
 .toolbar select{max-width:15rem}
 .tablehead{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 .8rem;padding-bottom:.4rem}
+#sharedlg{width:min(760px,96vw)}
+#sharedlg .dlg-body{padding:1rem 1.2rem}
+.shlink{display:flex;gap:1rem;align-items:flex-start;border:1px solid var(--line-strong);border-radius:var(--radius);padding:.8rem;margin-bottom:1rem;background:#f6fbfd}
+.lanbox{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:flex-start;margin:.75rem 0}.lanbox>div:last-child{flex:1 1 12rem;min-width:0}.lanbox code{overflow-wrap:anywhere}.lanqr{flex:0 0 8rem}.lanqr svg{width:8rem;height:8rem;display:block}
+.lancard{width:9cm;margin:0 auto;text-align:center;border:1px solid #000;padding:.6cm;font-size:12pt}.lancard h2{margin:0 0 .2cm;font-size:16pt}.lancard svg{width:6cm;height:6cm;display:block;margin:.3cm auto}.lancard .lcurl{font-family:monospace;font-size:13pt;font-weight:700}
+.shqr{flex:0 0 9.5rem}.shqr svg{width:9.5rem;height:9.5rem;display:block}
+.shurl code{word-break:break-all;font-size:.9rem}
+.shsend h3{font-size:1.05rem;margin:0 0 .5rem;color:var(--pri-d)}
+dl.shprev{display:grid;grid-template-columns:auto 1fr;gap:.25rem .9rem;margin:0 0 .4rem}dl.shprev dt{color:var(--muted)}dl.shprev dd{margin:0}dl.shprev ul{margin:0;padding-left:1.1rem}
+.shconsent{display:flex;gap:.5rem;align-items:center;font-weight:700;margin:.8rem 0 .5rem}.shconsent input{width:1.3rem;height:1.3rem}
+.btn.warnbtn{border-color:#d97706;color:#92400e;background:#fff7ed}
+@media (max-width:560px){.shlink{flex-direction:column}}
+.ffiles{margin-right:auto;display:flex;align-items:center;gap:.5rem;min-width:0;flex:1 1 auto}
+.ffiles .ffl{list-style:none;margin:0;padding:.4rem .4rem 0 0;display:flex;flex-wrap:wrap;gap:.35rem .5rem;min-width:0}
+.ffiles .ffl li{position:relative;flex:0 0 auto}
+.fmini{display:flex;align-items:center;justify-content:center;width:2.6rem;height:2.1rem;border:1px solid var(--line-strong);border-radius:6px;background:#fff;overflow:hidden;padding:0;font-size:.7rem;font-weight:700;color:var(--pri-d);text-decoration:none;cursor:pointer}
+.fmini img{width:100%;height:100%;object-fit:cover}
+.fminidel{position:absolute;top:-.35rem;right:-.35rem;width:1.05rem;height:1.05rem;border-radius:50%;border:0;background:var(--bad);color:#fff;font-size:.75rem;line-height:1;padding:0;cursor:pointer}
+#imgview{max-width:96vw;max-height:96vh;padding:.5rem;border:0;border-radius:var(--radius)}#imgview::backdrop{background:rgba(0,0,0,.75)}
+#imgview img{display:block;max-width:calc(96vw - 1rem);max-height:calc(96vh - 3.5rem);margin-top:.4rem}
+.bcsec{grid-column:1/-1;border-top:1px solid var(--line);margin-top:.6rem;padding-top:.6rem}
+.bcsec h3{font-size:1rem;margin:0 0 .4rem;color:var(--pri-d)}
+.bctable{margin-bottom:.5rem}.bctable code{font-size:.95rem}
+.bcadd{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:flex-end}
+.bcadd label{display:flex;flex-direction:column;font-size:.9rem;font-weight:700}
+.bcadd label:nth-child(2){flex-direction:row;align-items:center;gap:.3rem;white-space:nowrap}
+.bcadd input{font:inherit;padding:.3rem .5rem;border:1px solid var(--line-strong);border-radius:var(--radius);min-height:2.3rem}
+#bcQty{width:4.5rem}
+.bclabel{width:60mm;padding:2mm;text-align:center;font-size:10pt}.bclabel .bcname{font-weight:800}.bclabel svg{width:100%;height:auto}
+.scanbar{display:flex;align-items:center;gap:.4rem .8rem;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:var(--radius);padding:.5rem .8rem;margin:0 0 .8rem}
+.scanbar label{font-weight:800;color:var(--pri-d);display:flex;align-items:center;gap:.3rem}
+.scanbar input{font:inherit;font-size:1.05rem;min-height:2.6rem;padding:.3rem .7rem;border:2px solid var(--pri);border-radius:var(--radius);width:min(22rem,100%)}
+.scanbar input:disabled{opacity:.6}
+.scanst{font-weight:700;color:var(--pri-d)}
 .tablehead h1{border:0;margin:0;padding:0}
 .tablehead+.steps{margin:-.3rem 0 .7rem}
 .tsearch input,.toolbar select{font:inherit;font-size:1rem;padding:.5rem .8rem;border:1px solid var(--line-strong);border-radius:var(--radius);min-height:3rem}
@@ -585,7 +619,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 .sgbox li{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;padding:.35rem .75rem;cursor:pointer}
 .sgbox li[aria-selected="true"],.sgbox li:hover{background:var(--pri-l)}
 .sgbox .tag{font-size:.78rem;color:var(--mute);white-space:nowrap}
-.sgbox .tag.mine{color:var(--pri-d);font-weight:700}
+.sgbox .tag.mine{color:var(--pri-d);font-weight:700}.sgbox .tag.drug{color:var(--ok);font-weight:700}
 /* the visit form fills the whole screen; the text boxes take the spare height */
 #fdlg:has(#ffields.vform){width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:0}
 #fdlg:has(#ffields.vform) #fform{display:flex;flex-direction:column;height:100%}
@@ -764,7 +798,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L16 7"/></symbol></svg>
 <a class="skip" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
 <header class="topbar">
   <div class="brand" id="brand"><span class="logo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-clinic"></use></svg></span><span>คลินิกง่าย<small>ระบบบริหารงานคลินิก</small></span></div>
@@ -785,7 +819,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   <form id="fform" novalidate>
     <div class="dlg-head"><h2 id="fdlgTitle">แบบฟอร์ม</h2><button type="button" class="dlg-x" data-close aria-label="ปิด">×</button></div>
     <div class="dlg-body"><div id="falert" class="formalert" role="alert"></div><div id="ffields"></div><div id="sglive" class="sr-only" aria-live="polite"></div></div>
-    <div class="dlg-foot"><button type="button" class="btn" data-close>ยกเลิก</button><button type="submit" class="btn success big" id="fsave">บันทึก</button></div>
+    <div class="dlg-foot"><div id="ffiles" class="ffiles" role="group" aria-label="ไฟล์แนบ" hidden></div><button type="button" class="btn" data-close>ยกเลิก</button><button type="submit" class="btn success big" id="fsave">บันทึก</button></div>
   </form>
 </dialog>
 
@@ -800,6 +834,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 
 <script src="sample-data.js"></script>
 <script src="mock-api.js"></script>
+<script src="assets/qrcode.js"></script>
 <script>
 'use strict';
 // the visit's way through the clinic; DISPENSED is set on the label page once the drugs are handed over
@@ -883,11 +918,12 @@ const F={
 };
 const META={
   patients:{name:'ผู้ป่วย',title:'ทะเบียนผู้ป่วย',icon:'user',add:'เพิ่มผู้ป่วย',list:['hn','full_name','gender','phone','drug_allergy','chronic_disease'],sort:'id'},
-  medicines:{name:'รายการยา',icon:'pill',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage'],sort:'drug_name',order:'asc'},
-  visits:{name:'การตรวจ (เวชระเบียน)',title:'ห้องตรวจ',icon:'clipboard',add:'เพิ่มการตรวจ',list:['queue_no','visit_date','patient_id','nursing_note','physical_exam','diagnosis','_rx','_vc','service_fee','_total','status'],sort:'visit_date',
+  medicines:{name:'รายการยา',icon:'pill',add:'เพิ่มยา',list:['drug_name','strength','unit','price_per_unit','stock_qty','default_usage','_bc'],sort:'drug_name',order:'asc',
+    shown:[{k:'_bc',l:'จำนวนบาร์โค้ดของยานี้',tl:'บาร์โค้ด',t:'count',calc:1}]},
+  visits:{name:'การตรวจ (เวชระเบียน)',title:'ห้องตรวจ',icon:'clipboard',add:'เพิ่มการตรวจ',list:['queue_no','visit_date','patient_id','nursing_note','physical_exam','diagnosis','_rx','_vc','service_fee','_total','_files','status'],sort:'visit_date',
     // queue_no is given by the server: listed, never in the form; _ columns are worked out from other tables (calc: sorted in the browser, see fetchPage)
     shown:[{k:'queue_no',l:'คิว',tl:'คิว',t:'integer'},{k:'_rx',l:'จำนวนยา (รายการ)',tl:'ยา',t:'count',calc:1},{k:'_vc',l:'จำนวนค่าใช้จ่าย (รายการ)',tl:'ค่าใช้จ่าย',t:'count',calc:1},
-      {k:'_total',l:'ราคารวม (บาท)',tl:'ราคารวม',t:'number',calc:1}]}, // queue_no is given by the server: listed, never in the form
+      {k:'_total',l:'ราคารวม (บาท)',tl:'ราคารวม',t:'number',calc:1},{k:'_files',l:'จำนวนไฟล์แนบ เช่น ใบที่แพทย์เขียน',tl:'ไฟล์',t:'count',calc:1}]}, // queue_no is given by the server: listed, never in the form
   prescriptions:{name:'รายการสั่งยา (ฉลากยา)',icon:'list',add:'เพิ่มรายการสั่งยา',list:['visit_id','medicine_id','quantity','usage_instruction','meal_timing','sticker_printed'],sort:'id',group:'hn'},
   payments:{name:'การชำระเงิน',icon:'receipt',add:'เพิ่มการชำระเงิน',list:['receipt_no','visit_id','medicine_total','service_total','other_total','discount','grand_total','method','paid_at'],sort:'paid_at'},
   charge_items:{name:'รายการค่าใช้จ่าย',icon:'calc',add:'เพิ่มรายการค่าใช้จ่าย',list:['item_name','price','unit','active'],sort:'item_name',order:'asc',
@@ -933,7 +969,7 @@ async function api(path,opt={}){
   let res;
   try{res=await fetch(path,init)}catch(e){throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต')}
   let data=null;try{data=await res.json()}catch(e){}
-  if(!res.ok)throw new Error((data&&data.error)||`เกิดข้อผิดพลาด (รหัส ${res.status})`);
+  if(!res.ok){const e=new Error((data&&data.error)||`เกิดข้อผิดพลาด (รหัส ${res.status})`);e.status=res.status;e.data=data||{};throw e}
   return data;
 }
 
@@ -954,12 +990,22 @@ function refText(t,id){
   const p=REF.patients.get(Number(r.patient_id));
   return `${thDT(r.visit_date)} · ${p?p.full_name:'ผู้ป่วย #'+r.patient_id} · ${r.diagnosis||''}`;
 }
+// columns worked out from other tables (calc), per table
+async function addCalc(t,rows){
+  if(t==='visits')return addVisitTotals(rows);
+  if(t==='medicines'&&rows.length){
+    const d=await api('api/medicine_barcodes?'+qs({medicine_id_in:rows.map(r=>r.id).join(','),limit:1000}));
+    for(const r of rows)r._bc=d.rows.filter(b=>Number(b.medicine_id)===Number(r.id)).length;
+  }
+}
 // exam room list: how many drugs and other charges each visit has, and what it comes to
 async function addVisitTotals(rows){
   if(rows.length>150){for(let i=0;i<rows.length;i+=150)await addVisitTotals(rows.slice(i,i+150));return} // ~2-3 drugs a visit stays under the 1000-row limit
   const ids=rows.map(r=>r.id).join(','),get=(t,x={})=>api(`api/${t}?`+qs({visit_id_in:ids,limit:1000,...x})).then(d=>d.rows);
-  const [rx,vc,pay]=await Promise.all([get('prescriptions'),get('visit_charges'),get('payments',{sort:'paid_at',order:'desc'}),loadRefs(['medicines'])]);
+  const [rx,vc,pay,nf]=await Promise.all([get('prescriptions'),get('visit_charges'),get('payments',{sort:'paid_at',order:'desc'}),
+    api('api/visit_files/counts?'+qs({visit_id_in:ids})).catch(()=>({})),loadRefs(['medicines'])]);
   for(const r of rows){
+    r._files=Number(nf[r.id])||0;
     const mine=a=>a.filter(x=>Number(x.visit_id)===Number(r.id));
     const myRx=mine(rx),myVc=mine(vc),paid=mine(pay)[0];
     r._rx=myRx.length;r._vc=myVc.length;
@@ -1168,7 +1214,7 @@ async function renderPatient(m,id){
     ${(a=>a||v.note?`<dt>นัดครั้งถัดไป</dt><dd>${a?`<b>${thDate(a.appt_date)}</b> ${apptBadge(a.status)}${v.note?' · ':''}`:''}${esc(v.note||'')}</dd>`:'')(apByVisit.get(Number(v.id)))}</dl>
     <div class="btnrow"><button type="button" class="btn small" data-ev="${v.id}">แก้ไข</button>
     <button type="button" class="btn small" data-st="${v.id}">สั่งยา / ฉลากยา</button>
-    <button type="button" class="btn small" data-bill="${v.id}">คิดเงิน</button></div></article>`).join(''):emptyHTML('ยังไม่มีประวัติการตรวจ กดปุ่ม “บันทึกการตรวจครั้งใหม่”')}</div></section></div>`;
+    <button type="button" class="btn small" data-bill="${v.id}">คิดเงิน</button>${v.diagnosis?`<button type="button" class="btn small" data-share="${v.id}">${ico('send')} ส่งผล</button>`:''}</div></article>`).join(''):emptyHTML('ยังไม่มีประวัติการตรวจ กดปุ่ม “บันทึกการตรวจครั้งใหม่”')}</div></section></div>`;
   fitCols();
   $('#back').onclick=()=>go('search');
   $('#editp').onclick=()=>openForm('patients',p,{},()=>render());
@@ -1176,6 +1222,7 @@ async function renderPatient(m,id){
   m.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>openForm('visits',vs.rows.find(v=>v.id==b.dataset.ev),{},()=>render()));
   m.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>go('sticker',{vid:b.dataset.st}));
   m.querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>go('bill',{vid:b.dataset.bill}));
+  wireShareButtons(m);
 }
 
 /* ---------- visit picker (sticker / bill) ---------- */
@@ -1207,6 +1254,27 @@ async function renderPicker(m,mode){
 }
 
 /* ---------- stickers ---------- */
+/*code128*/
+// Code 128, subset B (printable ASCII): bar/space widths per symbol, value = char code - 32.
+const C128=('212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112').split(' ');
+function code128Widths(text){
+  const s=String(text);
+  if(!/^[\x20-\x7e]+$/.test(s))throw new Error('บาร์โค้ดใช้ได้เฉพาะตัวเลขและอักษรอังกฤษ');
+  const vals=[...s].map(c=>c.charCodeAt(0)-32);
+  const check=vals.reduce((a,v,i)=>a+v*(i+1),104)%103;
+  const widths=[104,...vals,check,106].flatMap(v=>[...C128[v]].map(Number));
+  return {widths,check};
+}
+function code128B(text,h=50){
+  const {widths}=code128Widths(text),q=10,total=widths.reduce((a,b)=>a+b,0)+q*2;
+  let x=q,bars='';
+  widths.forEach((w,i)=>{if(i%2===0)bars+=`<rect x="${x}" y="0" width="${w}" height="${h}"/>`;x+=w});
+  const t=String(text).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${h+14}" class="bc128" role="img" aria-label="บาร์โค้ด ${t}"><g fill="#000">${bars}</g><text x="${total/2}" y="${h+12}" font-size="11" text-anchor="middle" font-family="monospace">${t}</text></svg>`;
+}
+// a barcode the clinic prints for a drug that has none of its own (repacked drugs)
+function clinicBarcode(medId,qty){return 'CL'+String(medId).padStart(6,'0')+(Number(qty)>1?'-'+Number(qty):'')}
+/*/code128*/
 function stickerHTML(r,p,v){
   const md=REF.medicines.get(Number(r.medicine_id))||{};
   return `<div class="sticker"><div class="st-clinic"><span>${esc(SET.clinic_name)}</span><span>${thDate(v.visit_date)}</span></div>
@@ -1217,7 +1285,13 @@ function stickerHTML(r,p,v){
   ${r.meal_timing?`<span class="st-meal">${esc(r.meal_timing)}</span>`:''}
   ${md.warning?`<div class="st-warn">คำเตือน: ${esc(md.warning)}</div>`:''}</div>`;
 }
-function printHTML(html){$('#printArea').innerHTML=html;window.print()}
+// The dispensing computer's label window (opened with ?print=label, Chrome --kiosk-printing)
+// prints straight to the label printer, so it prints drug labels only.
+const PRINT_LABEL_ONLY=(()=>{try{if(new URLSearchParams(location.search).get('print')==='label')sessionStorage.setItem('clinic-print','label');return sessionStorage.getItem('clinic-print')==='label'}catch(e){return false}})();
+function printHTML(html,kind='other'){
+  if(PRINT_LABEL_ONLY&&kind!=='label'){toast('หน้าต่างนี้พิมพ์ฉลากยาอย่างเดียว — พิมพ์ใบเสร็จจากหน้าต่างปกติ','err');return false}
+  $('#printArea').innerHTML=html;window.print();return true;
+}
 async function renderSticker(m,vid){
   m.innerHTML=LOADING;
   const v=await api('api/visits/'+encodeURIComponent(vid));
@@ -1227,6 +1301,9 @@ async function renderSticker(m,vid){
   ${rows.length?`<button type="button" class="btn primary" id="prt">พิมพ์ฉลากที่เลือก</button>`:''}
   <button type="button" class="btn" id="tobill">ไปคิดเงิน →</button><button type="button" class="btn" id="back">← เลือกผู้ป่วยคนอื่น</button></div></div>
   <p class="steps">ขั้นที่ 2: ตรวจรายการยา เลือกรายการที่จะพิมพ์ แล้วกด “พิมพ์ฉลาก”</p>
+  ${v.status===ST_PAID?'':`<form class="scanbar" id="scanf" autocomplete="off"><label for="scan">${ico('scan')} สแกนยา</label>
+    <input id="scan" name="scan" inputmode="none" autocomplete="off" spellcheck="false" placeholder="ยิงบาร์โค้ดที่กล่องหรือถุงยา" aria-describedby="scanh">
+    <span id="scanh" class="pmeta">สแกนแล้วระบบเพิ่มยา คิดเงิน และพิมพ์ฉลากให้ทันที · สแกนยาเดิมซ้ำ = เพิ่มจำนวน</span><span id="scanst" class="scanst" role="status"></span></form>`}
   <div class="twocol"><div class="colmain">${patientBanner(p,v,true)}
   ${rows.length?`<ul class="rxlist fitcol">${rows.map(r=>{const md=REF.medicines.get(Number(r.medicine_id))||{};return `<li class="rx">
     <input type="checkbox" id="ck${r.id}" data-ck="${r.id}" ${r.sticker_printed?'':'checked'} aria-label="เลือกพิมพ์ฉลาก ${esc(md.drug_name||'')}">
@@ -1247,13 +1324,24 @@ async function renderSticker(m,vid){
     catch(e){toast(e.message,'err');sd.disabled=false}
   };
   $('#addrx').onclick=()=>openForm('prescriptions',null,{visit_id:Number(vid),sticker_printed:false,meal_timing:'หลังอาหาร'},()=>render());
+  const sf=$('#scanf'),sc=$('#scan');
+  if(sf){
+    setTimeout(()=>{if(!document.querySelector('dialog[open]'))sc.focus()},0); // after render() focuses the heading
+    // The box is never disabled: a second scan typed while the first is still being added joins the queue.
+    sf.onsubmit=e=>{
+      e.preventDefault();const code=sc.value.trim();sc.value='';if(!code)return;
+      SCANQ({vid,p,v,code});scanStatus();
+    };
+    sf.addEventListener('scancode',e=>{SCANQ({vid,p,v,code:e.detail});scanStatus()}); // codes typed during a re-render
+    scanStatus();
+  }
   m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openForm('prescriptions',rows.find(r=>r.id==b.dataset.e),{},()=>render()));
   m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const r=rows.find(x=>x.id==b.dataset.d);delRow('prescriptions',r,refText('medicines',r.medicine_id))});
   const prt=$('#prt');
   if(prt)prt.onclick=async()=>{
     const ids=[...m.querySelectorAll('[data-ck]:checked')].map(c=>Number(c.dataset.ck));
     if(!ids.length){toast('กรุณาเลือกยาอย่างน้อย 1 รายการ','err');return}
-    printHTML(`<div class="stickers">${rows.filter(r=>ids.includes(r.id)).map(r=>stickerHTML(r,p,v)).join('')}</div>`);
+    printHTML(`<div class="stickers">${rows.filter(r=>ids.includes(r.id)).map(r=>stickerHTML(r,p,v)).join('')}</div>`,'label');
     try{
       await Promise.all(ids.map(id=>api('api/prescriptions/'+id,{method:'PUT',body:{sticker_printed:true}})));
       toast(`พิมพ์ฉลาก ${ids.length} รายการ และบันทึกสถานะแล้ว`);
@@ -1313,7 +1401,7 @@ async function renderBill(m,vid){
     none:'การตรวจยังไม่มีค่าแพทย์ กรุณากรอก (ใส่ 0 ถ้าไม่เก็บ)'}[feeSrc];
   const row=(l,del)=>`<tr><td>${esc(l.name)}</td><td class="num">${esc(l.qty)} ${esc(l.unit)}</td><td class="num">${money(l.price)}</td><td class="num">${money(l.sub)}</td>${paid?'':`<td>${del?`<button type="button" class="btn small danger" data-delvc="${esc(l.id)}" aria-label="ลบ ${esc(l.name)}">ลบ</button>`:''}</td>`}</tr>`;
   const head=t=>`<tr class="sub"><th colspan="${paid?4:5}">${t}</th></tr>`;
-  const itemTable=`<div class="card bill fitcol"><div class="billhead"><h2>รายการค่าใช้จ่าย</h2><span class="btnrow"><button type="button" class="btn small" id="edv">แก้ไขการตรวจ</button><button type="button" class="btn small" id="tost">แก้ไขรายการยา</button></span></div><table>
+  const itemTable=`<div class="card bill fitcol"><div class="billhead"><h2>รายการค่าใช้จ่าย</h2><span class="btnrow"><button type="button" class="btn small" id="edv">แก้ไขการตรวจ</button><button type="button" class="btn small" id="tost">แก้ไขรายการยา</button>${v.diagnosis?`<button type="button" class="btn small" data-share="${v.id}">${ico('send')} ส่งผล</button>`:''}</span></div><table>
     <thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">ราคา/หน่วย</th><th class="num">รวม (บาท)</th>${paid?'':'<th><span class="sr-only">ลบ</span></th>'}</tr></thead><tbody>
     ${head('ค่ายา')}${lines.length?lines.map(l=>row(l,false)).join(''):`<tr><td colspan="${paid?4:5}">ไม่มีรายการยา</td></tr>`}
     <tr class="tot"><td colspan="3">รวมค่ายา</td><td class="num">${money(medTotal)}</td>${paid?'':'<td></td>'}</tr>
@@ -1341,8 +1429,9 @@ async function renderBill(m,vid){
   $('#back').onclick=()=>go('bill');
   $('#tost').onclick=()=>go('sticker',{vid});
   $('#edv').onclick=()=>openForm('visits',v,{},()=>render());
+  wireShareButtons(m);
   const allLines=[...lines,...extras];
-  if(paid){$('#reprint').onclick=()=>printHTML(receiptHTML(paid,p,v,allLines));return}
+  if(paid){$('#reprint').onclick=()=>printHTML(receiptHTML(paid,p,v,allLines),'receipt');return}
   $('#addvc').onclick=async()=>{
     try{await loadRefs(['charge_items'])}catch(e){toast(e.message,'err');return}
     if(![...REF.charge_items.values()].some(r=>r.active!==false)){toast('ยังไม่มีรายการค่าใช้จ่าย เพิ่มได้ที่เมนู ตั้งค่า › รายการค่าใช้จ่าย','err');return}
@@ -1382,7 +1471,7 @@ async function renderBill(m,vid){
       const pay=await api('api/payments',{method:'POST',body});
       await api('api/visits/'+encodeURIComponent(vid),{method:'PUT',body:f===saved?{status:'ชำระเงินแล้ว'}:{status:'ชำระเงินแล้ว',service_fee:f}});
       toast('บันทึกการชำระเงินเรียบร้อยแล้ว');
-      printHTML(receiptHTML(pay||body,p,v,allLines));
+      printHTML(receiptHTML(pay||body,p,v,allLines),'receipt');
       render();
     }catch(err){$('#payerr').innerHTML=errHTML(err.message);toast(err.message,'err');btn.disabled=false;btn.textContent='รับเงินและพิมพ์ใบเสร็จ'}
   };
@@ -1491,7 +1580,7 @@ async function fetchPage(t,st,extra){
   const c=colOf(t,st.sort);
   if(!(c&&(c.calc||c.t==='ref')))return api(`api/${t}?`+qs({q:st.q,sort:st.sort,order:st.order,limit:st.limit,offset:st.offset,...extra}));
   const all=await api(`api/${t}?`+qs({q:st.q,sort:'id',order:'desc',limit:1000,...extra}));
-  if(c.calc)await addVisitTotals(all.rows);else await loadRefs([c.ref]);
+  if(c.calc)await addCalc(t,all.rows);else await loadRefs([c.ref]);
   const key=r=>c.calc?Number(r[c.k])||0:refKey(c.ref,r[c.k]);
   const dir=st.order==='asc'?1:-1;
   all.rows.sort((a,b)=>dir*byKey(key(a),key(b))||b.id-a.id);
@@ -1508,7 +1597,7 @@ async function loadTable(t){
     if(extra===null){tl.innerHTML=emptyHTML(noneMsg);return}
     const [d,paidV]=await Promise.all([fetchPage(t,st,extra),PAID_LOCK[t]?paidVisitIds().catch(()=>new Set()):null,needs.length?loadRefs(needs):null]);
     const isPaid=r=>!!paidV&&paidV.has(Number(r.visit_id));
-    if(t==='visits'&&d.rows.length&&!d.calcSorted)await addVisitTotals(d.rows);
+    if(d.rows.length&&!d.calcSorted)await addCalc(t,d.rows);
     if(!d.rows.length&&st.offset>0){st.offset=0;return loadTable(t)}
     if(!d.rows.length&&M.date&&rangeOn('t:'+t)){tl.innerHTML=emptyHTML(noneMsg);return}
     if(!d.rows.length){tl.innerHTML=emptyHTML(st.q?`ไม่พบข้อมูลที่ตรงกับ “${esc(st.q)}”`:`ยังไม่มีข้อมูล${M.name} กดปุ่ม “+ ${M.add}” เพื่อเริ่มต้น`);return}
@@ -1662,6 +1751,7 @@ function wireVisitForm(form,row){
     const el=E[b.dataset.qp],v=el.value.replace(/[\s,]+$/,'');el.value=v?v+', '+b.textContent:b.textContent;
     el.focus();el.setSelectionRange(el.value.length,el.value.length);
   });
+  delete form.orderDrug;delete form.rxState; // the form element is reused: no ordering into the last visit opened
   wireSuggest(form,row);
   wireNoteVitals(form);
   if(row)wireVisitRx(form,row);
@@ -1689,6 +1779,21 @@ function wireVisitRx(form,row){
       if(locked){E.service_fee.readOnly=true;E.service_fee.title=PAID_NOTE;msg.hidden=true}
       paint();
     }catch(e){box.innerHTML=errHTML(e.message)}
+  };
+  // Typing a drug's name in the exam notes orders it too (wireSuggest); quantity 1, changed in the list.
+  const ordering=new Set();
+  form.rxState=id=>locked?'locked':pr.some(r=>Number(r.medicine_id)===Number(id))?'has':'';
+  form.orderDrug=async id=>{
+    const m=med(id),st=form.rxState(id);
+    if(st==='locked'){say(PAID_NOTE,true);return false}
+    if(st==='has'){say(`มี ${m.drug_name} ในการตรวจนี้แล้ว แก้จำนวนที่รายการเดิมแทน`,true);return false}
+    if(ordering.has(Number(id)))return false; // a quick second pick while the first is saving
+    ordering.add(Number(id));
+    try{
+      pr.push(await api('api/prescriptions',{method:'POST',body:{visit_id:vid,medicine_id:Number(id),quantity:1,usage_instruction:m.default_usage||'ตามแพทย์สั่ง',meal_timing:'หลังอาหาร',sticker_printed:false}}));
+      paint();say(`สั่ง ${m.drug_name} 1 ${m.unit||''} แล้ว — แก้จำนวนได้ในรายการยา`);return true;
+    }catch(e){say(e.message,true);if(/มียานี้/.test(e.message))load();return false}
+    finally{ordering.delete(Number(id))}
   };
   const qtyIn=(kind,r,label)=>locked?esc(r.quantity):`<input type="number" min="1" step="1" inputmode="numeric" class="rxq" data-kind="${kind}" data-id="${esc(r.id)}" value="${esc(r.quantity)}" aria-label="จำนวน ${esc(label)}">`;
   const del=(kind,r,label)=>locked?'':`<button type="button" class="rxdel" data-kind="${kind}" data-id="${esc(r.id)}" aria-label="ลบ ${esc(label)}" title="ลบ">×</button>`;
@@ -1876,6 +1981,19 @@ function suggestFor(k,q,pid,rows,selfId){
   for(const e of [...hist.filter(e=>e.mine),...qp,...hist.filter(e=>!e.mine)]){if(seen.has(e.text))continue;seen.add(e.text);out.push(e);if(out.length>=8)break}
   return out;
 }
+// Drugs whose name holds every word typed (2+ letters), for the exam notes: picking one also orders it.
+function drugMatches(q,form){
+  const words=String(q||'').toLowerCase().split(/\s+/).filter(Boolean);
+  if(!words.length||words.join('').length<2||!REF.medicines)return [];
+  const out=[];
+  for(const m of REF.medicines.values()){
+    const name=`${m.drug_name}${m.strength?' '+m.strength:''}`,h=name.toLowerCase();
+    if(!words.every(w=>h.includes(w)))continue;
+    const st=form.rxState(m.id);
+    out.push({text:name,drug:m.id,order:!st,tag:st==='has'?'สั่งแล้ว':st==='locked'?'ชำระเงินแล้ว สั่งเพิ่มไม่ได้':`สั่งยา · ${money(m.price_per_unit)}/${m.unit||''}`});
+  }
+  return out.sort((a,b)=>a.text.localeCompare(b.text,'th')).slice(0,5);
+}
 function wireSuggest(form,row){
   let rows=[];suggestRows().then(r=>{rows=r}).catch(()=>{});
   for(const k of SG_KEYS){
@@ -1892,8 +2010,9 @@ function wireSuggest(form,row){
       if(act>=0){el.setAttribute('aria-activedescendant',box.id+'_'+act);box.children[act].scrollIntoView({block:'nearest'})}else el.removeAttribute('aria-activedescendant')};
     const open=()=>{
       items=suggestFor(k,curSeg(el).q,Number(form.elements.patient_id.value)||0,rows,row&&row.id);
+      if(k==='physical_exam'&&form.orderDrug){const d=drugMatches(curSeg(el).q,form);if(d.length)items=[...d,...items].slice(0,8)}
       if(!items.length){close();return}
-      box.innerHTML=items.map((e,i)=>`<li role="option" id="${box.id}_${i}" aria-selected="false"><span>${esc(e.text)}</span><span class="tag${e.mine?' mine':''}">${e.mine?'ผู้ป่วยรายนี้':e.phrase?'สำเร็จรูป':'ใช้ '+e.n+' ครั้ง'}</span></li>`).join('');
+      box.innerHTML=items.map((e,i)=>`<li role="option" id="${box.id}_${i}" aria-selected="false"><span>${esc(e.text)}</span><span class="tag${e.mine?' mine':''}${e.drug?' drug':''}">${e.drug?e.tag:e.mine?'ผู้ป่วยรายนี้':e.phrase?'สำเร็จรูป':'ใช้ '+e.n+' ครั้ง'}</span></li>`).join('');
       act=-1;box.hidden=false;box.classList.remove('up');
       const dr=$('#fdlg').getBoundingClientRect(),br=box.getBoundingClientRect(),fr=el.getBoundingClientRect();
       if(br.bottom>dr.bottom-60&&fr.top-br.height>dr.top+50)box.classList.add('up');
@@ -1904,6 +2023,7 @@ function wireSuggest(form,row){
       const e=items[i];if(!e)return;const {st,en}=curSeg(el),v=el.value;
       el.value=v.slice(0,st)+e.text+v.slice(en);const c=st+e.text.length;el.setSelectionRange(c,c);
       close();picking=true;el.dispatchEvent(new Event('input',{bubbles:true}));picking=false;
+      if(e.drug&&e.order)form.orderDrug(e.drug);
     };
     el.addEventListener('input',()=>{if(!picking)open()});
     el.addEventListener('focus',()=>{if(!el.value.trim())open()});
@@ -1982,6 +2102,9 @@ async function openForm(t,row,defs={},after){
     const rc=()=>{E.grand_total.value=Math.max(0,n('medicine_total')+n('service_total')+n('other_total')-n('discount')).toFixed(2)};
     ['medicine_total','service_total','other_total','discount'].forEach(k=>E[k].addEventListener('input',rc));
   }
+  $('#ffiles').hidden=t!=='visits';$('#ffiles').innerHTML='';
+  if(t==='visits')renderFiles(row);
+  if(t==='medicines')ff.insertAdjacentHTML('beforeend',`<section class="bcsec" id="bcsec" aria-labelledby="bch"><h3 id="bch">บาร์โค้ด</h3><div id="bcbody"></div></section>`),renderBarcodes(row);
   if(t==='visit_charges'){
     const sel=form.elements.charge_item_id,price=form.elements.unit_price;
     sel.addEventListener('change',()=>{const it=REF.charge_items.get(Number(sel.value));if(it)price.value=it.price});
@@ -2041,6 +2164,221 @@ $('#fform').addEventListener('submit',async e=>{
 });
 document.querySelectorAll('#fdlg [data-close]').forEach(b=>b.onclick=()=>{$('#fdlg').close();formCtx=null});
 // Esc (or a phone's back gesture) must not throw away what was typed: ask first when the form has changes.
+/*scanqueue*/
+// One scan at a time, in order; the worker reports its own errors. onIdle runs once the queue is empty.
+function serialQueue(worker,onIdle=()=>{}){
+  const items=[];let busy=false;
+  const run=async()=>{
+    if(busy)return;busy=true;
+    while(items.length){const it=items.shift();try{await worker(it)}catch(e){/* reported by the worker */}}
+    busy=false;await onIdle();
+  };
+  const push=it=>{items.push(it);run();return items.length+(busy?1:0)};
+  push.pending=()=>items.length+(busy?1:0);
+  return push;
+}
+// Keys typed while the label page re-renders (no scan box on screen): whole codes, and a partly typed rest.
+function splitScanKeys(s){const parts=String(s).split(/\r\n|\n|\r/);const rest=parts.pop();return {codes:parts.map(x=>x.trim()).filter(Boolean),rest}}
+/*/scanqueue*/
+async function scanOne({vid,p,v,code}){
+  try{
+    const r=await api(`api/visits/${encodeURIComponent(vid)}/scan`,{method:'POST',body:{barcode:code}});
+    const md=r.medicine,rx=r.prescription,name=`${md.drug_name}${md.strength?' '+md.strength:''}`;
+    REF.medicines.set(Number(md.id),md);
+    if(r.created){
+      if(printHTML(`<div class="stickers">${stickerHTML(rx,p,v)}</div>`,'label'))await api('api/prescriptions/'+rx.id,{method:'PUT',body:{sticker_printed:true}});
+      toast(`เพิ่ม ${name} จำนวน ${rx.quantity} ${md.unit||''} และพิมพ์ฉลากแล้ว`);
+    }else toast(`เพิ่ม ${name} +${r.added} เป็น ${rx.quantity} ${md.unit||''} — กดพิมพ์ฉลากใหม่`);
+  }catch(err){
+    toast(err.message,'err');
+    if(err.data&&err.data.code==='NO_USAGE')openForm('prescriptions',null,{visit_id:Number(vid),medicine_id:err.data.medicine_id,quantity:err.data.added,sticker_printed:false,meal_timing:'หลังอาหาร'},()=>render());
+  }finally{scanStatus()}
+}
+function scanStatus(){const el=$('#scanst');if(el){const n=SCANQ.pending();el.textContent=n?`กำลังเพิ่ม… (เหลือ ${n})`:''}}
+// After the last scan the page re-renders. Keys a scanner types meanwhile, into the old box or with no box on
+// screen, are kept (with what the old box already held) and replayed into the new box.
+let SCANKEYS=null;
+document.addEventListener('keydown',e=>{
+  if(SCANKEYS===null||e.ctrlKey||e.altKey||e.metaKey)return;
+  const a=document.activeElement;if(a&&a!==document.body&&a.id!=='scan'&&!a.matches('main,h1,[tabindex="-1"]'))return;
+  if(e.key==='Enter')SCANKEYS.push('\n');else if(e.key.length===1)SCANKEYS.push(e.key);else return;
+  e.preventDefault();
+},true);
+const SCANQ=serialQueue(scanOne,async()=>{
+  if(view.name!=='sticker')return;
+  const old=$('#scan');SCANKEYS=old?[...old.value]:[];if(old)old.value='';
+  try{await render()}finally{
+    const {codes,rest}=splitScanKeys(SCANKEYS.join(''));SCANKEYS=null;
+    const sc=$('#scan');
+    if(sc){sc.value=rest;if(!document.querySelector('dialog[open]'))sc.focus()}
+    if(codes.length&&$('#scanf'))codes.forEach(c=>$('#scanf').dispatchEvent(new CustomEvent('scancode',{detail:c})));
+  }
+});
+// Results sent to the patient: a private link (and QR code) on the results service.
+// The clinic server builds what is sent; the browser only previews and asks for consent.
+const shareLabel=s=>!s||s.expired?'ส่งผล':s.changed?'ส่งผลใหม่ (ข้อมูลเปลี่ยนหลังส่ง)':'ส่งผลแล้ว · ดูลิงก์';
+function wireShareButtons(root){
+  const bs=[...root.querySelectorAll('[data-share]')];
+  const label=(b,s)=>{b.innerHTML=`${ico('send')} ${esc(shareLabel(s))}`;b.classList.toggle('warnbtn',!!(s&&!s.expired&&s.changed))};
+  bs.forEach(b=>b.onclick=()=>openShareDialog(Number(b.dataset.share),s=>label(b,s)));
+  bs.slice(0,20).forEach(b=>api(`api/visits/${b.dataset.share}/share`).then(s=>label(b,s),()=>{}));
+}
+function qrSVG(text,alt='คิวอาร์โค้ดลิงก์ผลตรวจ'){
+  if(typeof qrcode!=='function')return '';
+  const q=qrcode(0,'M');q.addData(text);q.make();
+  return q.createSvgTag({cellSize:5,margin:2,scalable:true,alt});
+}
+// a card to stick up in the clinic: scan to open the program on another computer/tablet on the clinic network
+function lanCardHTML(url){
+  return `<div class="lancard"><h2>${esc(SET.clinic_name)}</h2><p>สแกนเพื่อเปิดโปรแกรมคลินิก</p>${qrSVG(url,'คิวอาร์โค้ดเปิดโปรแกรมคลินิก')}<p class="lcurl">${esc(url)}</p><p>ต้องต่อ Wi-Fi หรือสาย LAN ของคลินิกก่อน</p></div>`;
+}
+function sharePreviewHTML(p){
+  const rc=p.receipt,ap=p.next_appt;
+  return `<dl class="shprev"><dt>ผู้ป่วย</dt><dd>${esc(p.patient.full_name)} <span class="pmeta">HN ${esc(p.patient.hn)}</span></dd>
+    <dt>วันที่ตรวจ</dt><dd>${thDT(p.visit_date)}</dd><dt>การวินิจฉัย</dt><dd><b>${esc(p.diagnosis)}</b></dd>
+    <dt>ยา</dt><dd>${p.drugs.length?`<ul>${p.drugs.map(d=>`<li>${esc(d.name)}${d.strength?' '+esc(d.strength):''} × ${esc(d.quantity)} ${esc(d.unit)} — ${esc(d.usage)}${d.meal_timing?' · '+esc(d.meal_timing):''}</li>`).join('')}</ul>`:'-'}</dd>
+    <dt>ค่าใช้จ่าย</dt><dd>${rc?`ใบเสร็จ ${esc(rc.receipt_no)} · รวม ${money(rc.grand_total)} บาท`:'<span class="mute">ยังไม่ได้ชำระเงิน (ผู้ป่วยจะเห็นว่า “ยังไม่ได้ชำระเงิน”)</span>'}</dd>
+    <dt>นัดครั้งถัดไป</dt><dd>${ap?`${thDate(ap.date)}${ap.time?' เวลา '+esc(ap.time)+' น.':''} ${esc(ap.reason)}`:'-'}</dd></dl>
+    <p class="pmeta">ไม่ส่ง: บันทึกการพยาบาล ตรวจร่างกาย ประวัติ สัญญาณชีพ ประวัติแพ้ยา และไฟล์แนบ</p>`;
+}
+function shareLinkHTML(s){
+  return `<div class="shlink"><div class="shqr">${qrSVG(s.url)}</div><div>
+    <p><b>ลิงก์ผลตรวจ</b> ${s.expired?'<span class="badge bx">หมดอายุแล้ว</span>':''}${!s.expired&&s.changed?'<span class="badge b1">ข้อมูลเปลี่ยนหลังส่ง</span>':''}</p>
+    <p class="shurl"><code>${esc(s.url)}</code></p>
+    <div class="btnrow"><button type="button" class="btn small" id="shcopy">คัดลอก</button><button type="button" class="btn small danger" id="shrevoke">ยกเลิกลิงก์</button></div>
+    <p class="pmeta">ส่งเมื่อ ${thDT(s.sent_at)} · ใช้ได้ถึง ${thDT(s.expires_at)}<br>${s.local?'<b>ลิงก์นี้เปิดได้เฉพาะมือถือที่ต่อ Wi-Fi ของคลินิก</b> ให้ผู้ป่วยสแกนคิวอาร์โค้ดก่อนกลับบ้าน':'ส่งลิงก์ทาง LINE หรือ SMS หรือให้ผู้ป่วยสแกนคิวอาร์โค้ด'} ผู้ป่วยต้องกรอกวันเกิดก่อนดูผล</p></div></div>`;
+}
+async function openShareDialog(visitId,onChange=()=>{}){
+  let d=$('#sharedlg');
+  if(!d){document.body.insertAdjacentHTML('beforeend',`<dialog id="sharedlg" aria-labelledby="shTitle"><div class="dlg-head"><h2 id="shTitle">ส่งผลให้ผู้ป่วยทางออนไลน์</h2><button type="button" class="dlg-x" data-close aria-label="ปิด">×</button></div><div class="dlg-body" id="shbody"></div></dialog>`);
+    d=$('#sharedlg');d.querySelector('[data-close]').onclick=()=>d.close()}
+  const body=$('#shbody');body.innerHTML=LOADING;if(!d.open)d.showModal();
+  let live,prev;
+  try{[live,prev]=await Promise.all([api(`api/visits/${visitId}/share`),api(`api/visits/${visitId}/share/preview`)])}
+  catch(e){body.innerHTML=errHTML(e.message);return}
+  const draw=()=>{
+    body.innerHTML=`${live?shareLinkHTML(live):''}
+    <section class="shsend"><h3>${live?'ส่งผลใหม่ (ลิงก์เดิมจะถูกยกเลิก)':'ข้อมูลที่จะส่ง'}</h3>${sharePreviewHTML(prev)}
+    <label class="shconsent"><input type="checkbox" id="shok"> ผู้ป่วยยินยอมให้ส่งผลทางออนไลน์</label>
+    <div id="sherr" role="alert"></div>
+    <div class="btnrow"><button type="button" class="btn success" id="shgo" disabled>${ico('send')} ${live?'ส่งผลใหม่':'ส่ง'}</button><button type="button" class="btn" id="shclose">ปิด</button></div></section>`;
+    $('#shok').onchange=e=>{$('#shgo').disabled=!e.target.checked};
+    $('#shclose').onclick=()=>d.close();
+    $('#shgo').onclick=async()=>{
+      const b=$('#shgo');b.disabled=true;b.textContent='กำลังส่ง… (ครั้งแรกของวันอาจใช้เวลาถึง 1 นาที)';
+      try{const r=await api(`api/visits/${visitId}/share`,{method:'POST'});live={...r,expired:false,changed:false};onChange(live);toast('สร้างลิงก์ผลตรวจแล้ว');draw()}
+      catch(e){ // the old link may have been closed before the send failed: show what is live now
+        try{live=await api(`api/visits/${visitId}/share`)}catch(x){/* keep what we had */}
+        onChange(live);draw();$('#sherr').innerHTML=errHTML(e.message);
+      }
+    };
+    if(live){
+      $('#shcopy').onclick=()=>navigator.clipboard.writeText(live.url).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>toast('คัดลอกไม่ได้ — เลือกข้อความแล้วกด Ctrl+C','err'));
+      $('#shrevoke').onclick=async()=>{
+        if(!confirm('ยกเลิกลิงก์นี้ใช่ไหม? ผู้ป่วยจะเปิดดูผลจากลิงก์นี้ไม่ได้อีก'))return;
+        try{await api(`api/visits/${visitId}/share`,{method:'DELETE'});live=null;onChange(null);toast('ยกเลิกลิงก์แล้ว');draw()}catch(e){toast(e.message,'err')}
+      };
+    }
+  };
+  draw();
+}
+// Files attached to a visit (photo or scan of the doctor's sheet). Photos are shrunk in the
+// browser first (a 12 MP phone photo becomes ~300 KB), so they always fit the 5 MB limit.
+function resizeImage(file,maxSide=1600,quality=0.85){
+  return new Promise((ok,bad)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      const k=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+      const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+      const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);ok({data:c.toDataURL('image/jpeg',quality).split(',')[1],mime:'image/jpeg'});
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);bad(new Error(`เปิดรูป “${file.name}” ไม่ได้`))};
+    img.src=url;
+  });
+}
+const readBase64=file=>new Promise((ok,bad)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>bad(new Error(`อ่านไฟล์ “${file.name}” ไม่ได้`));r.readAsDataURL(file)});
+const fileSrc=f=>f.url||('api/files/'+f.id); // demo mode answers with a data: URL
+function viewImage(f){
+  let d=$('#imgview');
+  if(!d){document.body.insertAdjacentHTML('beforeend',`<dialog id="imgview" aria-label="ดูไฟล์แนบ"><button type="button" class="btn small" id="imgclose">ปิด ✕</button><img alt=""></dialog>`);d=$('#imgview');$('#imgclose').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}}
+  const im=d.querySelector('img');im.src=fileSrc(f);im.alt=f.file_name;d.showModal();
+}
+async function renderFiles(visit){
+  // lives in the form's footer bar: one button plus small thumbnails, so it takes no room in the form
+  const box=$('#ffiles');if(!box||box.hidden)return;
+  if(!visit){box.innerHTML='<span class="pmeta">แนบไฟล์ได้หลังบันทึกการตรวจ</span>';return}
+  let fl=[];
+  try{fl=await api(`api/visits/${visit.id}/files`)}catch(e){box.innerHTML=`<span class="pmeta bad">${esc(e.message)}</span>`;return}
+  if(!$('#fdlg').open||formCtx.t!=='visits'||!formCtx.row||formCtx.row.id!==visit.id)return; // the form moved on meanwhile
+  box.innerHTML=`<button type="button" class="btn small" id="fpickBtn" title="รูปถ่าย/สแกน หรือ PDF ไม่เกิน 5 MB เช่น ใบที่แพทย์เขียน ผลแล็บ">${ico('clip')}แนบไฟล์</button>
+    <ul class="ffl">${fl.map(f=>`<li>${f.mime==='application/pdf'
+      ?`<a class="fmini pdf" href="${esc(fileSrc(f))}" target="_blank" rel="noopener" title="เปิด ${esc(f.file_name)}">PDF</a>`
+      :`<button type="button" class="fmini" data-fview="${f.id}" title="ดู ${esc(f.file_name)}"><img src="${esc(fileSrc(f))}" alt="${esc(f.file_name)}" loading="lazy"></button>`}<button type="button" class="fminidel" data-fdel="${f.id}" aria-label="ลบไฟล์ ${esc(f.file_name)}" title="ลบไฟล์">×</button></li>`).join('')}</ul>
+    <input type="file" id="fpick" accept="image/*,application/pdf" multiple hidden>`;
+  const pick=$('#fpick');
+  $('#fpickBtn').onclick=()=>pick.click();
+  pick.onchange=async()=>{
+    const list=[...pick.files];pick.value='';let n=0;
+    for(const file of list){
+      try{
+        const isPdf=file.type==='application/pdf';
+        if(!isPdf&&!/^image\//.test(file.type))throw new Error(`“${file.name}” ไม่ใช่รูปภาพหรือ PDF`);
+        if(isPdf&&file.size>5*1024*1024)throw new Error(`“${file.name}” ใหญ่เกิน 5 MB`);
+        const body=isPdf?{data:await readBase64(file),mime:'application/pdf'}:await resizeImage(file);
+        await api(`api/visits/${visit.id}/files`,{method:'POST',body:{...body,file_name:file.name}});n++;
+      }catch(e){toast(e.message,'err')}
+    }
+    if(n)toast(`แนบไฟล์แล้ว ${n} ไฟล์`);
+    renderFiles(visit);
+  };
+  box.querySelectorAll('[data-fview]').forEach(b=>b.onclick=()=>viewImage(fl.find(f=>f.id==b.dataset.fview)));
+  box.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=async()=>{
+    const f=fl.find(x=>x.id==b.dataset.fdel);if(!confirm(`ลบไฟล์ “${f.file_name}” ?`))return;
+    try{await api('api/files/'+f.id,{method:'DELETE'});toast('ลบไฟล์แล้ว');renderFiles(visit)}catch(e){toast(e.message,'err')}
+  });
+}
+// The medicine form's barcode list. Its inputs have no name, so they are not part of the form's own save.
+async function renderBarcodes(med){
+  const box=$('#bcbody');if(!box)return;
+  if(!med){box.innerHTML='<p class="pmeta">บันทึกยาก่อน แล้วจึงเพิ่มบาร์โค้ดได้</p>';return}
+  let rows=[];
+  try{rows=(await api('api/medicine_barcodes?'+qs({medicine_id:med.id,limit:100,sort:'id',order:'asc'}))).rows}catch(e){box.innerHTML=errHTML(e.message);return}
+  const unit=esc(med.unit||'หน่วย');
+  box.innerHTML=`${rows.length?`<table class="data bctable"><thead><tr><th scope="col">บาร์โค้ด</th><th scope="col">สแกน 1 ครั้ง</th><th scope="col">หมายเหตุ</th><th scope="col"><span class="sr-only">ลบ</span></th></tr></thead><tbody>
+    ${rows.map(b=>`<tr><td><code>${esc(b.barcode)}</code></td><td>${esc(b.qty_per_scan)} ${unit}</td><td>${esc(b.note||'-')}</td><td><button type="button" class="btn small danger" data-bcdel="${b.id}">ลบ</button></td></tr>`).join('')}</tbody></table>`
+    :'<p class="pmeta">ยังไม่มีบาร์โค้ด — ยิงบาร์โค้ดที่กล่องยาลงช่องด้านล่าง</p>'}
+  <div class="bcadd"><label>บาร์โค้ด<input id="bcCode" autocomplete="off" spellcheck="false" placeholder="ยิงบาร์โค้ดหรือพิมพ์"></label>
+    <label>สแกน 1 ครั้ง = <input id="bcQty" type="number" min="1" step="1" value="1" inputmode="numeric"> ${unit}</label>
+    <label>หมายเหตุ<input id="bcNote" placeholder="เช่น แผง 10 เม็ด"></label>
+    <button type="button" class="btn small success" id="bcAddBtn">+ เพิ่มบาร์โค้ด</button></div>
+  <p><button type="button" class="btn small" id="bcPrint">${ico('scan')} พิมพ์บาร์โค้ดของคลินิก</button> <span class="pmeta">สำหรับยาที่ไม่มีบาร์โค้ด เช่น ยาแบ่งบรรจุ</span></p>`;
+  const code=$('#bcCode'),qty=$('#bcQty'),note=$('#bcNote');
+  const add=async()=>{
+    const c=code.value.trim();if(!c){code.focus();return}
+    try{await api('api/medicine_barcodes',{method:'POST',body:{medicine_id:med.id,barcode:c,qty_per_scan:Number(qty.value)||1,note:note.value.trim()}});toast('เพิ่มบาร์โค้ดแล้ว');await renderBarcodes(med);$('#bcCode')&&$('#bcCode').focus()}
+    catch(e){toast(e.message,'err');code.select()}
+  };
+  // a scanner ends with Enter: add the barcode instead of saving the whole form
+  [code,qty,note].forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();add()}}));
+  $('#bcAddBtn').onclick=add;
+  box.querySelectorAll('[data-bcdel]').forEach(b=>b.onclick=async()=>{
+    const r=rows.find(x=>x.id==b.dataset.bcdel);if(!confirm(`ลบบาร์โค้ด ${r.barcode} ?`))return;
+    try{await api('api/medicine_barcodes/'+r.id,{method:'DELETE'});toast('ลบบาร์โค้ดแล้ว');renderBarcodes(med)}catch(e){toast(e.message,'err')}
+  });
+  $('#bcPrint').onclick=async()=>{
+    const n=prompt(`บาร์โค้ดของคลินิกสำหรับ “${med.drug_name}”\nสแกน 1 ครั้งเท่ากับกี่ ${med.unit||'หน่วย'}?`,'1');if(n==null)return;
+    const q=Math.floor(Number(n));if(!(q>=1)){toast('จำนวนต้องเป็นตัวเลขอย่างน้อย 1','err');return}
+    const c=clinicBarcode(med.id,q);
+    try{
+      let have=rows.find(b=>b.barcode===c);
+      if(!have)have=await api('api/medicine_barcodes',{method:'POST',body:{medicine_id:med.id,barcode:c,qty_per_scan:q,note:'บาร์โค้ดของคลินิก'}});
+      if(Number(have.medicine_id)!==Number(med.id)){toast('บาร์โค้ดนี้ใช้กับยาอื่นแล้ว','err');return}
+      printHTML(`<div class="bclabel"><div class="bcname">${esc(med.drug_name)}${med.strength?' '+esc(med.strength):''}</div>${code128B(c)}<div class="bcqty">สแกน 1 ครั้ง = ${have.qty_per_scan} ${esc(med.unit||'')}</div></div>`,'label');
+      renderBarcodes(med);
+    }catch(e){toast(e.message,'err')}
+  };
+}
 const formSnap=f=>[...f.elements].filter(e=>e.name).map(e=>e.type==='checkbox'||e.type==='radio'?e.checked:e.value).join('\u0001');
 const formDirty=()=>!!formCtx&&formCtx.snap!=null&&formSnap($('#fform'))!==formCtx.snap;
 function closeRequest(e){
@@ -2185,6 +2523,8 @@ async function loadDbSection(){
   try{st=await api('api/system/db')}catch(e){box.innerHTML=`<p>${esc(e.message)}</p>`;return}
   if(!$('#dbbody'))return; // left the page meanwhile
   box.innerHTML=`<div class="dbcols"><div class="dbstat">${dbStatusHTML(st)}</div>`+(st.canEdit?dbFormHTML(st)+'</div>':`<p class="hint">แก้ไขการเชื่อมต่อได้เฉพาะเครื่องที่รันเซิร์ฟเวอร์ โดยเปิดผ่าน http://localhost${location.port?':'+location.port:''}</p></div>`);
+  const lp=$('#lanprint');if(lp)lp.onclick=()=>printHTML(lanCardHTML(st.lan[0]));
+  box.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(b.dataset.copy).then(()=>toast('คัดลอกแล้ว'),()=>toast('คัดลอกไม่ได้ — เลือกข้อความแล้วกด Ctrl+C','err')));
   if(st.canEdit)wireDbForm(st);
   fitCols();
 }
@@ -2193,6 +2533,9 @@ function dbStatusHTML(st){
   return `<p>${st.connected?'<span class="badge b2">เชื่อมต่ออยู่</span>':'<span class="badge b0">เชื่อมต่อไม่ได้</span>'}</p>
   ${st.error?errHTML(st.error):''}
   <div class="infogrid">${kv('ประเภท',st.version||DB_TYPES[st.type].l)}${kv('เครื่อง (host)',st.host+':'+st.port)}${kv('ชื่อฐานข้อมูล',st.database)}${kv('ผู้ใช้',st.user)}</div>
+  ${(st.lan||[]).length?`<div class="lanbox"><div class="lanqr">${qrSVG(st.lan[0],'คิวอาร์โค้ดเปิดโปรแกรมคลินิก')}</div><div><p class="hint lanaddr">เปิดโปรแกรมจากเครื่องอื่นในคลินิก (เช่น เครื่องห้องจ่ายยา แท็บเล็ต มือถือ): สแกนคิวอาร์โค้ด หรือพิมพ์ที่อยู่นี้ในเบราว์เซอร์<br>${st.lan.map(u=>`<code>${esc(u)}</code> <button type="button" class="btn small" data-copy="${esc(u)}">คัดลอก</button>`).join(' ')}</p>
+  ${st.lan.length>1?`<p class="hint">เครื่องนี้มีหลายที่อยู่ คิวอาร์โค้ดใช้ที่อยู่แรก ถ้าสแกนแล้วเปิดไม่ได้ ให้ลองที่อยู่อื่น</p>`:''}
+  <button type="button" class="btn small" id="lanprint">พิมพ์การ์ดคิวอาร์โค้ด</button></div></div>`:''}
   ${st.connected?`<table class="dbcounts"><caption class="hint" style="text-align:left">จำนวนข้อมูลในแต่ละตาราง</caption><tbody>${Object.entries(st.tables).map(([t,n])=>`<tr><td>${esc(TABLE_TH[t]||t)}</td><td class="num">${Number(n).toLocaleString('th-TH')}</td></tr>`).join('')}</tbody></table>`:''}`;
 }
 function dbFormHTML(st){

@@ -8,6 +8,9 @@ const { loadSchema } = require('./server/schema');
 const repo = require('./server/repo');
 const settings = require('./server/settings');
 const dbadmin = require('./server/dbadmin');
+const files = require('./server/files');
+const share = require('./server/share');
+const { startLocalResults } = require('./server/local-results');
 const { buildSampleData } = require('./sample-data');
 
 const ROOT = __dirname;
@@ -20,7 +23,10 @@ const PUBLIC_FILES = new Set(['index.html', 'sample-data.js', 'mock-api.js']);
 function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.join(ROOT, '.env') } = {}) {
   const app = express();
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '1mb' }));
+  // a file upload is the one request allowed a large body (5 MB file as base64)
+  const json1mb = express.json({ limit: '1mb' }), json8mb = express.json({ limit: '8mb' });
+  const isUpload = req => req.method === 'POST' && /^\/api\/visits\/[^/]+\/files$/.test(req.path);
+  app.use((req, res, next) => (isUpload(req) ? json8mb : json1mb)(req, res, next));
   const state = { db, url };
   app.locals.state = state;
 
@@ -42,6 +48,28 @@ function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.
   }));
   app.get('/api/settings', wrap(async (req, res) => res.json(await settings.getSettings(state.db))));
   app.put('/api/settings', wrap(async (req, res) => res.json(await settings.saveSettings(state.db, req.body))));
+  app.get('/api/visits/:id/files', wrap(async (req, res) => res.json(await files.listFiles(state.db, req.params.id))));
+  app.post('/api/visits/:id/files', wrap(async (req, res) => res.status(201).json(await files.addFile(state.db, req.params.id, req.body))));
+  app.get('/api/files/:id', wrap(async (req, res) => {
+    const f = await files.getFile(state.db, req.params.id);
+    res.set('Content-Type', f.mime).set('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(f.file_name)}`).set('X-Content-Type-Options', 'nosniff').send(f.buffer);
+  }));
+  app.delete('/api/files/:id', wrap(async (req, res) => res.json(await files.removeFile(state.db, req.params.id))));
+  app.get('/api/visit_files/counts', wrap(async (req, res) => res.json(await files.countFiles(state.db, params(req).get('visit_id_in')))));
+  // the generic table routes would send whole files in lists: visit_files is reached only through the routes above
+  app.all(['/api/visit_files', '/api/visit_files/*splat'], (req, res) => res.status(404).json({ error: 'ไม่พบ API นี้' }));
+  // results sent to the patient (results/ service); the key never reaches the browser
+  app.get('/api/visits/:id/share/preview', wrap(async (req, res) => res.json(await share.buildPayload(state.db, req.params.id))));
+  app.get('/api/visits/:id/share', wrap(async (req, res) => res.json(await share.getShare(state.db, req.params.id))));
+  app.post('/api/visits/:id/share', wrap(async (req, res) => res.status(201).json(await share.shareVisit(state.db, req.params.id, share.config()))));
+  app.delete('/api/visits/:id/share', wrap(async (req, res) => {
+    let cfg = {};
+    try { cfg = share.config(); } catch (e) { /* not set up: revokeShare says so if there is a live link */ }
+    res.json(await share.revokeShare(state.db, req.params.id, cfg));
+  }));
+  app.post('/api/visits/:id/scan', wrap(async (req, res) => res.json(await repo.scanBarcode(state.db, schema, req.params.id, req.body && req.body.barcode))));
+  // the generic routes never serve whole files, however the table name is spelled or encoded
+  app.param('table', (req, res, next, table) => String(table).toLowerCase() === 'visit_files' ? res.status(404).json({ error: 'ไม่พบ API นี้' }) : next());
   app.get('/api/:table', wrap(async (req, res) => res.json(await repo.list(state.db, schema, req.params.table, params(req)))));
   app.get('/api/:table/:id', wrap(async (req, res) => res.json(await repo.get(state.db, schema, req.params.table, req.params.id))));
   app.post('/api/:table', wrap(async (req, res) => res.status(201).json(await repo.create(state.db, schema, req.params.table, req.body))));
@@ -57,8 +85,9 @@ function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
-    if (err instanceof repo.ApiError) return res.status(err.status).json({ error: err.message, code: err.code });
+    if (err instanceof repo.ApiError) return res.status(err.status).json({ error: err.message, code: err.code, ...(err.extra || {}) });
     if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'ข้อมูลที่ส่งมาไม่ถูกต้อง' });
+    if (err.type === 'entity.too.large') return res.status(413).json({ error: isUpload(req) ? 'ไฟล์ใหญ่เกิน 5 MB' : 'ข้อมูลที่ส่งมาใหญ่เกินไป', code: 'TOO_LARGE' });
     console.error(err);
     res.status(500).json({ error: 'เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่อีกครั้ง' });
   });
@@ -80,7 +109,17 @@ async function start({ url = process.env.DATABASE_URL, port = Number(process.env
   }
   const app = createApp(db, schema, { url });
   const server = app.listen(port, host, () => console.log(`ระบบคลินิก พร้อมใช้งานที่ http://localhost:${port} (ฐานข้อมูล: ${db.dialect === 'pg' ? 'PostgreSQL' : 'MySQL'})`));
-  const stop = async () => { server.close(); await app.locals.state.db.close(); };
+  // No online results service set up: run it here, for phones on the clinic Wi-Fi (RESULTS_LOCAL=off to disable).
+  let results = null;
+  if (!process.env.RESULTS_URL && String(process.env.RESULTS_LOCAL).toLowerCase() !== 'off') {
+    try {
+      results = await startLocalResults(app.locals.state, { port: Number(process.env.RESULTS_PORT) || 3100 });
+      console.log(`บริการส่งผลในคลินิก พร้อมที่ ${results.publicUrl} (ผู้ป่วยต้องต่อ Wi-Fi ของคลินิก)`);
+    } catch (e) {
+      console.error('เปิดบริการส่งผลในคลินิกไม่สำเร็จ:', e.code === 'EADDRINUSE' ? `พอร์ต ${Number(process.env.RESULTS_PORT) || 3100} ถูกใช้อยู่` : e.message);
+    }
+  }
+  const stop = async () => { server.close(); if (results) results.server.close(); await app.locals.state.db.close(); };
   return { app, server, stop };
 }
 

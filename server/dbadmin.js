@@ -38,8 +38,18 @@ async function serverVersion(db) {
   return (db.dialect === 'pg' ? 'PostgreSQL ' : 'MySQL ') + v;
 }
 
+// Addresses other computers in the clinic use to reach this server (e.g. the dispensing PC).
+function lanAddresses(port) {
+  const ips = [];
+  for (const list of Object.values(require('os').networkInterfaces())) {
+    for (const a of list || []) if ((a.family === 'IPv4' || a.family === 4) && !a.internal) ips.push(a.address);
+  }
+  // the likely clinic network first (VPN / WSL adapters last)
+  return require('./local-results').sortLanAddresses(ips).map(ip => `http://${ip}:${port}`);
+}
+
 async function status(state, schema, req) {
-  const out = { ...describeUrl(state.url), connected: false, version: null, tables: {}, canEdit: isLocalRequest(req) };
+  const out = { ...describeUrl(state.url), connected: false, version: null, tables: {}, canEdit: isLocalRequest(req), lan: lanAddresses(req.socket && req.socket.localPort) };
   try {
     out.version = await serverVersion(state.db);
     for (const name of schema.keys()) {
@@ -140,6 +150,7 @@ async function switchDatabase(body, state, schema, { envFile, sampleData }) {
     await repo.ensureTables(db, schema);
     await repo.syncIdCounters(db, schema);
     await ensureSettingsTable(db);
+    if (process.env.RESULTS_LOCAL_MODE === '1') await require('../results/app').ensureResultsTable(db);
     if (body.seed === true && sampleData) seeded = await repo.seedIfEmpty(db, schema, sampleData());
   } catch (e) {
     await db.close().catch(() => {});
