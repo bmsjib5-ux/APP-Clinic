@@ -151,6 +151,7 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
 .pmeta{color:var(--mute)}
 .allergy-tag{display:inline-flex;align-items:center;gap:.25rem;background:var(--bad);color:#fff;border-radius:4px;padding:.1rem .6rem;font-weight:700;font-size:.95rem}
 .allergy-box{display:flex;align-items:center;gap:.5rem;background:var(--bad-l);border:1px solid var(--bad);border-left:6px solid var(--bad);color:#6d120d;border-radius:var(--radius);padding:.7rem 1rem;font-weight:700;font-size:1.1rem;margin:.6rem 0}
+.allergy-box.fbox{margin:0 0 .5rem;padding:.4rem .8rem;font-size:1rem}
 .allergy-box.none{background:var(--ok-l);border-color:var(--ok);border-left-color:var(--ok);color:#0b4d23}
 .infogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.4rem 1.2rem;margin:.4rem 0}
 .infogrid div span{display:block;font-size:.85rem;color:var(--mute)}
@@ -223,7 +224,13 @@ table.data th.k-queue_no,table.data td.k-queue_no{text-align:center}
 #tl table.t-visits td:is(.k-queue_no,.actions){background:#fff;z-index:1}#tl table.t-visits th:is(.k-queue_no,.c-act){z-index:3}
 #tl table.t-visits td.actions{box-shadow:-1px 0 0 var(--line)}
 #tl table.t-visits th.k-queue_no{width:3.8rem}#tl table.t-visits th.c-count{width:4rem}
-#tl table.t-visits th.k-visit_date{width:10rem}
+#tl table.t-visits th.k-visit_date{width:8rem}
+#tl table.data td.wrap2{white-space:normal;vertical-align:top}
+#tl table.t-visits td:is(.k-nursing_note,.k-physical_exam,.k-diagnosis){min-width:9.5rem}
+.two{display:flex;flex-direction:column;line-height:1.3}.two .sub{font-size:.85em;color:var(--mute)}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;overflow-wrap:anywhere}
+.namebtn{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--pri-d);text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.namebtn:hover{color:var(--pri)}
 table.data th.c-count,table.data td.k-_rx,table.data td.k-_vc{text-align:center}
 #queue td.qcell b,.qbox{display:inline-block;min-width:1.9rem;text-align:center;background:var(--pri-l);color:var(--pri-d);border-radius:4px;font-size:1.05rem;font-variant-numeric:tabular-nums}
 button.stbtn{font:inherit;cursor:pointer;padding:0;border:0;background:none;border-radius:4px}
@@ -818,8 +825,8 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 <dialog id="fdlg" aria-labelledby="fdlgTitle">
   <form id="fform" novalidate>
     <div class="dlg-head"><h2 id="fdlgTitle">แบบฟอร์ม</h2><button type="button" class="dlg-x" data-close aria-label="ปิด">×</button></div>
-    <div class="dlg-body"><div id="falert" class="formalert" role="alert"></div><div id="ffields"></div><div id="sglive" class="sr-only" aria-live="polite"></div></div>
-    <div class="dlg-foot"><div id="ffiles" class="ffiles" role="group" aria-label="ไฟล์แนบ" hidden></div><button type="button" class="btn" data-close>ยกเลิก</button><button type="submit" class="btn success big" id="fsave">บันทึก</button></div>
+    <div class="dlg-body"><div id="falert" class="formalert" role="alert"></div><div id="fallergy"></div><div id="ffields"></div><div id="sglive" class="sr-only" aria-live="polite"></div></div>
+    <div class="dlg-foot"><button type="button" class="btn small danger" id="fdel" hidden>ลบการตรวจนี้</button><div id="ffiles" class="ffiles" role="group" aria-label="ไฟล์แนบ" hidden></div><button type="button" class="btn" data-close>ยกเลิก</button><button type="submit" class="btn success big" id="fsave">บันทึก</button></div>
   </form>
 </dialog>
 
@@ -1020,7 +1027,10 @@ function fmtCell(f,v){
   if(f.t==='date')return thDate(v);
   if(f.t==='datetime'){const t=String(v);return thDate(t)+(t.length>10?' '+t.slice(11,16)+' น.':'')}
   if(f.t==='number')return money(v);
-  if(f.t==='ref')return esc(refText(f.ref,v));
+  if(f.t==='ref'){
+    const pat=f.ref==='patients'?REF.patients.get(Number(v)):f.ref==='visits'&&REF.visits?.get(Number(v))?REF.patients?.get(Number(REF.visits.get(Number(v)).patient_id)):null;
+    return esc(refText(f.ref,v))+allergyTag(pat);
+  }
   if(f.k==='status')return f.o===APPT_ST?apptBadge(v):badge(v);
   if(f.k==='queue_no')return `<b class="qbox">${esc(v)}</b>`; // same look as the home queue
   if(f.t==='time')return esc(String(v).slice(0,5))+' น.';
@@ -1166,6 +1176,7 @@ async function doSearch(){
 }
 
 /* ---------- patient record ---------- */
+function allergyTag(p){return p&&p.drug_allergy?` <span class="allergy-tag" title="แพ้ยา: ${esc(p.drug_allergy)}">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</span>`:''}
 function allergyBox(p){return p.drug_allergy?`<div class="allergy-box" role="note">${ico('alert')} แพ้ยา: ${esc(p.drug_allergy)}</div>`:`<div class="allergy-box none">${ico('check')} ไม่มีประวัติแพ้ยา</div>`}
 function patientBanner(p,v,toggle){
   return `<section class="card" aria-label="ข้อมูลผู้ป่วย">
@@ -1586,6 +1597,15 @@ async function fetchPage(t,st,extra){
   all.rows.sort((a,b)=>dir*byKey(key(a),key(b))||b.id-a.id);
   return {rows:all.rows.slice(st.offset,st.offset+st.limit),total:all.rows.length,calcSorted:!!c.calc};
 }
+// Exam-room list: date over time, name over HN (the name opens the visit), notes in two lines.
+function visitCell(c,r){
+  const v=r[c.k];
+  if(c.k==='visit_date'){if(!v)return '-';const t=String(v);return `<span class="two"><span>${thDate(t)}</span>${t.length>10?`<span class="sub">${esc(t.slice(11,16))} น.</span>`:''}</span>`}
+  if(c.k==='patient_id'){const p=REF.patients.get(Number(v));if(!p)return esc(refText('patients',v));
+    return `<span class="two"><button type="button" class="namebtn" data-e="${r.id}" title="เปิดการตรวจของ ${esc(p.full_name)}">${esc(p.full_name)}</button><span class="sub">HN ${esc(p.hn)}</span>${allergyTag(p)}</span>`}
+  if(['nursing_note','physical_exam','diagnosis'].includes(c.k))return v?`<span class="clamp2" title="${esc(v)}">${esc(v)}</span>`:'-';
+  return '';
+}
 async function loadTable(t){
   const tl=$('#tl');if(!tl)return;
   const M=META[t],st=LS[t];const cols=M.list.map(k=>colOf(t,k));
@@ -1612,9 +1632,10 @@ async function loadTable(t){
       for(const g of by.values()){const first=new Map();g.rows.forEach((r,i)=>{if(!first.has(r.visit_id))first.set(r.visit_id,i)});g.rows.sort((a,b)=>first.get(a.visit_id)-first.get(b.visit_id))}
       groups=[...by.values()];
     }
-    const rowHTML=r=>`<tr>${cols.map(c=>`<td data-label="${esc(c.l)}" class="${c.t==='number'?'num':'clip'} k-${c.k}">${fmtCell(c,r[c.k])}</td>`).join('')}
-      <td data-label="จัดการ" class="actions"><button type="button" class="btn small" data-e="${r.id}">แก้ไข</button>${isPaid(r)?`<button type="button" class="btn small danger" disabled title="${esc(PAID_NOTE)}" aria-label="ลบไม่ได้ ชำระเงินแล้ว">ลบ</button>`:`<button type="button" class="btn small danger" data-d="${r.id}">ลบ</button>`}</td></tr>`;
-    const bodyHTML=groups?groups.map(g=>`<tr class="grp"><th scope="colgroup" colspan="${cols.length+1}">${g.p?`<span class="hn">HN ${esc(g.p.hn)}</span> ${esc(g.p.full_name)}`:'ไม่พบข้อมูลผู้ป่วย'} <span class="grpn">${g.rows.length} รายการ</span></th></tr>${g.rows.map(rowHTML).join('')}`).join(''):d.rows.map(rowHTML).join('');
+    const vcell=t==='visits'?visitCell:null;
+    const rowHTML=r=>`<tr>${cols.map(c=>{const own=vcell&&vcell(c,r);return `<td data-label="${esc(c.l)}" class="${own?'wrap2':c.t==='number'?'num':'clip'} k-${c.k}">${own||fmtCell(c,r[c.k])}</td>`}).join('')}
+      <td data-label="จัดการ" class="actions">${t==='visits'?`<button type="button" class="btn small" data-e="${r.id}">การตรวจ</button></td></tr>`:`<button type="button" class="btn small" data-e="${r.id}">แก้ไข</button>${isPaid(r)?`<button type="button" class="btn small danger" disabled title="${esc(PAID_NOTE)}" aria-label="ลบไม่ได้ ชำระเงินแล้ว">ลบ</button>`:`<button type="button" class="btn small danger" data-d="${r.id}">ลบ</button>`}</td></tr>`}`;
+    const bodyHTML=groups?groups.map(g=>`<tr class="grp"><th scope="colgroup" colspan="${cols.length+1}">${g.p?`<span class="hn">HN ${esc(g.p.hn)}</span> ${esc(g.p.full_name)}${allergyTag(g.p)}`:'ไม่พบข้อมูลผู้ป่วย'} <span class="grpn">${g.rows.length} รายการ</span></th></tr>${g.rows.map(rowHTML).join('')}`).join(''):d.rows.map(rowHTML).join('');
     const aria=k=>st.sort===k?(st.order==='asc'?'ascending':'descending'):'none';
     const arrow=k=>st.sort===k?(st.order==='asc'?' ▲':' ▼'):'';
     tl.innerHTML=`<div class="tablewrap"><table class="data t-${t}"><caption class="sr-only">ตาราง${M.title||M.name}</caption>
@@ -2102,7 +2123,9 @@ async function openForm(t,row,defs={},after){
     const rc=()=>{E.grand_total.value=Math.max(0,n('medicine_total')+n('service_total')+n('other_total')-n('discount')).toFixed(2)};
     ['medicine_total','service_total','other_total','discount'].forEach(k=>E[k].addEventListener('input',rc));
   }
+  wireFormAllergy(form);
   $('#ffiles').hidden=t!=='visits';$('#ffiles').innerHTML='';
+  wireVisitDelete(t==='visits'?row:null);
   if(t==='visits')renderFiles(row);
   if(t==='medicines')ff.insertAdjacentHTML('beforeend',`<section class="bcsec" id="bcsec" aria-labelledby="bch"><h3 id="bch">บาร์โค้ด</h3><div id="bcbody"></div></section>`),renderBarcodes(row);
   if(t==='visit_charges'){
@@ -2303,6 +2326,44 @@ function viewImage(f){
   let d=$('#imgview');
   if(!d){document.body.insertAdjacentHTML('beforeend',`<dialog id="imgview" aria-label="ดูไฟล์แนบ"><button type="button" class="btn small" id="imgclose">ปิด ✕</button><img alt=""></dialog>`);d=$('#imgview');$('#imgclose').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}}
   const im=d.querySelector('img');im.src=fileSrc(f);im.alt=f.file_name;d.showModal();
+}
+// Every form about a patient (visit, prescription, appointment, payment...) shows their drug allergy at the top.
+function wireFormAllergy(form){
+  const box=$('#fallergy'),E=form.elements;box.innerHTML='';
+  const sel=E.patient_id||E.visit_id;if(!sel)return;
+  const show=async()=>{
+    const id=Number(sel.value);let p=null;
+    try{
+      let pid=E.patient_id?id:null;
+      if(!E.patient_id&&id){let v=REF.visits?.get(id);if(!v)v=await api('api/visits/'+id);pid=Number(v.patient_id)}
+      if(pid){p=REF.patients?.get(pid);if(!p)p=await api('api/patients/'+pid)}
+    }catch(e){p=null}
+    if(Number(sel.value)!==id)return; // changed again meanwhile
+    box.innerHTML=p?allergyBox(p).replace('class="allergy-box','class="allergy-box fbox'):'';
+  };
+  sel.addEventListener('change',show);show();
+}
+// Deleting a visit lives in its form (not the list). A visit that already holds anything
+// (diagnosis, drugs, charges, a receipt, files, a results link) cannot be deleted.
+async function visitDeleteBlock(row){
+  const why=[];
+  if(String($('#fform').elements.diagnosis?.value??row.diagnosis??'').trim())why.push('การวินิจฉัย');
+  const n=async p=>{try{const d=await api(p);return Array.isArray(d)?d.length:Number(d.total||(d.rows||[]).length)}catch(e){return 0}};
+  const [rx,vc,pay,fl,sh]=await Promise.all([n('api/prescriptions?'+qs({visit_id:row.id,limit:1})),n('api/visit_charges?'+qs({visit_id:row.id,limit:1})),n('api/payments?'+qs({visit_id:row.id,limit:1})),n(`api/visits/${row.id}/files`),api(`api/visits/${row.id}/share`).then(s=>s?1:0).catch(()=>0)]);
+  if(rx)why.push('รายการยา');if(vc)why.push('ค่าบริการอื่น');if(pay)why.push('ใบเสร็จ');if(fl)why.push('ไฟล์แนบ');if(sh)why.push('ลิงก์ส่งผล');
+  return why;
+}
+function wireVisitDelete(row){
+  const b=$('#fdel');b.hidden=!row;b.disabled=false;b.removeAttribute('title');b.onclick=null;if(!row)return;
+  const mark=why=>{b.disabled=!!why.length;b.title=why.length?`ลบไม่ได้ เพราะมี${why.join(' ')}แล้ว`:'ลบการตรวจนี้ (ยังไม่มีข้อมูลการรักษา)';b.setAttribute('aria-label',b.title)};
+  visitDeleteBlock(row).then(why=>{if(formCtx&&formCtx.row===row)mark(why)});
+  b.onclick=async()=>{
+    const why=await visitDeleteBlock(row);mark(why); // drugs may have been added since the form opened
+    if(why.length){toast(b.title,'err');return}
+    const after=formCtx&&formCtx.after;
+    const pt=REF.patients?.get(Number(row.patient_id));
+    await delRow('visits',row,`การตรวจ${row.queue_no!=null?' คิว '+row.queue_no:''} ของ ${pt?pt.full_name:'ผู้ป่วย #'+row.patient_id} (${thDT(row.visit_date)})`,()=>{$('#fdlg').close();formCtx=null;(after||(()=>render()))()});
+  };
 }
 async function renderFiles(visit){
   // lives in the form's footer bar: one button plus small thumbnails, so it takes no room in the form
