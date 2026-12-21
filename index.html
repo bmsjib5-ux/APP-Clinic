@@ -1101,7 +1101,7 @@ function buildNav(){
 let view={name:'home',p:{}};
 function go(name,p={}){view={name,p};render(true);window.scrollTo(0,0)}
 async function render(focus=false){
-  const inSettings=SET_PAGES.some(c=>c.go[0]===view.name&&(view.name!=='table'||c.go[1].t===view.p.t));
+  const inSettings=SET_PAGES.some(c=>c.go[0]===view.name&&(view.name!=='table'||(c.go[1]||{}).t===view.p.t));
   const activeKey=inSettings?'settings':view.name==='table'?'t:'+view.p.t:view.name==='patient'?'search':view.name;
   document.querySelectorAll('[data-nav]').forEach(b=>b.dataset.nav===activeKey?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   const m=$('#main');
@@ -1677,7 +1677,7 @@ function renderTableView(m,t){
   const M=META[t];curTable=t;
   const st=LS[t]||(LS[t]={q:'',sort:M.sort,order:M.order||'desc',offset:0,limit:PAGE_ROWS});st.limit=PAGE_ROWS;
   const cols=M.list.map(k=>colOf(t,k));
-  m.innerHTML=`<div class="tablehead"><h1 tabindex="-1">${M.title||M.name}</h1>${M.date?rangeHTML('t:'+t,M.date.future):''}${SET_PAGES.some(c=>c.go[1].t===t)?'<button type="button" class="btn" data-backset>← กลับไปหน้าตั้งค่า</button>':''}</div>${M.intro?`<p class="steps">${esc(M.intro)}</p>`:''}
+  m.innerHTML=`<div class="tablehead"><h1 tabindex="-1">${M.title||M.name}</h1>${M.date?rangeHTML('t:'+t,M.date.future):''}${SET_PAGES.some(c=>(c.go[1]||{}).t===t)?'<button type="button" class="btn" data-backset>← กลับไปหน้าตั้งค่า</button>':''}</div>${M.intro?`<p class="steps">${esc(M.intro)}</p>`:''}
   <div class="toolbar">
     <form id="tf" class="tsearch" role="search"><label for="tq" class="sr-only">ค้นหา${M.title||M.name}</label>
       <input id="tq" type="search" placeholder="พิมพ์คำค้นหา..." value="${esc(st.q)}"><button class="btn primary" type="submit">ค้นหา</button></form>
@@ -2670,7 +2670,7 @@ const SET_PAGES=[
     sum:async()=>`มี ${Object.values(quickPhrases()).reduce((a,l)=>a+(Array.isArray(l)?l.length:0),0)} ข้อความ`},
   {ic:'db',title:'ฐานข้อมูล',desc:'ดูว่าระบบใช้ฐานข้อมูลไหนอยู่ และเปลี่ยนการเชื่อมต่อ (เฉพาะเครื่องที่รันเซิร์ฟเวอร์)',go:['dbsettings',{}],
     sum:async()=>{try{const d=await api('api/system/db');return d.connected?`${d.version} · ${d.host}:${d.port}/${d.database}`:'เชื่อมต่อไม่ได้'}catch(e){return 'โหมดตัวอย่าง: ข้อมูลเก็บในเบราว์เซอร์นี้'}}},
-  {ic:'backup',title:'สำรองข้อมูล',desc:'ระบบสำรองข้อมูลทั้งหมดให้เองวันละครั้ง เก็บไว้ 30 วัน · สำรองตอนนี้ ดาวน์โหลด หรือคืนค่าข้อมูล',go:['setbackup'],
+  {ic:'backup',title:'สำรองข้อมูล',desc:'ระบบสำรองข้อมูลทั้งหมดให้เองวันละครั้ง เก็บไว้ 30 วัน · สำรองตอนนี้ ดาวน์โหลด หรือคืนค่าข้อมูล',go:['setbackup',{}],
     sum:async()=>{try{const d=await api('api/system/backups');return d.rows.length?`ล่าสุด ${beText(d.rows[0].date)} ${d.rows[0].time.slice(0,5)} น. · มี ${d.rows.length} ชุด`:'ยังไม่มีข้อมูลสำรอง'}catch(e){return 'โหมดตัวอย่าง: ไม่มีการสำรองข้อมูล'}}},
 ];
 function renderSettingsHub(m){
