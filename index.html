@@ -2301,6 +2301,7 @@ async function loadDbSection(){
   try{st=await api('api/system/db')}catch(e){box.innerHTML=`<p>${esc(e.message)}</p>`;return}
   if(!$('#dbbody'))return; // left the page meanwhile
   box.innerHTML=`<div class="dbcols"><div class="dbstat">${dbStatusHTML(st)}</div>`+(st.canEdit?dbFormHTML(st)+'</div>':`<p class="hint">แก้ไขการเชื่อมต่อได้เฉพาะเครื่องที่รันเซิร์ฟเวอร์ โดยเปิดผ่าน http://localhost${location.port?':'+location.port:''}</p></div>`);
+  box.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(b.dataset.copy).then(()=>toast('คัดลอกแล้ว'),()=>toast('คัดลอกไม่ได้ — เลือกข้อความแล้วกด Ctrl+C','err')));
   if(st.canEdit)wireDbForm(st);
   fitCols();
 }
@@ -2309,6 +2310,7 @@ function dbStatusHTML(st){
   return `<p>${st.connected?'<span class="badge b2">เชื่อมต่ออยู่</span>':'<span class="badge b0">เชื่อมต่อไม่ได้</span>'}</p>
   ${st.error?errHTML(st.error):''}
   <div class="infogrid">${kv('ประเภท',st.version||DB_TYPES[st.type].l)}${kv('เครื่อง (host)',st.host+':'+st.port)}${kv('ชื่อฐานข้อมูล',st.database)}${kv('ผู้ใช้',st.user)}</div>
+  ${(st.lan||[]).length?`<p class="hint lanaddr">ที่อยู่สำหรับเครื่องอื่นในคลินิก (เช่น เครื่องห้องจ่ายยา): ${st.lan.map(u=>`<code>${esc(u)}</code> <button type="button" class="btn small" data-copy="${esc(u)}">คัดลอก</button>`).join(' ')}</p>`:''}
   ${st.connected?`<table class="dbcounts"><caption class="hint" style="text-align:left">จำนวนข้อมูลในแต่ละตาราง</caption><tbody>${Object.entries(st.tables).map(([t,n])=>`<tr><td>${esc(TABLE_TH[t]||t)}</td><td class="num">${Number(n).toLocaleString('th-TH')}</td></tr>`).join('')}</tbody></table>`:''}`;
 }
 function dbFormHTML(st){

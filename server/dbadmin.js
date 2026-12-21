@@ -38,8 +38,17 @@ async function serverVersion(db) {
   return (db.dialect === 'pg' ? 'PostgreSQL ' : 'MySQL ') + v;
 }
 
+// Addresses other computers in the clinic use to reach this server (e.g. the dispensing PC).
+function lanAddresses(port) {
+  const out = [];
+  for (const list of Object.values(require('os').networkInterfaces())) {
+    for (const a of list || []) if ((a.family === 'IPv4' || a.family === 4) && !a.internal) out.push(`http://${a.address}:${port}`);
+  }
+  return out;
+}
+
 async function status(state, schema, req) {
-  const out = { ...describeUrl(state.url), connected: false, version: null, tables: {}, canEdit: isLocalRequest(req) };
+  const out = { ...describeUrl(state.url), connected: false, version: null, tables: {}, canEdit: isLocalRequest(req), lan: lanAddresses(req.socket && req.socket.localPort) };
   try {
     out.version = await serverVersion(state.db);
     for (const name of schema.keys()) {
