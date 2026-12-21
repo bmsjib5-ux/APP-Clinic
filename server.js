@@ -67,6 +67,8 @@ function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.
     res.json(await share.revokeShare(state.db, req.params.id, cfg));
   }));
   app.post('/api/visits/:id/scan', wrap(async (req, res) => res.json(await repo.scanBarcode(state.db, schema, req.params.id, req.body && req.body.barcode))));
+  // the generic routes never serve whole files, however the table name is spelled or encoded
+  app.param('table', (req, res, next, table) => String(table).toLowerCase() === 'visit_files' ? res.status(404).json({ error: 'ไม่พบ API นี้' }) : next());
   app.get('/api/:table', wrap(async (req, res) => res.json(await repo.list(state.db, schema, req.params.table, params(req)))));
   app.get('/api/:table/:id', wrap(async (req, res) => res.json(await repo.get(state.db, schema, req.params.table, req.params.id))));
   app.post('/api/:table', wrap(async (req, res) => res.status(201).json(await repo.create(state.db, schema, req.params.table, req.body))));

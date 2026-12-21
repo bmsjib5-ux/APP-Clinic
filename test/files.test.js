@@ -80,4 +80,10 @@ test('the generic table routes never serve visit_files', async () => {
   assert.equal((await call('GET', 'api/visit_files')).status, 404);
   assert.equal((await call('GET', 'api/visit_files/1')).status, 404);
   assert.equal((await call('POST', 'api/visit_files', { visit_id: V, file_name: 'x', mime: 'image/png', size: 1, data: PNG })).status, 404);
+  // an encoded name must not slip past the block to the generic routes
+  for (const name of ['visit%5Ffiles', 'visit%5ffiles', 'Visit_Files']) {
+    assert.equal((await call('GET', `api/${name}`)).status, 404, name);
+    assert.equal((await call('GET', `api/${name}/1`)).status, 404, name);
+    assert.equal((await call('POST', `api/${name}`, { visit_id: V, file_name: 'x.html', mime: 'text/html', size: 1, data: 'PGI+' })).status, 404, name);
+  }
 });

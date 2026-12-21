@@ -18,8 +18,10 @@
 เปิด PowerShell แบบ Run as administrator บนเครื่องเซิร์ฟเวอร์ แล้วรันคำสั่งนี้:
 
 ```powershell
-New-NetFirewallRule -DisplayName "Clinic 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private
+New-NetFirewallRule -DisplayName "Clinic 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Any -RemoteAddress LocalSubnet
 ```
+
+กฎนี้เปิดให้เฉพาะเครื่องในวง LAN เดียวกัน และใช้ได้ไม่ว่า Windows จะจัดเครือข่ายคลินิกเป็นแบบ Private หรือ Public
 
 ตรวจผล: บนเครื่องห้องจ่ายยา เปิด Chrome แล้วเข้าที่อยู่จากข้อ 1 ต้องเห็นหน้าโปรแกรม
 
