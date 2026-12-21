@@ -108,22 +108,31 @@ These would make the work a failure even if it ran.
 
 ### 1. Drug barcodes
 
-**Schema.**
-- `medicines.barcode` (text). Add it to `UNIQUE` in `server/repo.js` with the
-  message "บาร์โค้ดนี้ใช้กับยาอื่นแล้ว".
-- An empty string is saved as null, so drugs without a barcode do not
-  collide.
+**Schema.** *(user decided: one drug can have several barcodes, and each
+barcode sets how many units one scan adds)*
+
+New table `medicine_barcodes`:
+- `medicine_id` (ref medicines, required)
+- `barcode` (text, required, unique across all drugs). Add it to `UNIQUE` in
+  `server/repo.js` with the message "บาร์โค้ดนี้ใช้กับยาอื่นแล้ว".
+- `qty_per_scan` (integer, required, default 1, at least 1). For example, a
+  pre-packed bag of 10 tablets sets 10.
+- `note` (text), e.g. "แผง 10 เม็ด" or "กล่องบริษัท ก".
+
+The barcode is trimmed before it is saved and before a lookup.
 
 **Endpoint: `POST /api/visits/:id/scan`** with body `{barcode}`.
-- **Lookup:** finds the medicine whose barcode matches, with spaces trimmed.
+- **Lookup:** finds the `medicine_barcodes` row whose barcode matches, after
+  trimming spaces, and so finds its medicine and `qty_per_scan`.
 - **Not found:** 404 with code `NO_BARCODE` and the message
   "ไม่พบยาที่มีบาร์โค้ดนี้ — เพิ่มบาร์โค้ดที่หน้าตั้งค่า → รายการยา".
 - **Paid visit:** 409 `PAID`, from the existing paid-lock check.
 - **Write, in one transaction:**
-  - If the visit already has this drug: `quantity + 1`, and
+  - If the visit already has this drug: `quantity + qty_per_scan`, and
     `sticker_printed = false`, because the printed label now shows the old
     quantity.
-  - If not: insert with `quantity 1`, `usage_instruction` = the drug's
+  - If not: insert with `quantity = qty_per_scan`, `usage_instruction` = the
+    drug's
     `default_usage`, `meal_timing` = 'หลังอาหาร', `sticker_printed = false`.
 - **No default usage:** 422 `NO_USAGE`. The page then opens the normal
   prescription form prefilled with that drug, so the usage can be typed.
@@ -135,25 +144,58 @@ These would make the work a failure even if it ran.
 - **On a new row:** the page re-renders and prints that one label straight
   away (`printHTML`), then marks it printed. This matches what the print
   button does today.
-- **On an increment:** it shows a toast "เพิ่มจำนวน <ยา> เป็น N — กดพิมพ์ฉลากใหม่"
+- **On an increment:** it shows a toast "เพิ่ม <ยา> +qty เป็น N — กดพิมพ์ฉลากใหม่"
   and does not print, so ten scans do not print ten labels.
 - Scans arrive one at a time: input is disabled while a request is in flight.
+- *(builder call)* `UNIQUE` is checked in application code, not by a database
+  constraint, so the scan transaction locks the visit row first
+  (`SELECT … FOR UPDATE`). Two parallel scans are then serialised.
 
 **Medicine list (settings).**
-- The barcode field is in the form. A scanner can fill it, since it works as
-  a keyboard.
-- A "พิมพ์บาร์โค้ด" action prints a Code 128 label for the drug.
-- If the drug has no barcode, it first gets one assigned: `CL` + its id
-  padded to 6 digits, e.g. `CL000012`.
+- **Editing a saved drug:** the form has a "บาร์โค้ด" section listing that
+  drug's barcodes, each with its units per scan and note. Barcodes can be
+  added, edited and deleted there.
+  - A scanner can fill the barcode field, since it works as a keyboard.
+- **A new drug:** the section says "บันทึกยาก่อน แล้วจึงเพิ่มบาร์โค้ดได้".
+- **Medicine table:** shows a "บาร์โค้ด" count column.
+- **"พิมพ์บาร์โค้ดของคลินิก":** prints a Code 128 label for a drug that has no
+  barcode of its own, e.g. a drug the clinic repacks.
+  - It creates a barcode row first: `CL` + the drug id padded to 6 digits
+    (e.g. `CL000012`), with the units per scan the user enters (default 1).
+  - With several such rows, each gets a suffix: `CL000012-10`, where 10 is
+    the units per scan.
 - The Code 128 encoder (subset B, rendered as SVG) is written in `index.html`.
   There are no new dependencies.
 
-**Kiosk printing.** `scripts/clinic-kiosk.cmd` starts Chrome with
-`--kiosk-printing --app=http://localhost:3000`, so labels print with no
-dialog on the dispensing computer.
+**Printing at the dispensing computer.** *(user decided: it is another
+computer on the clinic LAN, and it prints labels and receipts on two
+different printers)*
+- **Two shortcuts:** `scripts/kiosk/` holds two shortcuts to copy to the
+  dispensing computer. Both read the server address from one line at the
+  top, `set CLINIC_URL=http://<server LAN IP>:3000`.
+  - **`clinic-labels.cmd` (immediate label printing):** starts Chrome with
+    `--kiosk-printing` and its own profile (`--user-data-dir`), so that
+    profile always prints to the printer last used in it: the label
+    printer. It opens `CLINIC_URL/?print=label`.
+  - **`clinic.cmd` (normal window):** starts Chrome normally, with the print
+    dialog, for receipts and A4 pages.
+- **Guard in the immediate-printing window:** the page keeps
+  `?print=label` in `sessionStorage`. In that window, the receipt, the
+  report pages and the "พิมพ์" buttons other than labels refuse to print,
+  with the message "หน้าต่างนี้พิมพ์ฉลากยาอย่างเดียว — พิมพ์ใบเสร็จจาก
+  หน้าต่างปกติ". This stops a receipt going to the label printer.
+- **Server address:** the server listens on the LAN already (no `HOST`
+  set). `docs/kiosk-setup.md` gives the steps, in Thai:
+  - find the server's IP
+  - allow port 3000 in Windows Firewall on the server
+  - set `CLINIC_URL`
+  - in the label window, print once and choose the label printer
+- The settings → database page shows the server's LAN address, so it can
+  be copied.
 
 **Demo mode.** `mock-api.js` implements the same scan rules on localStorage.
-`sample-data.js` gives a few drugs barcodes.
+`sample-data.js` gives a few drugs barcodes, including one with
+`qty_per_scan` 10.
 
 ### 2. Attached files (doctor's sheet)
 
@@ -191,8 +233,11 @@ exist. The existing foreign key message covers this.
   - Clicking a thumbnail opens a full-screen viewer; PDFs open in a new tab.
   - Each file has a delete button with a confirm step.
 - **For a new visit:** the section says "บันทึกการตรวจก่อน แล้วจึงแนบไฟล์ได้".
-- **Visits table:** a computed column "ไฟล์" (`_files`, a count), filled by
-  `addVisitTotals` like the drug and charge counts.
+- **Visits table:** a computed column "ไฟล์" (`_files`, a count).
+  - *(builder call)* The generic `/api/visit_files` is refused, so
+    `addVisitTotals` gets the counts from a small endpoint
+    `GET /api/visit_files/counts?visit_id_in=…`, which returns
+    `{visit_id: n}`.
 
 **Demo mode.** Files are stored in localStorage, with a 1 MB per-file limit
 in demo.
@@ -223,6 +268,13 @@ created_at)`.
     "ลิงก์ถูกล็อก กรุณาติดต่อคลินิก".
   - **Expired or revoked:** 410 with a clear message.
   - It answers in the same way and time whether a token exists or not.
+  - *(my call)* **Order of checks:**
+    - **Expired, revoked or locked:** these show at once on `GET /r/:token`,
+      before any birth date is asked. Telling a real patient early is worth
+      more than hiding that a link exists, since tokens are 128-bit.
+    - **Unknown token:** it shows the birth date form like a live link, and
+      every try answers "วันเกิดไม่ถูกต้อง". Nothing is counted, because
+      there is no row.
 - Rows are purged 30 days after they expire.
 
 **Clinic server.**
@@ -240,6 +292,15 @@ created_at)`.
   - It returns `{url, expires_at}`.
   - With no internet it returns 502 "ส่งผลไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ต".
 - **`DELETE /api/visits/:id/share`:** revokes the live link.
+- *(my call)* **When "ส่งผล" can be pressed:** any time after a diagnosis is
+  recorded, paid or not. Before payment, the patient's page says "ยังไม่ได้
+  ชำระเงิน" in place of receipt lines.
+- *(my call)* **Changes after sending:** `result_shares` stores `sent_at`.
+  - If the visit, its drugs, its payment or the next appointment changed
+    after `sent_at`, the button reads "ส่งผลใหม่ (ข้อมูลเปลี่ยนหลังส่ง)".
+  - Sending again revokes the old link, as above.
+  - The check uses the latest `id` and `updated` information the page
+    already has. When it cannot tell, it errs towards showing "ส่งใหม่".
 
 **What the patient sees** (the payload).
 - They see:
@@ -273,7 +334,8 @@ created_at)`.
 ## Testing
 
 - **`test/api.test.js`:**
-  - Scan: creates the row, then increments it.
+  - Scan: creates the row with `qty_per_scan`, then increments it by the same
+    amount. Two barcodes of one drug add to the same row.
   - Scan: unknown barcode gives 404, a paid visit gives 409, a drug with no
     default usage gives 422.
   - Two parallel scans of the same drug end as quantity 2 in one row.
