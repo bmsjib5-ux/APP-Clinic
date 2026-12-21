@@ -180,6 +180,15 @@
       if (before && after && LOCK.every(c => !(c in after) || same(before[c], after[c]))) return false;
       return (table === 'visits' ? [before && before.id] : [before && before.visit_id, after && after.visit_id]).some(paid);
     };
+    // Same rules as the server for drug sets: checked drugs kept as JSON, one set per name.
+    if (table === 'drug_sets' && body && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
+      body = Object.assign({}, body);
+      if ('set_name' in body) body.set_name = String(body.set_name || '').trim();
+      if (method === 'POST' && !body.set_name) return json(400, { error: 'กรุณากรอก "ชื่อชุดยา"', code: 'REQUIRED' });
+      if ('items' in body) { try { body.items = JSON.stringify(window.ClinicRx.cleanSetItems(body.items)); } catch (e) { return json(400, { error: e.message, code: 'BAD_SET' }); } }
+      else if (method === 'POST') return json(400, { error: 'ชุดยาต้องมียาอย่างน้อย 1 รายการ', code: 'BAD_SET' });
+      if (body.set_name != null && rows.some(r => r.id !== id && r.set_name === body.set_name)) return json(409, { error: 'มีชุดยาชื่อนี้แล้ว ตั้งชื่ออื่น หรือแก้ชุดยาเดิมแทน', code: 'DUPLICATE' });
+    }
     // Same rules as the server for barcodes: trimmed, unique, at least 1 unit a scan.
     if (table === 'medicine_barcodes' && body && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
       body = Object.assign({}, body);

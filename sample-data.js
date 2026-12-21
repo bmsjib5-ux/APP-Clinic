@@ -158,7 +158,18 @@
     const medicine_barcodes = [
       [1, '8850000000011', 10, 'ถุงแบ่ง 10 เม็ด'], [2, '8850000000028', 1, 'แผง'], [4, '8850000000042', 1, 'ขวด'], [7, '8850000000073', 1, 'ซอง']
     ].map((r, i) => ({ id: i + 1, medicine_id: r[0], barcode: r[1], qty_per_scan: r[2], note: r[3] }));
-    return { patients, medicines, medicine_barcodes, visits, prescriptions, payments, charge_items, visit_charges, appointments };
+    // drug sets per diagnosis (ชุดยาตามโรค); the visit form offers the set whose words appear in the diagnosis
+    const usage = id => medicines[id - 1].default_usage;
+    const set = (id, set_name, diagnosis, days, items) => ({ id, set_name, diagnosis, days,
+      items: JSON.stringify(items.map(([medicine_id, quantity, meal_timing]) => ({ medicine_id, quantity, usage_instruction: usage(medicine_id), meal_timing }))) });
+    const drug_sets = [
+      set(1, 'ไข้หวัด', 'ไข้หวัด, หวัด, common cold', 3, [[1, 10, 'หลังอาหาร'], [3, 9, 'หลังอาหาร']]),
+      set(2, 'คออักเสบ', 'คออักเสบ, ทอนซิล, pharyngitis', 5, [[2, 15, 'หลังอาหาร'], [1, 10, 'หลังอาหาร']]),
+      set(3, 'ท้องเสีย', 'ท้องเสีย, อุจจาระร่วง, diarrhea', 3, [[7, 5, null]]),
+      set(4, 'กระเพาะอาหารอักเสบ', 'กระเพาะ, gastritis', 14, [[5, 14, 'ก่อนอาหาร']])
+    ];
+
+    return { patients, medicines, medicine_barcodes, visits, prescriptions, payments, charge_items, visit_charges, appointments, drug_sets };
   }
 
   // Clinic settings shown before anything is saved in the settings menu.
@@ -183,5 +194,5 @@
     })
   };
 
-  return { buildSampleData, SETTINGS_DEFAULTS, TABLE_ORDER: ['patients', 'medicines', 'medicine_barcodes', 'visits', 'prescriptions', 'payments', 'charge_items', 'visit_charges', 'appointments'] };
+  return { buildSampleData, SETTINGS_DEFAULTS, TABLE_ORDER: ['patients', 'medicines', 'medicine_barcodes', 'visits', 'prescriptions', 'payments', 'charge_items', 'visit_charges', 'appointments', 'drug_sets'] };
 });

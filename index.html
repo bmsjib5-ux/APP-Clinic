@@ -164,6 +164,15 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
 .adlg .adrug{font-size:1.45rem;font-weight:800;margin:.2rem 0 .3rem}.adlg .awhy{font-size:1.1rem;margin:0 0 .8rem}.adlg .dlg-body{padding-bottom:1rem}
 .stauto{font-size:.8rem;font-weight:600;color:var(--ok)}
 .rxalg{display:inline-block;margin-left:.35rem;background:var(--bad);color:#fff;border-radius:4px;padding:0 .4rem;font-size:.78rem;font-weight:700;vertical-align:middle}
+.rxtools{display:flex;flex-wrap:wrap;gap:.35rem .7rem;align-items:center;margin:0 0 .35rem;font-size:.92rem}
+.rxdays input{width:4.2rem;min-height:2.1rem;padding:.15rem .35rem}.rxtools select{max-width:15rem;min-height:2.1rem;padding:.15rem .35rem}
+.rxsuggest{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:0 0 .35rem;font-size:.9rem;font-weight:700;color:var(--pri-d)}
+.rxsuggest .btn.small{min-height:2.1rem;padding:.1rem .6rem}
+.setdlg{width:min(64rem,96vw)}.setdlg .dlg-foot .grow{flex:1}
+.setrow{display:grid;grid-template-columns:1fr 1.5fr 7rem;gap:.2rem .8rem}
+.settable select,.settable input{width:100%;min-height:2.2rem;padding:.15rem .35rem}.settable td:nth-child(4){width:5.5rem}.settable td:nth-child(3){width:8.5rem}
+.setadd{margin:.5rem 0 0}.setlist td{vertical-align:top}
+@media (max-width:760px){.setrow{grid-template-columns:1fr}}
 .bkhead{display:flex;gap:1rem;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:.6rem}.bkhead>div{flex:1 1 24rem}
 .bkhead code{background:var(--pri-l);padding:.1rem .4rem;border-radius:4px;word-break:break-all}.bktable td.acts{white-space:nowrap}
 .stockwarn{display:flex;align-items:flex-start;gap:.7rem;margin:.7rem 0 0;padding:.6rem .9rem;background:var(--warn-l);border:1px solid #e2c36b;border-left:6px solid #c98a00;border-radius:var(--radius);color:var(--warn)}
@@ -856,6 +865,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 
 <script src="sample-data.js"></script>
 <script src="stock-rules.js"></script>
+<script src="rx-rules.js"></script>
 <script src="mock-api.js"></script>
 <script src="assets/qrcode.js"></script>
 <script>
@@ -1117,6 +1127,7 @@ async function render(focus=false){
       case 'setclinic':renderSettings(m);break;
       case 'dbsettings':renderDbSettings(m);break;
       case 'setbackup':await renderBackup(m);break;
+      case 'setdrugsets':await renderDrugSets(m);break;
       case 'setphrases':renderPhrases(m);break;
     }
   }catch(e){m.innerHTML=`<h1 tabindex="-1">เกิดข้อผิดพลาด</h1>${errHTML(e.message)}<p><button class="btn" onclick="render()">ลองใหม่อีกครั้ง</button></p>`}
@@ -1941,7 +1952,10 @@ function wireAutoStatus(form){
 // apart from the visit's own Save button. A paid visit is shown read-only to keep the receipt true.
 function wireVisitRx(form,row){
   const box=$('#vrx'),msg=$('#vrxmsg'),vid=Number(row.id),E=form.elements;
-  let pr=[],vc=[],locked=false,rc='',pickList=[],pat=null;
+  let pr=[],vc=[],locked=false,rc='',pickList=[],pat=null,sets=[],busySet=false;
+  // days the drugs are for: quantity = dose × times a day × days (rx-rules.js); kept for the next patient
+  let days=Number(localStorage.getItem('clinic-rx-days'))||'';
+  const qtyOf=(m,usage)=>ClinicRx.rxQty(usage,m.unit,days);
   const rxPatient=async()=>{try{pat=await api('api/patients/'+encodeURIComponent(E.patient_id.value))}catch(e){}return pat};
   const alg=m=>pat&&allergyHit(pat.drug_allergy,m.drug_name);
   const say=(t,bad)=>{msg.className='vrxmsg'+(bad?' bad':'');msg.textContent=t};
@@ -1950,7 +1964,9 @@ function wireVisitRx(form,row){
   const item=id=>REF.charge_items.get(Number(id))||{};
   const load=async()=>{
     try{
-      const [a,b,p]=await Promise.all([api('api/prescriptions?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),api('api/visit_charges?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),api('api/payments?'+qs({visit_id:vid,limit:1})),loadRefs(['medicines','charge_items'])]);
+      const [a,b,p,ds]=await Promise.all([api('api/prescriptions?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),api('api/visit_charges?'+qs({visit_id:vid,limit:100,sort:'id',order:'asc'})),api('api/payments?'+qs({visit_id:vid,limit:1})),
+        api('api/drug_sets?'+qs({limit:500,sort:'set_name',order:'asc'})).catch(()=>({rows:[]})),loadRefs(['medicines','charge_items'])]);
+      sets=ds.rows||[];
       await rxPatient();
       pr=a.rows||[];vc=b.rows||[];locked=(p.rows||[]).length>0;rc=locked?p.rows[0].receipt_no||'':'';
       if(locked){E.service_fee.readOnly=true;E.service_fee.title=PAID_NOTE;msg.hidden=true}
@@ -1968,8 +1984,9 @@ function wireVisitRx(form,row){
     ordering.add(Number(id));
     try{
       if(!await allergyOK(await rxPatient(),m)){say(`ไม่ได้สั่ง ${m.drug_name}`,true);return false}
-      pr.push(await api('api/prescriptions',{method:'POST',body:{visit_id:vid,medicine_id:Number(id),quantity:1,usage_instruction:m.default_usage||'ตามแพทย์สั่ง',meal_timing:'หลังอาหาร',sticker_printed:false}}));
-      paint();say(`สั่ง ${m.drug_name} 1 ${m.unit||''} แล้ว — แก้จำนวนได้ในรายการยา`);return true;
+      const q=qtyOf(m,m.default_usage)||1;
+      pr.push(await api('api/prescriptions',{method:'POST',body:{visit_id:vid,medicine_id:Number(id),quantity:q,usage_instruction:m.default_usage||'ตามแพทย์สั่ง',meal_timing:'หลังอาหาร',sticker_printed:false}}));
+      paint();say(`สั่ง ${m.drug_name} ${q} ${m.unit||''}${q>1&&days?` (พอ ${days} วัน)`:''} แล้ว — แก้จำนวนได้ในรายการยา`);return true;
     }catch(e){say(e.message,true);if(/มียานี้/.test(e.message))load();return false}
     finally{ordering.delete(Number(id))}
   };
@@ -1991,13 +2008,14 @@ function wireVisitRx(form,row){
     const addRow=locked?'':`<div class="rxadd"><div class="pickbox"><input id="addsearch" type="text" role="combobox" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="addlist" placeholder="+ พิมพ์ค้นหายาหรือค่าบริการที่จะเพิ่ม" aria-label="ค้นหายาหรือค่าบริการที่จะเพิ่ม"><input type="hidden" id="addpick" value="">
       <ul id="addlist" class="picklist" role="listbox" aria-label="ยาและค่าบริการ" hidden></ul></div>
       <input id="addqty" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="จำนวน"><button type="button" class="btn small" id="addbtn">เพิ่ม</button></div>`;
-    box.innerHTML=`${locked?`<p class="rxlock">${ico('check')} ชำระเงินแล้ว${rc?` ใบเสร็จ ${esc(rc)}`:''} แก้ไข เพิ่ม หรือลบรายการและค่าแพทย์ไม่ได้</p>`:''}
+    box.innerHTML=`${locked?`<p class="rxlock">${ico('check')} ชำระเงินแล้ว${rc?` ใบเสร็จ ${esc(rc)}`:''} แก้ไข เพิ่ม หรือลบรายการและค่าแพทย์ไม่ได้</p>`:''}<div id="rxsetbar"></div>
     <div class="rxwrap"><table class="rxt"><thead><tr><th>รายการ</th><th class="num">จำนวน</th><th class="num">รวม (บาท)</th><th><span class="sr-only">ลบ</span></th></tr></thead><tbody>
       <tr class="sub"><th colspan="4">ค่ายา</th></tr>${drugs.length?drugs.map(x=>x.html).join(''):'<tr><td colspan="4" class="mute">ยังไม่มีรายการยา</td></tr>'}
       <tr class="sub"><th colspan="4">ค่าบริการอื่น</th></tr>${extras.length?extras.map(x=>x.html).join(''):'<tr><td colspan="4" class="mute">ยังไม่มีค่าบริการอื่น</td></tr>'}
     </tbody></table></div>
     ${addRow}
     <dl class="rxsum"><dt>ค่ายา</dt><dd>${money(dt)}</dd><dt>บริการอื่น</dt><dd>${money(et)}</dd><dt>ค่าแพทย์</dt><dd>${E.service_fee.value.trim()===''?'<span class="mute">ยังไม่กรอก</span>':money(fee)}</dd><dt class="rxtot">รวมทั้งหมด</dt><dd class="rxtot">${money(dt+et+fee)} บาท</dd></dl>`;
+    paintSets();
     if(locked)return;
     box.querySelectorAll('.rxq').forEach(i=>{
       i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}};
@@ -2043,6 +2061,67 @@ function wireVisitRx(form,row){
     $('#addqty').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
     wirePicker(add);
   };
+  // a drug picked to add: its quantity for the days set, when the usage text says how much a day
+  const fillQty=()=>{const pick=$('#addpick');if(!pick||!pick.value.startsWith('rx:'))return;const m=med(pick.value.slice(3)),q=qtyOf(m,m.default_usage);if(q)$('#addqty').value=q};
+  const setItems=s=>{try{return JSON.parse(s.items)||[]}catch(e){return []}};
+  // drug quantities that do not last the days set (only those the usage text can work out)
+  const shortOf=()=>days?pr.map(r=>{const q=ClinicRx.rxQty(r.usage_instruction,med(r.medicine_id).unit,days);return q&&q!==Number(r.quantity)?{r,q}:null}).filter(Boolean):[];
+  // The days box, drug sets (those fitting the diagnosis first) and "save as a set", above the list.
+  const paintSets=()=>{
+    const bar=$('#rxsetbar');if(!bar)return;
+    const dx=E.diagnosis?E.diagnosis.value:'';
+    const hit=sets.filter(s=>ClinicRx.setMatches(s,dx)),rest=sets.filter(s=>!hit.includes(s));
+    const opt=s=>`<option value="${esc(s.id)}">${esc(s.set_name)} (${setItems(s).length} รายการ)</option>`;
+    const sug=locked?[]:hit.filter(s=>setItems(s).some(i=>!pr.some(r=>Number(r.medicine_id)===Number(i.medicine_id)))).slice(0,3);
+    const short=locked?[]:shortOf();
+    bar.innerHTML=`<div class="rxtools">${locked?'':`<label class="rxdays">จำนวนวัน <input id="rxdays" type="number" min="1" max="365" step="1" inputmode="numeric" value="${esc(days)}" title="จำนวนยา = ครั้งละ × วันละ × จำนวนวัน (ยาที่วิธีใช้บอกได้)"> วัน</label>
+      ${sets.length?`<select id="rxset" aria-label="ใช้ชุดยา"><option value="">ใช้ชุดยา…</option>${hit.length?`<optgroup label="ตรงกับการวินิจฉัย">${hit.map(opt).join('')}</optgroup>`:''}${rest.length?`<optgroup label="${hit.length?'ชุดยาอื่น':'ชุดยา'}">${rest.map(opt).join('')}</optgroup>`:''}</select>`:''}`}
+      ${pr.length?`<button type="button" class="btn small" id="rxsave" title="เก็บยาในรายการนี้ไว้สั่งทั้งชุดครั้งหน้า">บันทึกเป็นชุดยา</button>`:''}</div>
+      ${sug.length?`<p class="rxsuggest">${ico('pill')} ชุดยาตรงกับการวินิจฉัย ${sug.map(s=>`<button type="button" class="btn small primary" data-useset="${esc(s.id)}">ใช้ชุด ${esc(s.set_name)} (${setItems(s).length} รายการ)</button>`).join('')}</p>`:''}
+      ${short.length?`<p class="rxsuggest"><button type="button" class="btn small" id="rxredo">ปรับจำนวนยา ${short.length} รายการ ให้พอ ${esc(days)} วัน</button></p>`:''}`;
+    const di=$('#rxdays');
+    if(di){di.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();di.blur()}};
+      di.onchange=()=>{const v=Math.round(Number(di.value));days=v>=1&&v<=365?v:'';
+        if(days)localStorage.setItem('clinic-rx-days',days);else localStorage.removeItem('clinic-rx-days');
+        fillQty();paintSets();const n=$('#rxdays');if(n&&document.activeElement===document.body)n.focus()}}
+    const sel=$('#rxset');if(sel)sel.onchange=()=>{const s=sets.find(x=>String(x.id)===sel.value);sel.value='';if(s)applySet(s)};
+    bar.querySelectorAll('[data-useset]').forEach(b=>b.onclick=()=>applySet(sets.find(x=>String(x.id)===b.dataset.useset)));
+    const redo=$('#rxredo');if(redo)redo.onclick=async()=>{
+      redo.disabled=true;
+      try{for(const {r,q} of shortOf()){await api('api/prescriptions/'+encodeURIComponent(r.id),{method:'PUT',body:{quantity:q}});r.quantity=q}
+        paint();say(`ปรับจำนวนยาให้พอ ${days} วันแล้ว`)}
+      catch(e){say(e.message,true);load()}
+    };
+    const save=$('#rxsave');if(save)save.onclick=()=>{
+      const name=String(dx).split(/[\n,]/)[0].trim().slice(0,80);
+      openSetEditor(null,{set_name:name,diagnosis:dx.trim().slice(0,200),days,items:pr.map(r=>({medicine_id:r.medicine_id,quantity:r.quantity,usage_instruction:r.usage_instruction,meal_timing:r.meal_timing}))},
+        async()=>{sets=(await api('api/drug_sets?'+qs({limit:500,sort:'set_name',order:'asc'}))).rows||[];paintSets();say('บันทึกชุดยาแล้ว ครั้งหน้ากดใช้ได้จาก “ใช้ชุดยา…”')});
+    };
+  };
+  // Orders every drug of a set: drugs already ordered are skipped, each allergy asked about,
+  // quantities worked out for the days (the set's own days when the box is empty).
+  const applySet=async s=>{
+    if(!s||busySet||locked)return;busySet=true;
+    const done=[],had=[],no=[],gone=[];
+    try{
+      if(!days&&Number(s.days))days=Number(s.days);
+      for(const it of setItems(s)){
+        const m=med(it.medicine_id);
+        if(!m.id){gone.push(it.medicine_id);continue}
+        if(pr.some(r=>Number(r.medicine_id)===Number(m.id))){had.push(m.drug_name);continue}
+        if(!await allergyOK(await rxPatient(),m)){no.push(m.drug_name);continue}
+        const q=ClinicRx.rxQty(it.usage_instruction,m.unit,days)||Number(it.quantity)||1;
+        pr.push(await api('api/prescriptions',{method:'POST',body:{visit_id:vid,medicine_id:Number(m.id),quantity:q,usage_instruction:it.usage_instruction||m.default_usage||'ตามแพทย์สั่ง',meal_timing:it.meal_timing||'หลังอาหาร',sticker_printed:false}}));
+        done.push(m.drug_name);
+      }
+      paint();
+      say([`ชุด ${s.set_name}: สั่ง ${done.length} รายการ`+(days?` (${days} วัน)`:''),had.length?`ข้าม ${had.length} รายการที่มีอยู่แล้ว`:'',
+        no.length?`ไม่สั่ง ${no.join(', ')} (แพ้ยา)`:'',gone.length?`ข้ามยาที่ถูกลบจากรายการยาแล้ว ${gone.length} รายการ`:''].filter(Boolean).join(' · '),no.length>0||gone.length>0);
+    }catch(e){say(e.message,true);load()}
+    finally{busySet=false}
+  };
+  let dxT=0;
+  if(E.diagnosis)E.diagnosis.addEventListener('input',()=>{clearTimeout(dxT);dxT=setTimeout(paintSets,250)});
   // Type to search: every word typed must appear in the name (Thai or English, any case).
   // ↑/↓ move, Enter picks (then the quantity box), Esc closes the list without closing the form.
   const wirePicker=()=>{
@@ -2069,7 +2148,7 @@ function wireVisitRx(form,row){
     };
     const choose=i=>{
       const o=shown[i];if(!o||o.off)return;
-      hid.value=o.v;inp.value=o.name;close();const q=$('#addqty');q.focus();q.select();
+      hid.value=o.v;inp.value=o.name;close();fillQty();const q=$('#addqty');q.focus();q.select();
     };
     const step=d=>{if(!shown.length)return;let i=act;for(let n=0;n<shown.length;n++){i=(i+d+shown.length)%shown.length;if(!shown[i].off)return mark(i)}};
     inp.addEventListener('input',()=>{hid.value='';open()});
@@ -2666,6 +2745,8 @@ const SET_PAGES=[
     sum:async()=>`มียา ${(await api('api/medicines?limit=1')).total.toLocaleString('th-TH')} รายการ`},
   {ic:'calc',title:'รายการค่าใช้จ่าย',desc:'ค่าบริการอื่นที่เก็บจากผู้ป่วย เช่น ค่าทำแผล ค่าฉีดยา ค่าใบรับรองแพทย์',go:['table',{t:'charge_items'}],
     sum:async()=>{const [a,on]=await Promise.all([api('api/charge_items?limit=1'),api('api/charge_items?limit=1&active=true')]);return `มี ${a.total} รายการ · เปิดใช้ ${on.total} รายการ`}},
+  {ic:'clipboard',title:'ชุดยาตามโรค',desc:'ยาที่สั่งด้วยกันบ่อยในแต่ละโรค กดสั่งทั้งชุดได้ในหน้าบันทึกการตรวจ',go:['setdrugsets',{}],
+    sum:async()=>`มี ${(await api('api/drug_sets?limit=1')).total} ชุด`},
   {ic:'list',title:'ข้อความสำเร็จรูป',desc:'ข้อความที่ใช้บ่อยในบันทึกการตรวจ เช่น บันทึกการพยาบาล การตรวจร่างกาย การวินิจฉัย',go:['setphrases',{}],
     sum:async()=>`มี ${Object.values(quickPhrases()).reduce((a,l)=>a+(Array.isArray(l)?l.length:0),0)} ข้อความ`},
   {ic:'db',title:'ฐานข้อมูล',desc:'ดูว่าระบบใช้ฐานข้อมูลไหนอยู่ และเปลี่ยนการเชื่อมต่อ (เฉพาะเครื่องที่รันเซิร์ฟเวอร์)',go:['dbsettings',{}],
@@ -2750,6 +2831,97 @@ function renderPhrases(m){
 /* ---------- settings: database ---------- */
 const DB_TYPES={postgres:{l:'PostgreSQL',port:5432},mysql:{l:'MySQL',port:3306}};
 const TABLE_TH={patients:'ผู้ป่วย',medicines:'รายการยา',visits:'การตรวจ',prescriptions:'รายการสั่งยา',payments:'การชำระเงิน',charge_items:'รายการค่าใช้จ่าย',visit_charges:'ค่าใช้จ่ายของการตรวจ'};
+/* ---------- drug sets (ชุดยาตามโรค) ---------- */
+async function renderDrugSets(m){
+  m.innerHTML=`${setHead('ชุดยาตามโรค')}
+  <p class="steps">ยาที่สั่งด้วยกันบ่อยในแต่ละโรค ในหน้าบันทึกการตรวจ ถ้าการวินิจฉัยมีคำที่ตั้งไว้ จะมีปุ่มให้กดสั่งทั้งชุด หรือเลือกจาก “ใช้ชุดยา…” ได้ทุกชุด
+  · ใส่จำนวนวันแล้วระบบคำนวณจำนวนยาจากวิธีใช้ให้ · สร้างชุดยาจากการตรวจได้ด้วยปุ่ม “บันทึกเป็นชุดยา”</p>
+  <p><button type="button" class="btn success" id="snew">+ เพิ่มชุดยา</button></p><div id="sbody">${LOADING}</div>`;
+  wireBackSettings(m);
+  $('#snew').onclick=()=>openSetEditor(null,null,()=>renderDrugSets(m));
+  const [d]=await Promise.all([api('api/drug_sets?'+qs({limit:500,sort:'set_name',order:'asc'})),loadRefs(['medicines'])]);
+  const body=$('#sbody');if(!body)return;
+  if(!d.rows.length){body.innerHTML='<section class="card"><p>ยังไม่มีชุดยา กด “+ เพิ่มชุดยา” หรือสั่งยาในหน้าบันทึกการตรวจแล้วกด “บันทึกเป็นชุดยา”</p></section>';return}
+  const drugs=s=>{let l;try{l=JSON.parse(s.items)}catch(e){l=[]}
+    return l.map(i=>{const x=REF.medicines.get(Number(i.medicine_id));return x?`${esc(x.drug_name)} <span class="mute">× ${esc(i.quantity)} ${esc(x.unit||'')}</span>`:'<span class="mute">(ยาที่ถูกลบแล้ว)</span>'}).join('<br>')};
+  body.innerHTML=`<div class="tablewrap"><table class="data setlist"><caption class="sr-only">ชุดยาตามโรค</caption>
+    <thead><tr><th>ชื่อชุดยา</th><th>ใช้กับการวินิจฉัยที่มีคำว่า</th><th class="num">วัน</th><th>ยาในชุด</th><th>จัดการ</th></tr></thead>
+    <tbody>${d.rows.map(s=>`<tr><td><b>${esc(s.set_name)}</b></td><td>${esc(s.diagnosis||'-')}</td><td class="num">${esc(s.days||'-')}</td><td>${drugs(s)}</td>
+      <td><button type="button" class="btn small" data-editset="${esc(s.id)}">แก้ไข</button></td></tr>`).join('')}</tbody></table></div>`;
+  body.querySelectorAll('[data-editset]').forEach(b=>b.onclick=()=>openSetEditor(d.rows.find(s=>String(s.id)===b.dataset.editset),null,()=>renderDrugSets(m)));
+}
+// One editor for a set, from the settings page (new or existing) or from a visit (`pre`: its drugs).
+async function openSetEditor(set,pre,after){
+  await loadRefs(['medicines']);
+  const meds=[...REF.medicines.values()].sort((a,b)=>String(a.drug_name).localeCompare(String(b.drug_name),'th'));
+  const v=set||pre||{};
+  let items;try{items=typeof v.items==='string'?JSON.parse(v.items):(v.items||[])}catch(e){items=[]}
+  if(!items.length)items=[{}];
+  let dl=$('#sdlg');
+  if(!dl){document.body.insertAdjacentHTML('beforeend','<dialog id="sdlg" class="setdlg" aria-labelledby="sdlgTitle"></dialog>');dl=$('#sdlg')}
+  const medOpts=sel=>'<option value="">เลือกยา…</option>'+meds.map(x=>`<option value="${esc(x.id)}"${Number(sel)===Number(x.id)?' selected':''}>${esc(x.drug_name)}${x.strength?' '+esc(x.strength):''} (${esc(x.unit||'')})</option>`).join('');
+  const mealOpts=sel=>'<option value="">-</option>'+ClinicRx.MEALS.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+  const rowHTML=it=>`<tr><td><select class="s-med" aria-label="ยา">${medOpts(it.medicine_id)}</select></td>
+    <td><input class="s-use" type="text" value="${esc(it.usage_instruction||'')}" aria-label="วิธีใช้"></td>
+    <td><select class="s-meal" aria-label="เวลาทาน">${mealOpts(it.meal_timing)}</select></td>
+    <td class="num"><input class="s-qty" type="number" min="1" step="1" inputmode="numeric" value="${esc(it.quantity||'')}" aria-label="จำนวน"></td>
+    <td><button type="button" class="rxdel s-del" aria-label="ลบแถวนี้" title="ลบ">×</button></td></tr>`;
+  dl.innerHTML=`<form id="sform" novalidate><div class="dlg-head"><h2 id="sdlgTitle">${set?'แก้ไขชุดยา':'บันทึกชุดยาใหม่'}</h2><button type="button" class="dlg-x" id="sx" aria-label="ปิด">×</button></div>
+  <div class="dlg-body">
+    <div class="setrow">
+      <div class="field"><label for="s_name">ชื่อชุดยา <span class="req">(จำเป็น)</span></label><input id="s_name" type="text" maxlength="80" value="${esc(v.set_name||'')}" placeholder="เช่น ไข้หวัด"></div>
+      <div class="field"><label for="s_dx">ใช้กับการวินิจฉัยที่มีคำว่า</label><input id="s_dx" type="text" maxlength="200" value="${esc(v.diagnosis||'')}" placeholder="เช่น ไข้หวัด, หวัด, common cold">
+        <p class="hint">คั่นด้วยจุลภาค (,) — การวินิจฉัยที่มีคำเหล่านี้หรือชื่อชุดยา จะมีปุ่มแนะนำชุดนี้</p></div>
+      <div class="field"><label for="s_days">จำนวนวัน</label><input id="s_days" type="number" min="1" max="365" step="1" inputmode="numeric" value="${esc(v.days||'')}">
+        <p class="hint">ใช้คำนวณจำนวนยา</p></div>
+    </div>
+    <div class="rxwrap"><table class="rxt settable"><thead><tr><th>ยา</th><th>วิธีใช้ (พิมพ์บนฉลาก)</th><th>เวลาทาน</th><th class="num">จำนวน</th><th><span class="sr-only">ลบ</span></th></tr></thead>
+      <tbody id="srows">${items.map(rowHTML).join('')}</tbody></table></div>
+    <p class="setadd"><button type="button" class="btn small" id="sadd">+ เพิ่มยา</button> <span class="hint">ใส่จำนวนวันแล้วจำนวนยาจะคำนวณจากวิธีใช้ให้ (ยาที่วิธีใช้บอกได้)</span></p>
+    <div id="smsg" role="status" aria-live="polite"></div>
+  </div>
+  <div class="dlg-foot">${set?'<button type="button" class="btn danger" id="sdel">ลบชุดยานี้</button><span class="grow"></span>':''}<button type="button" class="btn" id="sno">ยกเลิก</button><button type="submit" class="btn primary" id="syes">บันทึกชุดยา</button></div></form>`;
+  const rows=$('#srows'),msg=$('#smsg'),daysIn=$('#s_days');
+  const bad=t=>{msg.innerHTML=errHTML(t)};
+  const calc=tr=>{const x=REF.medicines.get(Number(tr.querySelector('.s-med').value));if(!x)return;
+    const q=ClinicRx.rxQty(tr.querySelector('.s-use').value,x.unit,Number(daysIn.value));if(q)tr.querySelector('.s-qty').value=q};
+  const wireRow=tr=>{
+    tr.querySelector('.s-med').onchange=()=>{const x=REF.medicines.get(Number(tr.querySelector('.s-med').value)),u=tr.querySelector('.s-use');
+      if(x&&!u.value.trim())u.value=x.default_usage||'';if(x&&!tr.querySelector('.s-qty').value)tr.querySelector('.s-qty').value=1;calc(tr)};
+    tr.querySelector('.s-use').onchange=()=>calc(tr);
+    tr.querySelector('.s-del').onclick=()=>{tr.remove();if(!rows.children.length)$('#sadd').click()};
+  };
+  [...rows.children].forEach(wireRow);
+  daysIn.onchange=()=>[...rows.children].forEach(calc);
+  $('#sadd').onclick=()=>{rows.insertAdjacentHTML('beforeend',rowHTML({}));const tr=rows.lastElementChild;wireRow(tr);tr.querySelector('.s-med').focus()};
+  const close=()=>dl.close();
+  $('#sx').onclick=close;$('#sno').onclick=close;
+  if(set)$('#sdel').onclick=async()=>{
+    if(!await confirmBox(`ลบชุดยา “${set.set_name}” ใช่หรือไม่? (ยาที่สั่งไปแล้วในการตรวจต่างๆ ไม่เปลี่ยน)`))return;
+    try{await api('api/drug_sets/'+encodeURIComponent(set.id),{method:'DELETE'});close();toast('ลบชุดยาแล้ว');if(after)after()}catch(e){bad(e.message)}
+  };
+  $('#sform').onsubmit=async e=>{
+    e.preventDefault();msg.innerHTML='';
+    const name=$('#s_name').value.trim(),dval=daysIn.value.trim();
+    if(!name){bad('กรุณากรอกชื่อชุดยา');$('#s_name').focus();return}
+    if(dval&&!(Number.isInteger(Number(dval))&&Number(dval)>=1&&Number(dval)<=365)){bad('จำนวนวันต้องเป็นจำนวนเต็ม 1–365');daysIn.focus();return}
+    let list;
+    try{list=ClinicRx.cleanSetItems([...rows.children].map(tr=>({medicine_id:tr.querySelector('.s-med').value,quantity:tr.querySelector('.s-qty').value,
+      usage_instruction:tr.querySelector('.s-use').value,meal_timing:tr.querySelector('.s-meal').value})))}catch(err){bad(err.message);return}
+    const body={set_name:name,diagnosis:$('#s_dx').value.trim(),days:dval?Number(dval):null,items:list};
+    let id=set&&set.id;
+    if(!id){ // a set of that name already: replace its drugs, after asking
+      const same=(await api('api/drug_sets?'+qs({set_name:name,limit:1}))).rows[0];
+      if(same){if(!await confirmBox(`มีชุดยา “${name}” อยู่แล้ว ต้องการแทนที่ยาในชุดเดิมด้วยรายการนี้ใช่หรือไม่?`))return;id=same.id}
+    }
+    $('#syes').disabled=true;
+    try{await api('api/drug_sets'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body});close();toast(`บันทึกชุดยา “${name}” แล้ว`);if(after)after()}
+    catch(err){bad(err.message)}
+    finally{const b=$('#syes');if(b)b.disabled=false}
+  };
+  dl.showModal();$('#s_name').focus();
+}
+
 /* ---------- backups ---------- */
 const BK_KIND={'':'อัตโนมัติประจำวัน',manual:'สำรองเอง','before-restore':'ก่อนคืนค่าข้อมูล'};
 const fileSize=n=>n>=1048576?(n/1048576).toLocaleString('th-TH',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(n/1024)).toLocaleString('th-TH')+' KB';

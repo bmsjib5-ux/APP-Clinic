@@ -3,6 +3,7 @@
 // schema whitelist; every value goes in as a bound parameter.
 const { tableOrder, TEXT_TYPES } = require('./schema');
 const { stockMoves } = require('../stock-rules');
+const { cleanSetItems } = require('../rx-rules');
 
 class ApiError extends Error {
   constructor(status, message, code) {
@@ -293,7 +294,8 @@ function checkRequired(t, cols, vals) {
 const UNIQUE = {
   prescriptions: { cols: ['visit_id', 'medicine_id'], msg: 'มียานี้ในการตรวจนี้แล้ว แก้จำนวนที่รายการเดิมแทน' },
   patients: { cols: ['hn'], msg: 'เลข HN นี้มีผู้ป่วยใช้แล้ว' },
-  medicine_barcodes: { cols: ['barcode'], msg: 'บาร์โค้ดนี้ใช้กับยาอื่นแล้ว' }
+  medicine_barcodes: { cols: ['barcode'], msg: 'บาร์โค้ดนี้ใช้กับยาอื่นแล้ว' },
+  drug_sets: { cols: ['set_name'], msg: 'มีชุดยาชื่อนี้แล้ว ตั้งชื่ออื่น หรือแก้ชุดยาเดิมแทน' }
 };
 
 // A scanner types the code and then Enter (sometimes CR/LF or spaces): keep the code only.
@@ -302,6 +304,17 @@ function normalizeBody(table, body) {
   if (!body) return body;
   // what a prescription took out of stock is kept by the server only
   if (table === 'prescriptions' && 'stock_out' in body) { body = { ...body }; delete body.stock_out; }
+  if (table === 'drug_sets') { // the drugs of a set are kept as checked JSON
+    const out = { ...body };
+    if ('set_name' in out) out.set_name = String(out.set_name || '').trim();
+    if ('items' in out) {
+      try { out.items = JSON.stringify(cleanSetItems(out.items)); } catch (e) { throw new ApiError(400, e.message, 'BAD_SET'); }
+    }
+    if ('days' in out && out.days !== null && out.days !== '' && !(Number.isInteger(Number(out.days)) && Number(out.days) >= 1 && Number(out.days) <= 365)) {
+      throw new ApiError(400, 'จำนวนวันต้องเป็นจำนวนเต็ม 1–365', 'BAD_DAYS');
+    }
+    return out;
+  }
   if (table !== 'medicine_barcodes') return body;
   const out = { ...body };
   if ('barcode' in out) out.barcode = cleanBarcode(out.barcode);

@@ -540,6 +540,19 @@
         }
       ],
       "managed": true
+    },
+    {
+      "table": "drug_sets",
+      "name": "drug_sets",
+      "pk": "id",
+      "label": "ชุดยาตามโรค",
+      "managed": true,
+      "columns": [
+        { "name": "set_name", "label": "ชื่อชุดยา", "type": "text", "required": true },
+        { "name": "diagnosis", "label": "ใช้กับการวินิจฉัยที่มีคำว่า", "type": "text" },
+        { "name": "days", "label": "จำนวนวัน", "type": "integer" },
+        { "name": "items", "label": "รายการยา (JSON)", "type": "longtext", "required": true }
+      ]
     }
   ]
 }
