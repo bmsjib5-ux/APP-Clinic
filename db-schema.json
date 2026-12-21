@@ -547,6 +547,11 @@
           "label": "นัดจากการตรวจ",
           "type": "integer",
           "ref": "visits"
+        },
+        {
+          "name": "reminded_at",
+          "label": "เตือนนัดแล้วเมื่อ",
+          "type": "datetime"
         }
       ],
       "managed": true

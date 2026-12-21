@@ -79,8 +79,8 @@ nav#nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column
 .navbtn{display:flex;align-items:center;gap:.65rem;width:100%;text-align:left;background:#fff;border:0;border-left:4px solid transparent;border-radius:0 var(--radius) var(--radius) 0;padding:.4rem .7rem;font:inherit;font-size:1rem;line-height:1.3;white-space:nowrap;color:var(--ink);cursor:pointer;min-height:2.75rem}
 .navbtn.main{font-weight:600}
 /* short screens: the fixed menu fits without its own scrollbar */
-@media (min-width:861px) and (max-height:800px){.navbtn{min-height:2.35rem;padding:.25rem .7rem}nav#nav .navlabel{margin:.55rem .5rem .1rem}}
-@media (min-width:861px) and (max-height:720px){.navbtn{min-height:2.1rem;padding:.15rem .7rem}nav#nav .navlabel{margin:.4rem .5rem .05rem}}
+@media (min-width:861px) and (max-height:960px){.navbtn{min-height:2.35rem;padding:.25rem .7rem}nav#nav .navlabel{margin:.55rem .5rem .1rem}}
+@media (min-width:861px) and (max-height:800px){.navbtn{min-height:2.1rem;padding:.15rem .7rem}nav#nav .navlabel{margin:.4rem .5rem .05rem}}
 .navbtn:hover{background:#eef3f8}
 .navbtn[aria-current="page"]{background:var(--pri-l);color:var(--pri-d);border-left-color:var(--pri);font-weight:700}
 .navbtn svg.ic{width:1.25rem;height:1.25rem;color:var(--pri);vertical-align:0}
@@ -841,6 +841,13 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   .rx .btnrow{grid-column:1/-1}
 }
 
+/* appointment reminders */
+.rmsum{margin:0 0 .6rem}.rmtable td{vertical-align:middle}.rmtable .rmtime{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.rmtable .mute{white-space:nowrap}.rmtable .rmtel a{font-weight:700;white-space:nowrap}.rmtable .rmwhy{max-width:24rem}.rmtable td.acts{white-space:nowrap}
+.rmchk{display:inline-flex;align-items:center;gap:.35rem;margin-left:.6rem;font-weight:600;cursor:pointer}.rmchk input{width:1.2rem;height:1.2rem}
+.rmwhen{font-size:.8rem;text-align:right}.rmtable tr.rmdone td{background:#f3faf4}.rmtable tr.rmdone .rmchk{color:var(--ok,#1d7a35)}
+.rmother{margin-top:.8rem}.rmother summary{cursor:pointer;color:var(--mute);font-weight:600}
+.rmprint table.data{font-size:10pt}.rmprint .rmbox{text-align:center;font-size:12pt}
 /* daily close-out */
 .cotools{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.codate{display:flex;align-items:center;gap:.5rem;font-weight:700}.codate .bedate{width:14rem}.codate input:not([type=date]){font:inherit;font-size:1rem;font-weight:400;padding:.45rem .6rem;border:1px solid var(--line-strong);border-radius:var(--radius);min-height:2.8rem;background:#fff}.codate .becal{min-height:2.8rem}
 .costats{margin-bottom:1rem}.costats small{font-size:.9rem;color:var(--mute);font-weight:600}
@@ -910,6 +917,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 <script src="rx-rules.js"></script>
 <script src="charge-rules.js"></script>
 <script src="report-rules.js"></script>
+<script src="appt-rules.js"></script>
 <script src="mock-api.js"></script>
 <script src="assets/qrcode.js"></script>
 <script>
@@ -1023,7 +1031,6 @@ META.payments.date={col:'paid_at',dt:1};
 META.prescriptions.date={via:'visits'};
 META.medicines.intro='ราคาต่อหน่วยในหน้านี้ใช้คิดค่ายาที่หน้าคิดเงิน';
 // Which left-menu group each table belongs to (tables not listed are reached from other pages).
-const NAV_DATA=['patients','visits','prescriptions','payments'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -1146,12 +1153,16 @@ function toast(msg,type='ok'){
 }
 
 /* ---------- navigation ---------- */
-const NAV_MAIN=[['home','home','หน้าหลัก'],['search','search','ค้นเวชระเบียน'],['sticker','label','จ่ายยา'],['bill','cash','คิดเงิน'],['closeout','receipt','ปิดยอดประจำวัน'],['t:appointments','calendar','ทะเบียนนัด']];
+// The menu follows the day's work: a patient's path through the clinic, then appointments,
+// then the day's totals and the records behind them. 't:<table>' opens that table's page.
+const NAV=[
+  ['งานประจำวัน',[['home','home','หน้าหลัก'],['search','search','ค้นเวชระเบียน'],['t:visits','clipboard','ห้องตรวจ'],['sticker','label','จ่ายยา'],['bill','cash','คิดเงิน']],'main'],
+  ['นัดหมาย',[['t:appointments','calendar','ทะเบียนนัด'],['remind','send','เตือนนัด']],'main'],
+  ['สรุปและข้อมูล',[['closeout','receipt','ปิดยอดประจำวัน'],['t:patients','user','ทะเบียนผู้ป่วย'],['t:prescriptions','list','รายการสั่งยา'],['t:payments','receipt','การชำระเงิน']]],
+  ['ระบบ',[['settings','sliders','ตั้งค่า']]]];
 function buildNav(){
   const li=(key,ic,txt,cls='')=>`<li><button type="button" class="navbtn ${cls}" data-nav="${key}">${ico(ic,'ic')}<span>${txt}</span></button></li>`;
-  $('#nav').innerHTML=`<div class="navgroup"><div class="navlabel">งานหลัก</div><ul>${NAV_MAIN.map(n=>li(n[0],n[1],n[2],'main')).join('')}</ul></div>
-  <div class="navgroup"><div class="navlabel">จัดการข้อมูล</div><ul>${NAV_DATA.map(t=>li('t:'+t,META[t].icon,META[t].title||META[t].name.replace(' (ฉลากยา)','').replace(' (เวชระเบียน)',''))).join('')}</ul></div>
-  <div class="navgroup"><div class="navlabel">ระบบ</div><ul>${li('settings','sliders','ตั้งค่า')}</ul></div>`;
+  $('#nav').innerHTML=NAV.map(([label,items,cls])=>`<div class="navgroup"><div class="navlabel">${label}</div><ul>${items.map(n=>li(n[0],n[1],n[2],cls||'')).join('')}</ul></div>`).join('');
   $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const k=b.dataset.nav;k.startsWith('t:')?go('table',{t:k.slice(2)}):go(k)});
 }
 let view={name:'home',p:{}};
@@ -1169,6 +1180,7 @@ async function render(focus=false){
       case 'sticker':view.p.vid?await renderSticker(m,view.p.vid):await renderPicker(m,'sticker');break;
       case 'bill':view.p.vid?await renderBill(m,view.p.vid):await renderPicker(m,'bill');break;
       case 'closeout':await renderCloseout(m);break;
+      case 'remind':await renderRemind(m);break;
       case 'table':renderTableView(m,view.p.t);break;
       case 'settings':renderSettingsHub(m);break;
       case 'setclinic':renderSettings(m);break;
@@ -1179,6 +1191,63 @@ async function render(focus=false){
     }
   }catch(e){m.innerHTML=`<h1 tabindex="-1">เกิดข้อผิดพลาด</h1>${errHTML(e.message)}<p><button class="btn" onclick="render()">ลองใหม่อีกครั้ง</button></p>`}
   if(focus){const h=m.querySelector('h1');if(h)h.focus({preventScroll:true})}
+}
+
+/* ---------- appointment reminders (เตือนนัด; rules in appt-rules.js) ---------- */
+// Copy text for LINE or SMS; the clipboard API needs https or localhost, so a computer on the
+// clinic's LAN (plain http) falls back to the old way.
+async function copyText(t){
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(e){}
+  const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0';
+  document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok;
+}
+async function renderRemind(m){
+  const tomorrow=ClinicAppt.nextDay(todaySQL());
+  const day=/^\d{4}-\d{2}-\d{2}$/.test(view.p.date||'')?view.p.date:tomorrow;
+  const which=day===tomorrow?' (พรุ่งนี้)':day===todaySQL()?' (วันนี้)':'';
+  m.innerHTML=`<div class="tablehead"><div class="pagehead"><h1 tabindex="-1">เตือนนัด</h1><p>ผู้ป่วยที่มีนัดวันที่ ${thDate(day)}${which} — โทรหรือส่งข้อความเตือนล่วงหน้า</p></div>
+    <div class="cotools"><label class="codate">วันที่นัด <input type="date" id="rmdate" value="${esc(day)}"></label>
+    ${day!==tomorrow?'<button type="button" class="btn" id="rmtmr">พรุ่งนี้</button>':''}
+    <button type="button" class="btn primary" id="rmprint" disabled>${ico('receipt')} พิมพ์รายชื่อ</button></div></div>
+    <div id="rmbody">${LOADING}</div>`;
+  $('#rmdate').addEventListener('change',e=>{const v=e.target.value;if(/^\d{4}-\d{2}-\d{2}$/.test(v)&&v!==day)go('remind',{date:v})});
+  if($('#rmtmr'))$('#rmtmr').onclick=()=>go('remind',{});
+  const ap=await api('api/appointments?'+qs({appt_date:day,limit:1000}));
+  const ids=[...new Set(ap.rows.map(a=>a.patient_id))].join(',');
+  const pts=ids?await api('api/patients?'+qs({id_in:ids,limit:1000})):{rows:[]};
+  if(!$('#rmbody'))return; // left the page meanwhile
+  let L=ClinicAppt.dueList(ap.rows,pts.rows);
+  const dayText=beText(day)||day;
+  const paint=()=>{
+    const rows=L.due.map(x=>{const a=x.appt,p=x.patient,done=!!a.reminded_at,tel=String(p.phone||'').replace(/[^\d+]/g,'');
+      return `<tr class="${done?'rmdone':''}"><td class="rmtime">${x.time?esc(x.time)+' น.':'<span class="mute">ไม่ระบุ</span>'}</td>
+      <td><b>${esc(p.full_name||'ผู้ป่วย #'+a.patient_id)}</b><div class="mute">HN ${esc(p.hn||'-')}</div></td>
+      <td class="rmtel">${p.phone?`<a href="tel:${esc(tel)}">${esc(p.phone)}</a>`:'<span class="mute">ไม่มีเบอร์</span>'}</td>
+      <td class="rmwhy">${esc(a.reason||'-')}</td>
+      <td class="acts"><button type="button" class="btn small" data-rmcopy="${esc(a.id)}">${ico('send')} คัดลอกข้อความ</button>
+      <label class="rmchk"><input type="checkbox" data-rmdone="${esc(a.id)}"${done?' checked':''}> โทรแล้ว</label>${done?`<div class="mute rmwhen">${esc(String(a.reminded_at).slice(11,16))} น.</div>`:''}</td></tr>`}).join('');
+    const others=L.other.length?`<details class="rmother"><summary>นัดอื่นของวันนี้ที่ไม่ต้องเตือน ${L.other.length} ราย</summary><ul>${L.other.map(x=>`<li>${x.time?esc(x.time)+' น. ':''}${esc(x.patient.full_name||'-')} — ${esc(x.appt.status||'-')}</li>`).join('')}</ul></details>`:'';
+    $('#rmbody').innerHTML=L.due.length?`<p class="rmsum"><b>นัด ${L.due.length} ราย</b> · เตือนแล้ว ${L.reminded} · ยังไม่ได้เตือน <b>${L.due.length-L.reminded}</b></p>
+      <div class="tablewrap"><table class="data rmtable"><thead><tr><th>เวลา</th><th>ผู้ป่วย</th><th>เบอร์โทร</th><th>เหตุที่นัด / การเตรียมตัว</th><th>เตือนนัด</th></tr></thead><tbody>${rows}</tbody></table></div>${others}`
+      :`<section class="card"><p class="mute coempty">ไม่มีผู้ป่วยนัดไว้ในวันที่ ${thDate(day)}</p></section>${others}`;
+    $('#rmbody').querySelectorAll('[data-rmcopy]').forEach(b=>b.onclick=async()=>{
+      const x=L.due.find(r=>String(r.appt.id)===b.dataset.rmcopy);
+      const ok=await copyText(ClinicAppt.reminderText(x.appt,x.patient,SET,dayText));
+      toast(ok?`คัดลอกข้อความเตือนนัดของ ${x.patient.full_name||'ผู้ป่วย'} แล้ว — วางใน LINE หรือ SMS ได้เลย`:'คัดลอกไม่ได้ในเบราว์เซอร์นี้',ok?'':'err');
+    });
+    $('#rmbody').querySelectorAll('[data-rmdone]').forEach(c=>c.onchange=async()=>{
+      const x=L.due.find(r=>String(r.appt.id)===c.dataset.rmdone);c.disabled=true;
+      try{const saved=await api('api/appointments/'+x.appt.id,{method:'PUT',body:{reminded_at:c.checked?stampSQL():null}});
+        Object.assign(x.appt,saved);L=ClinicAppt.dueList(L.due.concat(L.other).map(r=>r.appt),pts.rows);paint();
+        const nx=$('#rmbody').querySelector(`[data-rmdone="${x.appt.id}"]`);if(nx)nx.focus();
+      }catch(e){toast(e.message,'err');c.checked=!c.checked;c.disabled=false}
+    });
+  };
+  paint();
+  const pr=$('#rmprint');pr.disabled=!L.due.length;
+  pr.onclick=()=>printHTML(`<div class="coprint rmprint"><h2>${esc(SET.clinic_name||'คลินิก')}</h2><p class="cosub">รายชื่อนัดวันที่ ${thDate(day)} · ${L.due.length} ราย · พิมพ์เมื่อ ${thDate(todaySQL())} ${new Date().toTimeString().slice(0,5)} น.</p>
+    <table class="data"><thead><tr><th>เวลา</th><th>HN</th><th>ชื่อ-นามสกุล</th><th>เบอร์โทร</th><th>เหตุที่นัด / การเตรียมตัว</th><th>เตือนแล้ว</th></tr></thead><tbody>
+    ${L.due.map(x=>`<tr><td>${esc(x.time||'-')}</td><td>${esc(x.patient.hn||'-')}</td><td>${esc(x.patient.full_name||'-')}</td><td>${esc(x.patient.phone||'-')}</td><td>${esc(x.appt.reason||'-')}</td><td class="rmbox">${x.appt.reminded_at?'✓':'☐'}</td></tr>`).join('')}</tbody></table></div>`);
 }
 
 /* ---------- daily close-out (สรุปปิดยอดประจำวัน; totals in report-rules.js) ---------- */
