@@ -76,3 +76,29 @@ test('API: ticking "โทรแล้ว" saves the time on the appointment, an
   const off = await call('PUT', `api/appointments/${a.data.id}`, { reminded_at: null });
   assert.equal(off.data.reminded_at, null);
 });
+
+// Confirming appointments (ยืนยันนัด) opens visits
+{
+  const { confirmPlan, visitFromAppt } = require('../appt-rules');
+  const a = (id, patient_id, o = {}) => ({ id, patient_id, appt_date: '2026-12-22', status: 'นัดไว้', ...o });
+
+  test('confirming opens one visit per patient, in appointment time order', () => {
+    const p = confirmPlan([a(1, 10, { appt_time: '10:00' }), a(2, 11, { appt_time: '09:00' }), a(3, 12)], []);
+    assert.deepEqual(p.open.map(x => x.id), [2, 1, 3]);
+    assert.deepEqual(p.mark, []);
+  });
+  test('a patient already in today\'s queue, or booked twice, does not get a second visit', () => {
+    const p = confirmPlan([a(1, 10), a(2, 11), a(3, 11)], [{ patient_id: '10', queue_no: 4 }]);
+    assert.deepEqual(p.open.map(x => x.id), [2]);
+    assert.deepEqual(p.mark.map(x => x.id), [1, 3]);
+  });
+  test('appointments already kept, missed or cancelled are not confirmed again', () => {
+    const p = confirmPlan([a(1, 10, { status: 'มาตามนัด' }), a(2, 11, { status: 'ยกเลิก' }), a(3, 12, { status: 'ไม่มาตามนัด' })], []);
+    assert.deepEqual([p.open, p.mark], [[], []]);
+  });
+  test('the visit takes its complaint from the reason, and past history from the patient', () => {
+    assert.deepEqual(visitFromAppt(a(1, 10, { reason: ' ติดตามความดัน ' }), { chronic_disease: 'ความดันสูง' }),
+      { patient_id: 10, symptoms: 'มาตามนัด: ติดตามความดัน', pmh: 'ความดันสูง' });
+    assert.deepEqual(visitFromAppt(a(1, 10), null), { patient_id: 10, symptoms: 'มาตามนัด' });
+  });
+}

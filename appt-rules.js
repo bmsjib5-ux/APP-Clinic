@@ -3,6 +3,8 @@
  *   nextDay       the calendar day after a 'YYYY-MM-DD' day
  *   dueList       a day's appointments: booked ones to remind, in time order, and the rest
  *   reminderText  the message to paste into LINE or SMS
+ *   confirmPlan   which booked appointments open a visit, and which are only marked as kept
+ *   visitFromAppt the visit a confirmed appointment opens
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -42,5 +44,21 @@
     ].filter(Boolean).join('\n');
   }
 
-  return { BOOKED, nextDay, dueList, reminderText, hhmm };
+  // One visit per patient a day: someone already in today's queue, or booked twice, is only marked as kept.
+  function confirmPlan(appts, visitsToday) {
+    const here = new Set((visitsToday || []).map(v => Number(v.patient_id)));
+    const open = [], mark = [];
+    for (const { appt } of dueList(appts, []).due) {
+      const pid = Number(appt.patient_id);
+      if (here.has(pid)) mark.push(appt); else { here.add(pid); open.push(appt); }
+    }
+    return { open, mark };
+  }
+
+  function visitFromAppt(appt, patient) {
+    const reason = String(appt.reason || '').trim(), pmh = String((patient && patient.chronic_disease) || '').trim();
+    return { patient_id: appt.patient_id, symptoms: 'มาตามนัด' + (reason ? ': ' + reason : ''), ...(pmh ? { pmh } : {}) };
+  }
+
+  return { BOOKED, confirmPlan, visitFromAppt, nextDay, dueList, reminderText, hhmm };
 });

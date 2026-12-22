@@ -267,6 +267,9 @@ body.qdmode{background:#06294a;overflow:hidden}
 #queue th.qh,#queue td.qcell{width:1%;padding-left:.45rem;padding-right:.2rem;text-align:center}
 table.data th.k-queue_no,table.data td.k-queue_no{text-align:center}
 #tl table.data th.k-queue_no{width:4.5rem}
+@media (min-width:861px){#tl table.t-appointments th.c-act{width:13.8rem}#tl table.t-appointments th.k-appt_date{width:6.6rem}#tl table.t-appointments th.k-appt_time{width:5rem}#tl table.t-appointments th.k-status{width:7.4rem}
+  #tl table.t-appointments td:is(.k-patient_id,.k-reason){white-space:normal;overflow-wrap:anywhere}}
+#cdlgMsg{white-space:pre-line}
 #tl table.data th.c-count{width:4.4rem}
 /* exam room table: always fits its box. The notes share what the fixed columns leave; when there is
    little room the lesser columns go (they are on the cards and in the visit form). */
@@ -1024,8 +1027,8 @@ const F={
     {k:'symptoms',l:'อาการสำคัญ (CC)',t:'longtext',r:1,g:'s1',w:2,sl:'CC'},
     {k:'hpi',l:'ประวัติปัจจุบัน (HPI)',t:'longtext',g:'s1',w:2,sl:'HPI'},
     {k:'pmh',l:'ประวัติอดีต (PMH)',t:'longtext',g:'s1',w:2,sl:'PMH'},
-    {k:'nursing_note',l:'บันทึกการพยาบาล',tl:'บันทึกพยาบาล',t:'longtext',g:'nurse',hl:1,ph:'พิมพ์ได้เลย เช่น นน 60, สส 150, T 37.2, BP 120/80, P 80, RR 20 แล้วช่องซักประวัติจะเติมให้เอง'},
-    {k:'physical_exam',l:'การตรวจร่างกาย (PE)',tl:'ตรวจร่างกาย',t:'longtext',g:'doc',ph:'ใส่สัญญาณชีพในนี้ได้ เช่น BP 130/85, P 88 ช่องซักประวัติจะเติมให้เอง'},
+    {k:'nursing_note',l:'บันทึกการพยาบาล',tl:'บันทึกพยาบาล',t:'longtext',g:'nurse',hl:1,ph:'พิมพ์ได้เลย เช่น นน 60, สส 150, T 37.2, BP 120/80, P 80, RR 20 หรือ CC ไข้ 2 วัน, HPI ไอ, PMH เบาหวาน แล้วช่องซักประวัติจะเติมให้เอง'},
+    {k:'physical_exam',l:'การตรวจร่างกาย (PE)',tl:'ตรวจร่างกาย',t:'longtext',g:'doc',ph:'ใส่สัญญาณชีพหรือ CC, HPI, PMH ในนี้ได้ เช่น BP 130/85, CC ไข้ 2 วัน ช่องซักประวัติจะเติมให้เอง'},
     {k:'diagnosis',l:'การวินิจฉัย',t:'text',g:'s2',dr:1},
     {k:'service_fee',tl:'ค่าแพทย์',l:'ค่าบริการแพทย์ (บาท)',fl:'ค่าแพทย์ (บาท)',t:'number',g:'s2',dr:1,sl:'ค่าแพทย์'},
     {k:'status',l:'สถานะ',t:'select',o:STATUSES,r:1,g:'s2'},
@@ -1274,7 +1277,7 @@ const MANUAL=[
   <li>ผู้ป่วยที่แพ้ยาจะมีป้ายสีแดงกำกับชื่อ</li></ul>`},
  {id:'exam',t:'ห้องตรวจ: บันทึกการตรวจและสั่งยา',img:'06-visits',cap:'ห้องตรวจ: คิวของวันนี้ กดปุ่ม "การตรวจ" เพื่อเปิดใบตรวจ',img2:'07-exam',cap2:'ใบตรวจ: เลือกจำนวนวันแล้วเลือกชุดยา ระบบคำนวณจำนวนยาให้',body:`
   <p>เมนู <b>ห้องตรวจ</b> แสดงคิวของวันนี้ กดปุ่ม <b>การตรวจ</b> ท้ายแถว เพื่อเปิดใบตรวจ ถ้าชอบดูเป็นการ์ด กดปุ่ม <b>การ์ด</b> (รูปสี่เหลี่ยมสี่ช่อง) ด้านบน เครื่องนี้จะจำแบบที่เลือกไว้</p>
-  <ol><li><b>ส่วนที่ 1</b> ซักประวัติและสัญญาณชีพ BMI คำนวณเอง กด <b>ใช้ข้อมูลครั้งก่อน</b> เพื่อดึงข้อมูลเดิมมาแก้</li>
+  <ol><li><b>ส่วนที่ 1</b> ซักประวัติและสัญญาณชีพ BMI คำนวณเอง กด <b>ใช้ข้อมูลครั้งก่อน</b> เพื่อดึงข้อมูลเดิมมาแก้ หรือพิมพ์รวมใน <b>บันทึกการพยาบาล</b> เช่น CC ไข้ 2 วัน, HPI ไอ, PMH เบาหวาน, BP 120/80 แล้วช่องด้านขวาจะเติมให้เอง</li>
   <li><b>ส่วนที่ 2</b> แพทย์ใส่การวินิจฉัยและค่าแพทย์</li>
   <li><b>ส่วนที่ 3</b> ใส่ <b>จำนวนวัน</b> ก่อน แล้วเลือก <b>ชุดยา</b> ตามโรค ระบบใส่ยาพร้อมจำนวนให้ (ขนาดยาต่อวัน × จำนวนวัน) หรือพิมพ์ชื่อยาในช่องค้นหาแล้วกด <b>เพิ่ม</b></li>
   <li>ถ้าจะนัดครั้งหน้า ใส่ที่ <b>นัดครั้งถัดไป</b> เช่น 7 วัน ระบบลงทะเบียนนัดให้</li></ol>
@@ -1289,11 +1292,14 @@ const MANUAL=[
   <ul><li>ค่าบริการบางอย่าง เช่น ค่าพ่นยา ระบบเพิ่มให้เองตามคำในใบตรวจ (ตั้งคำได้ที่ ตั้งค่า &gt; รายการค่าใช้จ่าย) ถ้าไม่ต้องการ กด <b>ลบ</b></li>
   <li>ใส่ส่วนลด เลือกวิธีชำระ แล้วกด <b>รับเงินและพิมพ์ใบเสร็จ</b></li>
   <li>หลังออกใบเสร็จแล้ว แก้ไข เพิ่ม หรือลบค่าใช้จ่ายของการตรวจนั้นไม่ได้ เพื่อให้ยอดตรงกับใบเสร็จ</li></ul>`},
- {id:'remind',t:'เตือนนัดล่วงหน้า',img:'10-remind',cap:'เตือนนัด: รายชื่อผู้ป่วยที่มีนัดพรุ่งนี้',body:`
+ {id:'remind',t:'นัดหมาย: เตือนนัดและยืนยันนัด',img:'10-remind',cap:'เตือนนัด: รายชื่อผู้ป่วยที่มีนัดพรุ่งนี้',img2:'13-appts',cap2:'ทะเบียนนัด: ยืนยันนัดรายคนในแถว หรือทั้งหมดด้วยปุ่มด้านบน',body:`
   <p>เมนู <b>เตือนนัด</b> เปิดรายชื่อผู้ป่วยที่มีนัดพรุ่งนี้ให้เอง (เปลี่ยนวันได้ที่ช่อง <b>วันที่นัด</b>)</p>
   <ul><li>กดเบอร์โทรเพื่อโทรจากมือถือ หรือกด <b>คัดลอกข้อความ</b> แล้ววางส่งทาง LINE หรือ SMS</li>
   <li>โทรหรือส่งแล้ว ติ๊ก <b>โทรแล้ว</b> ระบบจำเวลาไว้ คนอื่นในคลินิกจะเห็นว่าเตือนไปแล้ว</li>
-  <li><b>พิมพ์รายชื่อ</b> ใช้เมื่อต้องการรายชื่อเป็นกระดาษ</li></ul>`},
+  <li><b>พิมพ์รายชื่อ</b> ใช้เมื่อต้องการรายชื่อเป็นกระดาษ</li></ul>
+  <p>เมื่อถึงวันนัดและผู้ป่วยมาถึง เปิดเมนู <b>ทะเบียนนัด</b> แล้วกด <b>ยืนยันนัด</b> ในแถวของผู้ป่วย ระบบเปิดการตรวจ ส่งเข้าคิว และเปลี่ยนสถานะเป็น "มาตามนัด" ให้</p>
+  <p>ปุ่ม <b>ยืนยันนัดวันนี้ทั้งหมด</b> ทำให้ทุกคนที่นัดไว้วันนี้ในครั้งเดียว เลขคิวเรียงตามเวลานัด</p>
+  <p class="mnote">ยืนยันทั้งหมดจะรวมคนที่ยังไม่มาด้วย ถ้าผู้ป่วยทยอยมา ให้ยืนยันรายคน</p>`},
  {id:'close',t:'ปิดยอดประจำวัน',img:'11-closeout',cap:'ปิดยอดประจำวัน: ยอดรับเงินแยกตามวิธีชำระ',body:`
   <p>ก่อนปิดคลินิก เปิดเมนู <b>ปิดยอดประจำวัน</b> เพื่อดูเงินที่รับวันนี้แยกเป็นเงินสด โอน และบัตร พร้อมยอดค่ายา ค่าแพทย์ และค่าใช้จ่ายอื่น</p>
   <ul><li>ช่อง <b>ยังไม่ชำระเงิน</b> บอกจำนวนผู้ป่วยที่ตรวจแล้วแต่ยังไม่ได้ออกใบเสร็จ เลื่อนลงไปดูรายชื่อได้</li>
@@ -2083,12 +2089,14 @@ function renderTableView(m,t){
     <label class="sortsel">เรียงตาม<select id="ts" data-plain>${[{k:'id',l:'ลำดับที่บันทึก'},...cols].map(c=>`<option value="${c.k}" ${c.k===st.sort?'selected':''}>${esc(c.l)}</option>`).join('')}</select></label>
     <button type="button" class="btn" id="to">${st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย'}</button>
     ${t==='visits'?`<span class="viewsw" role="group" aria-label="รูปแบบการแสดง">${[['table','list','ตาราง'],['cards','grid','การ์ด']].map(([v,ic,l])=>`<button type="button" class="btn" data-view="${v}" aria-label="แสดงแบบ${l}" title="แสดงแบบ${l}" aria-pressed="${visitsAsCards()===(v==='cards')}">${ico(ic)}<span>${l}</span></button>`).join('')}</span>`:''}
+    ${t==='appointments'?`<button type="button" class="btn primary" id="apall" hidden></button>`:''}
     <button type="button" class="btn success" id="tadd">+ ${M.add}</button>
   </div><div id="tl" class="fit" aria-live="polite"></div>`;
   $('#tf').onsubmit=e=>{e.preventDefault();st.q=$('#tq').value.trim();st.offset=0;loadTable(t)};
   $('#ts').onchange=e=>{st.sort=e.target.value;st.offset=0;loadTable(t)};
   $('#to').onclick=()=>{st.order=st.order==='asc'?'desc':'asc';$('#to').textContent=st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย';loadTable(t)};
   $('#tadd').onclick=()=>openForm(t,null,addDefaults(t),()=>loadTable(t));
+  if($('#apall'))$('#apall').onclick=e=>confirmAppts(e.currentTarget,null);
   m.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
     localStorage.setItem('clinic-visits-view',b.dataset.view);
     m.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));loadTable(t);
@@ -2123,6 +2131,43 @@ function visitCell(c,r){
   if(['nursing_note','physical_exam','diagnosis'].includes(c.k))return v?`<span class="clamp2" title="${esc(v)}">${esc(v)}</span>`:'-';
   return '';
 }
+/* ---------- confirming appointments (ยืนยันนัด): the patient is here, open their visit in today's queue ---------- */
+const bookedToday=()=>api('api/appointments?'+qs({appt_date:todaySQL(),status:APPT_ST[0],limit:1000})).then(d=>d.rows||[]);
+async function countAppts(){
+  let n=0;try{n=(await bookedToday()).length}catch(e){}
+  const b=$('#apall');if(b){b.hidden=!n;b.disabled=false;b.textContent=`✓ ยืนยันนัดวันนี้ทั้งหมด (${n})`}
+}
+// one appointment, or (null) every one still booked for today. Everything is read again first: another
+// computer may have confirmed, or sent the patient to the queue, since this page was drawn.
+async function confirmAppts(btn,one){
+  btn.disabled=true;
+  const day=todaySQL(),opened=[];let marked=0,stop=null;
+  try{
+    const list=one?[await api('api/appointments/'+one.id)]:await bookedToday();
+    const vis=()=>api('api/visits?'+qs({visit_date_from:day+' 00:00:00',visit_date_to:day+' 23:59:59',limit:1000})).then(d=>d.rows||[]);
+    const ids=[...new Set(list.map(a=>a.patient_id))].join(',');
+    const [had,pts]=await Promise.all([vis(),ids?api('api/patients?'+qs({id_in:ids,limit:1000})):{rows:[]}]);
+    const who=new Map(pts.rows.map(p=>[Number(p.id),p])),name=a=>(who.get(Number(a.patient_id))||{}).full_name||'ผู้ป่วย #'+a.patient_id;
+    const plan=ClinicAppt.confirmPlan(list,had);
+    if(!plan.open.length&&!plan.mark.length){toast('นัดนี้ยืนยันหรือยกเลิกไปแล้ว');return loadTable('appointments')}
+    const q=a=>{const v=had.find(x=>Number(x.patient_id)===Number(a.patient_id));return v&&v.queue_no!=null?` (คิว ${v.queue_no})`:''};
+    const msg=one
+      ?(plan.open.length?`${name(one)} มาถึงแล้ว เปิดการตรวจและส่งเข้าคิววันนี้`+(String(one.appt_date).slice(0,10)!==day?`\nนัดนี้เป็นของวันที่ ${thDate(one.appt_date)} ไม่ใช่วันนี้`:'')
+        :`${name(one)} มีการตรวจวันนี้อยู่แล้ว${q(one)} ระบบจะบันทึกว่ามาตามนัด โดยไม่เปิดการตรวจซ้ำ`)
+      :`เปิดการตรวจและส่งเข้าคิววันนี้ ${plan.open.length} ราย ตามเวลานัด\n${plan.open.slice(0,12).map(a=>'• '+(ClinicAppt.hhmm(a.appt_time)?ClinicAppt.hhmm(a.appt_time)+' น. ':'')+name(a)).join('\n')}${plan.open.length>12?`\nและอีก ${plan.open.length-12} ราย`:''}`
+        +(plan.mark.length?`\nมีการตรวจวันนี้แล้วหรือนัดซ้ำ ${plan.mark.length} นัด จะบันทึกว่ามาตามนัดอย่างเดียว`:'')+'\nผู้ที่ยังไม่มาก็จะเข้าคิวด้วย';
+    if(!await confirmBox(msg,{title:one?'ยืนยันนัด':'ยืนยันนัดทั้งหมด',yes:'ยืนยันนัด',no:'ยังไม่ยืนยัน',danger:false})){btn.disabled=false;return}
+    const kept=a=>api('api/appointments/'+a.id,{method:'PUT',body:{status:APPT_ST[1]}});
+    for(const a of plan.open){ // one at a time, so queue numbers follow the appointment times
+      const v=await api('api/visits',{method:'POST',body:newVisitDefaults(ClinicAppt.visitFromAppt(a,who.get(Number(a.patient_id))))});
+      opened.push(v);await kept(a);
+    }
+    for(const a of plan.mark){await kept(a);marked++}
+  }catch(e){stop=e}
+  if(opened.length||marked)toast([opened.length?`เปิดการตรวจแล้ว ${opened.length} ราย คิว ${opened.map(v=>v.queue_no).join(', ')}`:'',marked?`บันทึกว่ามาตามนัด ${marked} นัด`:''].filter(Boolean).join(' · '));
+  if(stop)toast('ยืนยันนัดไม่ครบ: '+stop.message+' กดยืนยันอีกครั้งเพื่อทำส่วนที่เหลือ','err');
+  btn.disabled=false;if($('#apall'))loadTable('appointments');
+}
 /*visitcard*/
 // One visit as a card. Notes not written yet are left out, so a new visit's card stays short.
 function visitCard(r,p){
@@ -2141,7 +2186,7 @@ const visitsAsCards=()=>localStorage.getItem('clinic-visits-view')==='cards';
 async function loadTable(t){
   const tl=$('#tl');if(!tl)return;
   const M=META[t],st=LS[t];const cols=M.list.map(k=>colOf(t,k));
-  tl.innerHTML=LOADING;
+  tl.innerHTML=LOADING;if(t==='appointments')countAppts();
   try{
     const needs=[...new Set([...cols.filter(c=>c.t==='ref').map(c=>c.ref),...(M.group==='hn'?['visits']:[])])];
     const extra=await tableRangeParams(t);
@@ -2166,7 +2211,7 @@ async function loadTable(t){
     }
     const vcell=t==='visits'?visitCell:t==='medicines'?medCell:null;
     const rowHTML=r=>`<tr${t==='visits'?` class="rowlink" data-row="${r.id}"`:''}>${cols.map(c=>{const own=vcell&&vcell(c,r);return `<td data-label="${esc(c.l)}" class="${own?'wrap2':c.t==='number'?'num':'clip'} k-${c.k}">${own||fmtCell(c,r[c.k])}</td>`}).join('')}
-      <td data-label="จัดการ" class="actions">${t==='visits'?`<button type="button" class="btn small" data-e="${r.id}">การตรวจ</button></td></tr>`:`<button type="button" class="btn small" data-e="${r.id}">แก้ไข</button>${isPaid(r)?`<button type="button" class="btn small danger" disabled title="${esc(PAID_NOTE)}" aria-label="ลบไม่ได้ ชำระเงินแล้ว">ลบ</button>`:`<button type="button" class="btn small danger" data-d="${r.id}">ลบ</button>`}</td></tr>`}`;
+      <td data-label="จัดการ" class="actions">${t==='visits'?`<button type="button" class="btn small" data-e="${r.id}">การตรวจ</button></td></tr>`:`${t==='appointments'&&r.status===APPT_ST[0]?`<button type="button" class="btn small primary" data-apok="${r.id}">ยืนยันนัด</button>`:''}<button type="button" class="btn small" data-e="${r.id}">แก้ไข</button>${isPaid(r)?`<button type="button" class="btn small danger" disabled title="${esc(PAID_NOTE)}" aria-label="ลบไม่ได้ ชำระเงินแล้ว">ลบ</button>`:`<button type="button" class="btn small danger" data-d="${r.id}">ลบ</button>`}</td></tr>`}`;
     const bodyHTML=groups?groups.map(g=>`<tr class="grp"><th scope="colgroup" colspan="${cols.length+1}">${g.p?`<span class="hn">HN ${esc(g.p.hn)}</span> ${esc(g.p.full_name)}${allergyTag(g.p)}`:'ไม่พบข้อมูลผู้ป่วย'} <span class="grpn">${g.rows.length} รายการ</span></th></tr>${g.rows.map(rowHTML).join('')}`).join(''):d.rows.map(rowHTML).join('');
     const aria=k=>st.sort===k?(st.order==='asc'?'ascending':'descending'):'none';
     const arrow=k=>st.sort===k?(st.order==='asc'?' ▲':' ▼'):'';
@@ -2179,6 +2224,7 @@ async function loadTable(t){
     tl.querySelectorAll('td.clip').forEach(td=>td.title=td.textContent.trim());
     tl.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;if(st.sort===k)st.order=st.order==='asc'?'desc':'asc';else{st.sort=k;st.order='asc'}st.offset=0;$('#ts').value=k;$('#to').textContent=st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย';loadTable(t)});
     tl.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openForm(t,d.rows.find(r=>r.id==b.dataset.e),{},()=>loadTable(t)));
+    tl.querySelectorAll('[data-apok]').forEach(b=>b.onclick=()=>confirmAppts(b,d.rows.find(r=>r.id==b.dataset.apok)));
     tl.querySelectorAll('[data-row]').forEach(tr=>tr.onclick=e=>{
       if(e.target.closest('button,a,input,select,textarea')||String(getSelection()))return; // its own buttons, or selecting text to copy
       openForm(t,d.rows.find(r=>r.id==tr.dataset.row),{},()=>loadTable(t));
@@ -2333,8 +2379,9 @@ function wireVisitForm(form,row){
   E.weight.addEventListener('input',bmi);E.height.addEventListener('input',bmi);bmi();wireAppt(form);
   // PMH starts from the patient's chronic diseases; it follows a change of patient until someone types in it.
   let auto=!row&&!E.pmh.value.trim();
-  const fill=()=>{if(!auto)return;const p=REF.patients.get(Number(E.patient_id.value));E.pmh.value=p&&p.chronic_disease?p.chronic_disease:''};
-  E.pmh.addEventListener('input',()=>{auto=false});E.patient_id.addEventListener('change',fill);fill();
+  const fill=()=>{if(!auto)return;const p=REF.patients.get(Number(E.patient_id.value));E.pmh.value=form.pmhBase=p&&p.chronic_disease?String(p.chronic_disease).trim():'';
+    if(E.nursing_note.value||E.physical_exam.value)E.nursing_note.dispatchEvent(new Event('change'))};
+  form.pmhBase='';E.pmh.addEventListener('input',()=>{if(!form.noteFilling)auto=false});E.patient_id.addEventListener('change',fill);fill();
   delete form.orderDrug;delete form.rxState; // the form element is reused: no ordering into the last visit opened
   wireSuggest(form,row);
   wireNoteVitals(form);
@@ -2601,7 +2648,8 @@ function wireVisitRx(form,row){
   load();
 }
 
-/* ---------- visit form: vital signs typed in the notes ---------- */
+/* ---------- visit form: vital signs and history typed in the notes ---------- */
+/*notes*/
 // "นน 60, สส 150, t 37c, bp 120/90" in the nursing note or PE fills the screening boxes.
 // Latin keys must not follow a letter or digit, so "bp" is not read as "p" and "hr" not as "r".
 const L='(?<![a-z0-9])',N='(\\d{1,3}(?:\\.\\d+)?)',SEP='\\s*[:=]?\\s*';
@@ -2613,32 +2661,58 @@ const VITAL_RX={
   resp_rate:[new RegExp(`(?:${L}(?:resp|rr|r)|อัตราการหายใจ|หายใจ)${SEP}${N}`,'gi'),5,80,'หายใจ'],
   bp:[new RegExp(`(?:${L}bp|ความดัน(?:โลหิต)?)${SEP}(\\d{2,3})\\s*\\/\\s*(\\d{2,3})`,'gi'),0,0,'BP']
 };
-// The last mention wins, so a corrected value typed later replaces an earlier one.
-function parseVitals(text){
-  const out={};
+function vitalHits(text){
+  const out=[];
   for(const [k,[rx,lo,hi]] of Object.entries(VITAL_RX)){
     for(const m of String(text||'').matchAll(rx)){
-      if(k==='bp'){const a=+m[1],b=+m[2];if(a>=50&&a<=300&&b>=20&&b<=200&&a>b)out.bp=`${a}/${b}`;continue}
-      const v=Number(m[1]);if(v>=lo&&v<=hi)out[k]=k==='pulse'||k==='resp_rate'?String(Math.round(v)):String(v);
+      if(k==='bp'){const a=+m[1],b=+m[2];if(a>=50&&a<=300&&b>=20&&b<=200&&a>b)out.push({k,v:`${a}/${b}`,at:m.index});continue}
+      const v=Number(m[1]);if(v>=lo&&v<=hi)out.push({k,v:k==='pulse'||k==='resp_rate'?String(Math.round(v)):String(v),at:m.index});
     }
   }
   return out;
 }
+// The last mention wins, so a corrected value typed later replaces an earlier one.
+function parseVitals(text){const out={};for(const h of vitalHits(text))out[h.k]=h.v;return out}
+// "CC ไข้ 2 วัน, HPI ไอ, PMH เบาหวาน": each part runs to the next heading, vital sign or line end.
+// "500 cc" is a volume; PI, PH, PE, V/S and Dx count as headings only with a colon; a Thai heading
+// inside a sentence ("ไม่มีโรคประจำตัว") is not one.
+const HIST_RX=/(?:(?<symptoms>(?<![a-z0-9]|\d\s*)(?:cc|chief complaint)(?![a-z0-9])|(?<![ก-๙])อาการสำคัญ)|(?<hpi>(?<![a-z0-9])(?:hpi|present illness|pi(?=[ \t]*[:=]))(?![a-z0-9])|(?<![ก-๙])ประวัติ(?:การเจ็บป่วย)?ปัจจุบัน)|(?<pmh>(?<![a-z0-9])(?:pmh|past history|ph(?=[ \t]*[:=]))(?![a-z0-9])|(?<![ก-๙])(?:โรคประจำตัว|ประวัติ(?:การเจ็บป่วยใน)?อดีต))|(?<stop>(?<![a-z0-9])(?:pe|v\/?s|dx)(?=[ \t]*[:=])))[ \t]*[:=]?[ \t]*/gi;
+const HIST_L={symptoms:'CC',hpi:'HPI',pmh:'PMH'};
+function parseHistory(text){
+  const t=String(text||''),heads=[...t.matchAll(HIST_RX)],vit=vitalHits(t).map(h=>h.at),out={};
+  for(const m of heads){
+    const k=Object.keys(HIST_L).find(x=>m.groups[x]!=null);if(!k)continue;
+    const st=m.index+m[0].length,nl=t.indexOf('\n',st);
+    const en=Math.min(nl<0?t.length:nl,...heads.map(h=>h.index).filter(i=>i>m.index),...vit.filter(i=>i>=st));
+    const v=t.slice(st,Math.max(st,en)).replace(/^[\s,;.\-]+|[\s,;/]+$/g,'');
+    if(v)out[k]=v;
+  }
+  return out;
+}
+/*/notes*/
 function wireNoteVitals(form){
-  const E=form.elements,auto=new Map(),keys=Object.keys(VITAL_RX);let filling=false,t;
+  const E=form.elements,auto=new Map(),keys=[...Object.keys(VITAL_RX),...Object.keys(HIST_L)];let t;
+  form.noteFilling=false;
   // A box keeps what was typed into it by hand; only empty boxes, or ones this filled, change.
-  for(const k of keys)E[k].addEventListener('input',()=>{if(!filling){auto.delete(k);E[k].classList.remove('autofill')}});
+  for(const k of keys)E[k].addEventListener('input',()=>{if(!form.noteFilling){auto.delete(k);E[k].classList.remove('autofill');if(k==='pmh')form.pmhBase=''}});
   const run=()=>{
-    const found={...parseVitals(E.nursing_note.value),...parseVitals(E.physical_exam.value)},done=[];
+    clearTimeout(t);
+    const a=E.nursing_note.value,b=E.physical_exam.value,done=[];
+    const found={...parseVitals(a),...parseVitals(b),...parseHistory(a),...parseHistory(b)};
+    // PMH that came from the patient's record stays, with the note's words after it
+    const base=form.pmhBase||'';if(found.pmh&&base&&!found.pmh.includes(base))found.pmh=base+', '+found.pmh;
     for(const [k,v] of Object.entries(found)){
       const el=E[k],cur=el.value.trim();
-      if(cur===v||(cur!==''&&auto.get(k)!==cur))continue;
-      el.value=v;auto.set(k,v);el.classList.add('autofill');done.push(`${VITAL_RX[k][3]} ${v}`);
-      filling=true;el.dispatchEvent(new Event('input',{bubbles:true}));filling=false;
+      if(cur===v||(cur!==''&&auto.get(k)!==cur&&!(k==='pmh'&&base&&cur===base)))continue;
+      el.value=v;auto.set(k,v);el.classList.add('autofill');done.push(HIST_L[k]||`${VITAL_RX[k][3]} ${v}`);
+      form.noteFilling=true;el.dispatchEvent(new Event('input',{bubbles:true}));form.noteFilling=false;
     }
     if(done.length)$('#vautomsg').textContent='เติมจากบันทึก: '+done.join(', ');
   };
-  for(const k of ['nursing_note','physical_exam'])E[k].addEventListener('input',()=>{clearTimeout(t);t=setTimeout(run,300)});
+  for(const k of ['nursing_note','physical_exam']){
+    E[k].addEventListener('input',()=>{clearTimeout(t);t=setTimeout(run,300)});
+    E[k].addEventListener('change',run); // leaving the box, e.g. straight to บันทึก
+  }
 }
 
 /* ---------- visit form: auto fill ---------- */
@@ -2716,7 +2790,7 @@ function wireSuggest(form,row){
       close();picking=true;el.dispatchEvent(new Event('input',{bubbles:true}));picking=false;
       if(e.drug&&e.order)form.orderDrug(e.drug);
     };
-    el.addEventListener('input',()=>{if(!picking)open()});
+    el.addEventListener('input',()=>{if(!picking&&!form.noteFilling)open()});
     el.addEventListener('focus',()=>{if(!el.value.trim())open()});
     el.addEventListener('blur',()=>setTimeout(close,150));
     el.addEventListener('keydown',e=>{
