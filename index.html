@@ -144,7 +144,7 @@ main:has(#queue) h2.sec:first-of-type{margin-top:.6rem}
   main:has(#tl){height:calc(100vh - var(--tb,74px));display:flex;flex-direction:column;padding-bottom:1rem;overflow:hidden}
   main:has(#tl)>*{flex:none}
   main:has(#tl)>#tl{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-  #tl>.tablewrap{flex:0 1 auto;min-height:0;overflow:auto}
+  #tl>:is(.tablewrap,.vcards){flex:0 1 auto;min-height:0;overflow:auto}
   #tl>.pager{margin-top:auto;padding-top:.6rem;flex:none}
   /* search results and the label/billing patient lists: the same frame */
   main:has(.frame){height:calc(100vh - var(--tb,74px));display:flex;flex-direction:column;padding-bottom:1rem;overflow:hidden}
@@ -268,15 +268,38 @@ body.qdmode{background:#06294a;overflow:hidden}
 table.data th.k-queue_no,table.data td.k-queue_no{text-align:center}
 #tl table.data th.k-queue_no{width:4.5rem}
 #tl table.data th.c-count{width:4.4rem}
-#tl table.t-visits th.k-patient_id{width:11rem}
-#tl table.t-visits{min-width:96rem} /* many columns: on a narrower screen the table scrolls sideways inside its box */
-#tl table.t-visits :is(th,td).k-queue_no{position:sticky;left:0}#tl table.t-visits :is(th.c-act,td.actions){position:sticky;right:0}
-#tl table.t-visits td:is(.k-queue_no,.actions){background:#fff;z-index:1}#tl table.t-visits th:is(.k-queue_no,.c-act){z-index:3}
-#tl table.t-visits td.actions{box-shadow:-1px 0 0 var(--line)}
-#tl table.t-visits th.k-queue_no{width:3.8rem}#tl table.t-visits th.c-count{width:4rem}
-#tl table.t-visits th.k-visit_date{width:7rem}
-#tl table.t-visits th:is(.k-nursing_note,.k-physical_exam){width:13rem}#tl table.t-visits th.k-diagnosis{width:11rem}
-#tl table.t-visits th:is(.k-service_fee,.k-_total){width:5rem}#tl table.t-visits th.k-status{width:8.5rem}#tl table.t-visits th.c-act{width:6rem}
+/* exam room table: always fits its box. The notes share what the fixed columns leave; when there is
+   little room the lesser columns go (they are on the cards and in the visit form). */
+#tl .tablewrap:has(.t-visits){container-type:inline-size}
+#tl table.t-visits :is(th,td){padding-left:.4rem;padding-right:.4rem}
+#tl table.t-visits th.k-queue_no{width:3.4rem}#tl table.t-visits th.k-visit_date{width:6rem}#tl table.t-visits th.k-patient_id{width:10rem}
+#tl table.t-visits th.c-count{width:3.9rem}#tl table.t-visits th:is(.k-service_fee,.k-_total){width:5rem}
+#tl table.t-visits th.k-status{width:7.4rem}#tl table.t-visits th.c-act{width:6.7rem}
+#tl table.t-visits .badge{white-space:normal;line-height:1.3}
+@media (min-width:861px){
+  @container (max-width:72rem){#tl table.t-visits :is(.k-_files,.k-_vc,.k-_rx,.k-service_fee){display:none}}
+  @container (max-width:54rem){#tl table.t-visits .k-physical_exam{display:none}}
+  @container (max-width:46rem){#tl table.t-visits .k-nursing_note{display:none}}
+  @container (max-width:41rem){#tl table.t-visits .k-_total{display:none}}
+  @container (max-width:37rem){#tl table.t-visits .k-diagnosis{display:none}}
+  @container (max-width:34rem){#tl table.t-visits .k-visit_date{display:none}#tl table.t-visits th.k-patient_id{width:8.5rem}}
+}
+/* the same list as cards */
+.viewsw{display:inline-flex}.viewsw .btn{border-radius:0;margin:0;gap:.35rem}
+.viewsw .btn:first-child{border-radius:var(--radius) 0 0 var(--radius)}.viewsw .btn:last-child{border-radius:0 var(--radius) var(--radius) 0;border-left:0}
+.viewsw .btn[aria-pressed=true]{background:var(--pri-l);color:var(--pri-d);box-shadow:inset 0 0 0 1px var(--pri)}
+/* one toolbar row on a laptop: the two view buttons show their icon only (name in the tooltip) */
+@media (min-width:861px) and (max-width:1500px){.viewsw .btn span{display:none}.viewsw .btn{padding:0 .8rem}.toolbar:has(.viewsw) select,.toolbar:has(.viewsw) .ssel{max-width:10.5rem}}
+.vcards{list-style:none;margin:0;padding:2px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:.8rem;align-content:start}
+.vcard{display:flex;flex-direction:column;gap:.5rem;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.7rem .8rem;cursor:pointer}
+.vcard:hover{border-color:var(--pri);background:#f9fbfe}
+.vc-h{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.6rem;align-items:start}
+.vc-h .two b{overflow-wrap:anywhere}.vc-h .sub span{white-space:nowrap}.vc-t{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.vc-t .allergy-tag{font-size:.85rem;padding:.05rem .5rem}
+.vc-n{margin:0;display:grid;gap:.3rem;font-size:.92rem}
+.vc-n div{display:grid;grid-template-columns:6.2rem minmax(0,1fr);gap:.5rem}
+.vc-n dt{color:var(--mute);font-size:.88rem}.vc-n dd{margin:0}
+.vc-f{display:flex;align-items:center;gap:.7rem;margin-top:auto;border-top:1px solid var(--line);padding-top:.5rem}
+.vc-f .two{flex:1;min-width:0}.vc-f .two b{font-size:1.05rem;font-variant-numeric:tabular-nums}
 #tl table.data td.wrap2{white-space:normal;vertical-align:top}
 .two{display:flex;flex-direction:column;line-height:1.3}.two .sub{font-size:.85em;color:var(--mute)}
 .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;overflow-wrap:anywhere}
@@ -903,7 +926,7 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-backup" viewBox="0 0 24 24"><path d="M21 8v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8M2 3h20v5H2zM10 12h4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L16 7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M8 7h8M8 11h6"/></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-backup" viewBox="0 0 24 24"><path d="M21 8v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8M2 3h20v5H2zM10 12h4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L16 7"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M8 7h8M8 11h6"/></symbol></svg>
 <a class="skip" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
 <header class="topbar">
   <div class="brand" id="brand"><span class="logo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-clinic"></use></svg></span><span>คลินิกง่าย<small>ระบบบริหารงานคลินิก</small></span></div>
@@ -1250,7 +1273,7 @@ const MANUAL=[
   <li>ในเวชระเบียน กด <b>+ บันทึกการตรวจครั้งใหม่</b> เพื่อส่งเข้าคิว หรือกด <b>แก้ไขข้อมูลผู้ป่วย</b></li>
   <li>ผู้ป่วยที่แพ้ยาจะมีป้ายสีแดงกำกับชื่อ</li></ul>`},
  {id:'exam',t:'ห้องตรวจ: บันทึกการตรวจและสั่งยา',img:'06-visits',cap:'ห้องตรวจ: คิวของวันนี้ กดปุ่ม "การตรวจ" เพื่อเปิดใบตรวจ',img2:'07-exam',cap2:'ใบตรวจ: เลือกจำนวนวันแล้วเลือกชุดยา ระบบคำนวณจำนวนยาให้',body:`
-  <p>เมนู <b>ห้องตรวจ</b> แสดงคิวของวันนี้ กดปุ่ม <b>การตรวจ</b> ท้ายแถว เพื่อเปิดใบตรวจ</p>
+  <p>เมนู <b>ห้องตรวจ</b> แสดงคิวของวันนี้ กดปุ่ม <b>การตรวจ</b> ท้ายแถว เพื่อเปิดใบตรวจ ถ้าชอบดูเป็นการ์ด กดปุ่ม <b>การ์ด</b> (รูปสี่เหลี่ยมสี่ช่อง) ด้านบน เครื่องนี้จะจำแบบที่เลือกไว้</p>
   <ol><li><b>ส่วนที่ 1</b> ซักประวัติและสัญญาณชีพ BMI คำนวณเอง กด <b>ใช้ข้อมูลครั้งก่อน</b> เพื่อดึงข้อมูลเดิมมาแก้</li>
   <li><b>ส่วนที่ 2</b> แพทย์ใส่การวินิจฉัยและค่าแพทย์</li>
   <li><b>ส่วนที่ 3</b> ใส่ <b>จำนวนวัน</b> ก่อน แล้วเลือก <b>ชุดยา</b> ตามโรค ระบบใส่ยาพร้อมจำนวนให้ (ขนาดยาต่อวัน × จำนวนวัน) หรือพิมพ์ชื่อยาในช่องค้นหาแล้วกด <b>เพิ่ม</b></li>
@@ -2059,12 +2082,17 @@ function renderTableView(m,t){
       <input id="tq" type="search" placeholder="พิมพ์คำค้นหา..." value="${esc(st.q)}"><button class="btn primary" type="submit">ค้นหา</button></form>
     <label class="sortsel">เรียงตาม<select id="ts" data-plain>${[{k:'id',l:'ลำดับที่บันทึก'},...cols].map(c=>`<option value="${c.k}" ${c.k===st.sort?'selected':''}>${esc(c.l)}</option>`).join('')}</select></label>
     <button type="button" class="btn" id="to">${st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย'}</button>
+    ${t==='visits'?`<span class="viewsw" role="group" aria-label="รูปแบบการแสดง">${[['table','list','ตาราง'],['cards','grid','การ์ด']].map(([v,ic,l])=>`<button type="button" class="btn" data-view="${v}" aria-label="แสดงแบบ${l}" title="แสดงแบบ${l}" aria-pressed="${visitsAsCards()===(v==='cards')}">${ico(ic)}<span>${l}</span></button>`).join('')}</span>`:''}
     <button type="button" class="btn success" id="tadd">+ ${M.add}</button>
   </div><div id="tl" class="fit" aria-live="polite"></div>`;
   $('#tf').onsubmit=e=>{e.preventDefault();st.q=$('#tq').value.trim();st.offset=0;loadTable(t)};
   $('#ts').onchange=e=>{st.sort=e.target.value;st.offset=0;loadTable(t)};
   $('#to').onclick=()=>{st.order=st.order==='asc'?'desc':'asc';$('#to').textContent=st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย';loadTable(t)};
   $('#tadd').onclick=()=>openForm(t,null,addDefaults(t),()=>loadTable(t));
+  m.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+    localStorage.setItem('clinic-visits-view',b.dataset.view);
+    m.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));loadTable(t);
+  });
   if(M.date)wireRange(m,'t:'+t,()=>{st.offset=0;loadTable(t)});
   wireBackSettings(m);
   loadTable(t);
@@ -2095,6 +2123,21 @@ function visitCell(c,r){
   if(['nursing_note','physical_exam','diagnosis'].includes(c.k))return v?`<span class="clamp2" title="${esc(v)}">${esc(v)}</span>`:'-';
   return '';
 }
+/*visitcard*/
+// One visit as a card. Notes not written yet are left out, so a new visit's card stays short.
+function visitCard(r,p){
+  const d=r.visit_date?String(r.visit_date):'';
+  const note=(l,v)=>v?`<div><dt>${l}</dt><dd class="clamp2" title="${esc(v)}">${esc(v)}</dd></div>`:'';
+  const notes=note('บันทึกพยาบาล',r.nursing_note)+note('ตรวจร่างกาย',r.physical_exam)+note('การวินิจฉัย',r.diagnosis);
+  const allergy=p?allergyTag(p):'';
+  const n=[['ยา',r._rx],['ค่าใช้จ่าย',r._vc],['ไฟล์แนบ',r._files]].filter(x=>Number(x[1])).map(x=>`${x[0]} ${Number(x[1])}`).join(' · ');
+  return `<li class="vcard" data-row="${r.id}"><div class="vc-h"><b class="qbox">${esc(r.queue_no??'-')}</b>
+    <span class="two"><b class="pname2">${esc(p?p.full_name:'ไม่พบข้อมูลผู้ป่วย')}</b><span class="sub">${p?`<span>HN ${esc(p.hn)}</span>`:''}${d?`${p?' · ':''}<span>${thDate(d)}${d.length>10?` ${esc(d.slice(11,16))} น.`:''}</span>`:''}</span></span></div>
+    <div class="vc-t">${badge(r.status)}${allergy}</div>${notes?`<dl class="vc-n">${notes}</dl>`:''}
+    <div class="vc-f"><span class="two"><b>${money(r._total||0)} บาท</b>${n?`<span class="sub">${n}</span>`:''}</span><button type="button" class="btn small" data-e="${r.id}">การตรวจ</button></div></li>`;
+}
+/*/visitcard*/
+const visitsAsCards=()=>localStorage.getItem('clinic-visits-view')==='cards';
 async function loadTable(t){
   const tl=$('#tl');if(!tl)return;
   const M=META[t],st=LS[t];const cols=M.list.map(k=>colOf(t,k));
@@ -2127,15 +2170,16 @@ async function loadTable(t){
     const bodyHTML=groups?groups.map(g=>`<tr class="grp"><th scope="colgroup" colspan="${cols.length+1}">${g.p?`<span class="hn">HN ${esc(g.p.hn)}</span> ${esc(g.p.full_name)}${allergyTag(g.p)}`:'ไม่พบข้อมูลผู้ป่วย'} <span class="grpn">${g.rows.length} รายการ</span></th></tr>${g.rows.map(rowHTML).join('')}`).join(''):d.rows.map(rowHTML).join('');
     const aria=k=>st.sort===k?(st.order==='asc'?'ascending':'descending'):'none';
     const arrow=k=>st.sort===k?(st.order==='asc'?' ▲':' ▼'):'';
-    tl.innerHTML=`<div class="tablewrap"><table class="data t-${t}"><caption class="sr-only">ตาราง${M.title||M.name}</caption>
+    const cards=t==='visits'&&visitsAsCards();
+    tl.innerHTML=`${cards?`<ul class="vcards" role="list" aria-label="${M.title}">${d.rows.map(r=>visitCard(r,REF.patients.get(Number(r.patient_id)))).join('')}</ul>`:`<div class="tablewrap"><table class="data t-${t}"><caption class="sr-only">ตาราง${M.title||M.name}</caption>
     <thead><tr>${cols.map(c=>`<th scope="col" class="c-${c.t} k-${c.k}" aria-sort="${aria(c.k)}"><button type="button" class="sortbtn" data-sort="${c.k}" title="${esc(c.l)}">${esc(c.tl||c.l)}${arrow(c.k)}</button></th>`).join('')}<th scope="col" class="c-act">จัดการ</th></tr></thead>
-    <tbody>${bodyHTML}</tbody></table></div>
+    <tbody>${bodyHTML}</tbody></table></div>`}
     <div class="pager"><span>หน้า ${page} จาก ${pages} · ทั้งหมด ${d.total} รายการ</span>
     <span class="btnrow"><button type="button" class="btn" id="pp" ${page<=1?'disabled':''}>← ก่อนหน้า</button><button type="button" class="btn" id="pn" ${page>=pages?'disabled':''}>ถัดไป →</button></span></div>`;
     tl.querySelectorAll('td.clip').forEach(td=>td.title=td.textContent.trim());
     tl.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;if(st.sort===k)st.order=st.order==='asc'?'desc':'asc';else{st.sort=k;st.order='asc'}st.offset=0;$('#ts').value=k;$('#to').textContent=st.order==='asc'?'↑ น้อยไปมาก':'↓ มากไปน้อย';loadTable(t)});
     tl.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openForm(t,d.rows.find(r=>r.id==b.dataset.e),{},()=>loadTable(t)));
-    tl.querySelectorAll('tr[data-row]').forEach(tr=>tr.onclick=e=>{
+    tl.querySelectorAll('[data-row]').forEach(tr=>tr.onclick=e=>{
       if(e.target.closest('button,a,input,select,textarea')||String(getSelection()))return; // its own buttons, or selecting text to copy
       openForm(t,d.rows.find(r=>r.id==tr.dataset.row),{},()=>loadTable(t));
     });
