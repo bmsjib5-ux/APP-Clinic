@@ -1118,8 +1118,8 @@ function parseBE(t,final){
 }
 /*/bedate*/
 function thDate(s){if(!s)return '-';const t=beText(s);return t||esc(s)}
-function qTime(s){if(!s)return '-';s=String(s);const t=s.length>10?s.slice(11,16)+'<span class="qn"> น.</span>':'';if(s.slice(0,10)===todaySQL())return t||'วันนี้';const [y,m,d]=s.slice(0,10).split('-');return `${d}/${m} ${t}`}
-function thDT(s){if(!s)return '-';s=String(s);return thDate(s)+(s.length>10?` ${s.slice(11,16)} น.`:'')}
+function qTime(s){if(!s)return '-';s=String(s);const t=s.length>10?esc(s.slice(11,16))+'<span class="qn"> น.</span>':'';if(s.slice(0,10)===todaySQL())return t||'วันนี้';const [y,m,d]=s.slice(0,10).split('-');return `${esc(d)}/${esc(m)} ${t}`}
+function thDT(s){if(!s)return '-';s=String(s);return thDate(s)+(s.length>10?` ${esc(s.slice(11,16))} น.`:'')}
 const money=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 function ageOf(bd){if(!bd)return '';const b=new Date(bd+'T00:00:00');if(isNaN(b))return '';const n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a+' ปี'}
 function qs(o){return Object.entries(o).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&')}
@@ -1193,7 +1193,7 @@ function fmtCell(f,v){
   if(f.t==='bool')return v?`<span class="badge bp">${esc(f.yes||'ใช่')}</span>`:`<span class="badge bn">${esc(f.no||'ไม่ใช่')}</span>`;
   if(v==null||v==='')return '-';
   if(f.t==='date')return thDate(v);
-  if(f.t==='datetime'){const t=String(v);return thDate(t)+(t.length>10?' '+t.slice(11,16)+' น.':'')}
+  if(f.t==='datetime'){const t=String(v);return thDate(t)+(t.length>10?' '+esc(t.slice(11,16))+' น.':'')}
   if(f.t==='number')return money(v);
   if(f.t==='ref'){
     const pat=f.ref==='patients'?REF.patients.get(Number(v)):f.ref==='visits'&&REF.visits?.get(Number(v))?REF.patients?.get(Number(REF.visits.get(Number(v)).patient_id)):null;
@@ -2777,7 +2777,7 @@ function wireSuggest(form,row){
       items=suggestFor(k,curSeg(el).q,Number(form.elements.patient_id.value)||0,rows,row&&row.id);
       if(k==='physical_exam'&&form.orderDrug){const d=drugMatches(curSeg(el).q,form);if(d.length)items=[...d,...items].slice(0,8)}
       if(!items.length){close();return}
-      box.innerHTML=items.map((e,i)=>`<li role="option" id="${box.id}_${i}" aria-selected="false"><span>${esc(e.text)}</span><span class="tag${e.mine?' mine':''}${e.drug?' drug':''}">${e.drug?e.tag:e.mine?'ผู้ป่วยรายนี้':e.phrase?'สำเร็จรูป':'ใช้ '+e.n+' ครั้ง'}</span></li>`).join('');
+      box.innerHTML=items.map((e,i)=>`<li role="option" id="${box.id}_${i}" aria-selected="false"><span>${esc(e.text)}</span><span class="tag${e.mine?' mine':''}${e.drug?' drug':''}">${e.drug?esc(e.tag):e.mine?'ผู้ป่วยรายนี้':e.phrase?'สำเร็จรูป':'ใช้ '+e.n+' ครั้ง'}</span></li>`).join('');
       act=-1;box.hidden=false;box.classList.remove('up');
       const dr=$('#fdlg').getBoundingClientRect(),br=box.getBoundingClientRect(),fr=el.getBoundingClientRect();
       if(br.bottom>dr.bottom-60&&fr.top-br.height>dr.top+50)box.classList.add('up');

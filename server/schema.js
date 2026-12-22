@@ -17,6 +17,7 @@ function loadSchema(file = SCHEMA_FILE) {
         name: c.name,
         type: c.type,
         required: !!c.required,
+        options: c.type === 'select' && Array.isArray(c.options) ? c.options : null,
         ref: c.ref || c.references || null
       });
     }

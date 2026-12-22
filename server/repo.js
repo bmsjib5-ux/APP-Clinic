@@ -272,14 +272,24 @@ async function get(db, schema, table, id) {
   return fromDb(t, rows[0]);
 }
 
+// What a write may store. toDb stays lenient: filters and restoring an old backup use it too.
+const DATE_FORMAT = { date: /^\d{4}-\d{2}-\d{2}$/, datetime: /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2})?$/ };
+function checkValue(col, v) {
+  if (v === null || v === '') return;
+  if (DATE_FORMAT[col.type] && !DATE_FORMAT[col.type].test(v)) throw new ApiError(400, `ช่อง "${col.name}" ต้องเป็นวันที่`, 'BAD_VALUE');
+  if (col.options && !col.options.includes(v)) throw new ApiError(400, `ช่อง "${col.name}" ต้องเป็นค่าที่มีในรายการ`, 'BAD_VALUE');
+}
+
 function pickColumns(db, t, body) {
   const cols = [];
   const vals = [];
   for (const [k, v] of Object.entries(body || {})) {
     const col = t.columns.get(k);
     if (!col) continue; // ignore id and unknown keys
+    const value = toDb(db, col, v);
+    checkValue(col, value);
     cols.push(k);
-    vals.push(toDb(db, col, v));
+    vals.push(value);
   }
   return { cols, vals };
 }

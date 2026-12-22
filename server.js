@@ -12,6 +12,7 @@ const files = require('./server/files');
 const share = require('./server/share');
 const backup = require('./server/backup');
 const idcard = require('./server/idcard');
+const { guard } = require('./server/guard');
 const { startLocalResults } = require('./server/local-results');
 const { buildSampleData } = require('./sample-data');
 
@@ -27,6 +28,7 @@ const defaultBackupDir = () => path.resolve(ROOT, process.env.BACKUP_DIR || 'bac
 function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.join(ROOT, '.env'), backupDir = defaultBackupDir() } = {}) {
   const app = express();
   app.disable('x-powered-by');
+  app.use(guard);
   // a file upload is the one request allowed a large body (5 MB file as base64)
   const json1mb = express.json({ limit: '1mb' }), json8mb = express.json({ limit: '8mb' });
   const isUpload = req => req.method === 'POST' && /^\/api\/visits\/[^/]+\/files$/.test(req.path);
@@ -86,8 +88,9 @@ function createApp(db, schema, { url = process.env.DATABASE_URL, envFile = path.
     res.json(await share.revokeShare(state.db, req.params.id, cfg));
   }));
   app.post('/api/visits/:id/scan', wrap(async (req, res) => res.json(await repo.scanBarcode(state.db, schema, req.params.id, req.body && req.body.barcode))));
-  // the generic routes never serve whole files, however the table name is spelled or encoded
-  app.param('table', (req, res, next, table) => String(table).toLowerCase() === 'visit_files' ? res.status(404).json({ error: 'ไม่พบ API นี้' }) : next());
+  // the generic routes never serve whole files or patients' result links, however the table name is spelled or encoded
+  const PRIVATE_TABLES = new Set(['visit_files', 'result_shares']);
+  app.param('table', (req, res, next, table) => PRIVATE_TABLES.has(String(table).toLowerCase()) ? res.status(404).json({ error: 'ไม่พบ API นี้' }) : next());
   // the Thai ID card in the reader plugged into this computer (server/idcard.js)
   app.get('/api/idcard', wrap(async (req, res) => res.json(await idcard.readCard())));
   app.get('/api/:table', wrap(async (req, res) => res.json(await repo.list(state.db, schema, req.params.table, params(req)))));
