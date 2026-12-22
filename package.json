@@ -12,6 +12,7 @@
     "dev": "node --env-file-if-exists=.env server.js",
     "db:embedded": "node scripts/local-db.js",
     "dev:embedded": "node scripts/local-db.js --serve",
+    "stamp": "node scripts/stamp.js",
     "test": "node --env-file-if-exists=.env --test \"test/**/*.test.js\""
   },
   "dependencies": {
