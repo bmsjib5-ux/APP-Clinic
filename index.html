@@ -67,6 +67,14 @@ img{max-width:100%}
 .topright{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;justify-content:flex-end}
 .today{font-size:.9rem}
 .fontbtns{display:flex;gap:.3rem}
+.hdrcard{display:inline-flex;align-items:center;gap:.4rem;background:#fff;color:var(--pri-d);border:0;border-radius:var(--radius);min-height:2.4rem;padding:.2rem .9rem;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
+.hdrcard:hover{background:var(--pri-l,#e8f0fb)}.hdrcard:disabled{opacity:.7;cursor:wait}
+@media (max-width:600px){.hclong{display:none}.hdrcard{padding:.2rem .6rem}.topright{flex-wrap:nowrap;gap:.35rem}}
+#kdlg{width:min(40rem,94vw)}#kdlg .dlg-head{background:var(--pri-d)}
+#kdlg .dlg-foot{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap}
+#kdlg .kname{font-size:1.35rem;font-weight:800;margin:0 0 .2rem}
+#kdlg .pmeta{margin:0 0 .7rem}
+#kdlg .knote{margin:.7rem 0 0;padding:.5rem .8rem;border-radius:var(--radius);background:var(--warn-l,#fff4d6);border:1px solid var(--warn,#c98a00);color:#5d4300}
 .fontbtns button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);min-width:2.6rem;min-height:2.4rem;font-weight:800;font-size:.9rem;cursor:pointer}
 
 /* layout */
@@ -302,7 +310,7 @@ button.stbtn .badge::after{content:" ⇄";font-weight:700}
 .shqr{flex:0 0 9.5rem}.shqr svg{width:9.5rem;height:9.5rem;display:block}
 .shurl code{word-break:break-all;font-size:.9rem}
 .shsend h3{font-size:1.05rem;margin:0 0 .5rem;color:var(--pri-d)}
-dl.shprev{display:grid;grid-template-columns:auto 1fr;gap:.25rem .9rem;margin:0 0 .4rem}dl.shprev dt{color:var(--muted)}dl.shprev dd{margin:0}dl.shprev ul{margin:0;padding-left:1.1rem}
+dl.shprev{display:grid;grid-template-columns:auto 1fr;gap:.25rem .9rem;margin:0 0 .4rem}dl.shprev dt{color:var(--mute)}dl.shprev dd{margin:0}dl.shprev ul{margin:0;padding-left:1.1rem}
 .shconsent{display:flex;gap:.5rem;align-items:center;font-weight:700;margin:.8rem 0 .5rem}.shconsent input{width:1.3rem;height:1.3rem}
 .btn.warnbtn{border-color:#d97706;color:#92400e;background:#fff7ed}
 @media (max-width:560px){.shlink{flex-direction:column}}
@@ -389,7 +397,7 @@ main:has(.fit .tablewrap){padding-bottom:.8rem}
   main .setcard{padding:.65rem 1rem}
 }
 @media (min-width:1101px) and (max-height:860px){main:has(.billgrid) .steps{display:none}}
-@media (min-width:1101px) and (max-width:1500px){.billside .grand b{font-size:1.45rem}.billside .grand{font-size:1rem}}
+@media (min-width:1101px) and (max-width:1500px){main .billside .grand b{font-size:1.45rem}main .billside .grand{font-size:1rem}main .feerow input{width:6rem}main .bill th,main .bill td{padding:.35rem .3rem}main .bill thead th{white-space:normal}main .billgrid{grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr)}}
 @media (min-width:1101px) and (max-height:860px){main:has(.twocol) .steps{display:none}}
 @media (min-width:1101px){
   .fitcol{overflow:auto}
@@ -502,6 +510,18 @@ main:has(.fit .tablewrap){padding-bottom:.8rem}
 .setgrid .preview{position:sticky;top:1rem}
 .setgrid .preview .receipt{max-width:100%}
 .fieldgroup{border:0;padding:0;margin:0 0 .4rem}
+.mlead{color:var(--mute);margin:.2rem 0 1rem}
+.mtoc ol{margin:0;padding-left:1.6rem;columns:2;column-gap:2rem}.mtoc li{padding:.2rem 0;break-inside:avoid}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--pri);text-decoration:underline;cursor:pointer;text-align:left}
+.msec{margin-top:1rem;scroll-margin-top:calc(var(--tb,74px) + 1rem)}.mtoc{scroll-margin-top:calc(var(--tb,74px) + 1rem)}.msec h2{display:flex;align-items:center;gap:.6rem;margin:0 0 .8rem;font-size:1.3rem}
+.mnum{display:inline-grid;place-items:center;min-width:2rem;height:2rem;border-radius:50%;background:var(--pri-d);color:#fff;font-size:1rem}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1.4rem;align-items:start}
+.mtext p,.mtext li{line-height:1.7}.mtext ul,.mtext ol{padding-left:1.4rem;margin:.4rem 0}.mtext li{margin:.25rem 0}
+.mnote{background:var(--warn-l);border-left:5px solid var(--warn);padding:.5rem .8rem;border-radius:var(--radius)}
+.mfig{margin:0 0 1rem}.mfig img{display:block;width:100%;height:auto;aspect-ratio:8/5;border:1px solid var(--line-strong);border-radius:var(--radius);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.mfig figcaption{font-size:.9rem;color:var(--mute);margin-top:.35rem;text-align:center}
+.mtop{margin:.4rem 0 0;text-align:right;font-size:.95rem}
+@media (max-width:1100px){.mgrid{grid-template-columns:1fr}.mtoc ol{columns:1}}
 .setcards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:1rem}
 @media (min-width:861px){.setcards{grid-template-columns:repeat(2,minmax(0,1fr))}.setcard{padding:1rem 1.2rem}}
 .setcard{display:flex;align-items:center;gap:1rem;width:100%;height:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem;font:inherit;color:var(--ink);cursor:pointer}
@@ -883,11 +903,12 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-backup" viewBox="0 0 24 24"><path d="M21 8v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8M2 3h20v5H2zM10 12h4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L16 7"/></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol><symbol id="i-label" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M9 10h6M9 14h6M9 18h3"/></symbol><symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5a5 5 0 0 1-7-7l6.5-6.5a5 5 0 0 1 7 7z"/><path d="m7 10 7 7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2.5h14v19l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 7h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-clinic" viewBox="0 0 24 24"><path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15"/><path d="M2 21h20"/><path d="M12 8.5v6M9 11.5h6"/><path d="M10 21v-3h4v3"/></symbol><symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-backup" viewBox="0 0 24 24"><path d="M21 8v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8M2 3h20v5H2zM10 12h4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.5h.01"/></symbol><symbol id="i-xcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L16 7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M8 7h8M8 11h6"/></symbol></svg>
 <a class="skip" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
 <header class="topbar">
   <div class="brand" id="brand"><span class="logo"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-clinic"></use></svg></span><span>คลินิกง่าย<small>ระบบบริหารงานคลินิก</small></span></div>
   <div class="topright">
+    <button type="button" id="hdrCard" class="hdrcard" title="เสียบบัตรที่เครื่องอ่าน แล้วกด: หาผู้ป่วย แล้วเพิ่มการตรวจหรือเปิดเวชระเบียน"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-scan"></use></svg><span>อ่านบัตร<span class="hclong">ประชาชน</span></span></button>
     <span class="today" id="today"></span>
     <div class="fontbtns" role="group" aria-label="ปรับขนาดตัวอักษร">
       <button type="button" id="fsDown" aria-label="ลดขนาดตัวอักษร">ก-</button>
@@ -912,6 +933,12 @@ output.calc{display:flex;align-items:center;min-height:2.9rem;padding:0 .6rem;bo
   <div class="dlg-head"><h2 id="cdlgTitle">ยืนยันการลบ</h2></div>
   <div class="dlg-body"><p id="cdlgMsg" class="cdlgmsg"></p><label id="cdlgAsk" class="cdlgask" hidden><span id="cdlgAskL"></span><input id="cdlgIn" type="number" min="1" step="1" inputmode="numeric"></label></div>
   <div class="dlg-foot"><button type="button" class="btn big" id="cNo">ไม่ลบ</button><button type="button" class="btn danger solid big" id="cYes">ลบข้อมูล</button></div>
+</dialog>
+
+<dialog id="kdlg" aria-labelledby="kdlgTitle">
+  <div class="dlg-head"><h2 id="kdlgTitle">อ่านบัตรประชาชน</h2></div>
+  <div class="dlg-body" id="kdlgBody"></div>
+  <div class="dlg-foot"><button type="button" class="btn big" id="kClose">ปิด</button><button type="button" class="btn big" id="kOpen">เปิดเวชระเบียน</button><button type="button" class="btn big solid success" id="kVisit">+ เพิ่มการตรวจ</button></div>
 </dialog>
 
 <div id="toasts" role="status" aria-live="polite"></div>
@@ -1166,7 +1193,7 @@ const NAV=[
   ['งานประจำวัน',[['home','home','หน้าหลัก'],['search','search','ค้นเวชระเบียน'],['t:visits','clipboard','ห้องตรวจ'],['sticker','label','จ่ายยา'],['bill','cash','คิดเงิน']],'main'],
   ['นัดหมาย',[['t:appointments','calendar','ทะเบียนนัด'],['remind','send','เตือนนัด']],'main'],
   ['สรุปและข้อมูล',[['closeout','receipt','ปิดยอดประจำวัน'],['t:patients','user','ทะเบียนผู้ป่วย'],['t:prescriptions','list','รายการสั่งยา'],['t:payments','receipt','การชำระเงิน']]],
-  ['ระบบ',[['settings','sliders','ตั้งค่า']]]];
+  ['ระบบ',[['settings','sliders','ตั้งค่า'],['manual','book','คู่มือการใช้งาน']]]];
 function buildNav(){
   const li=(key,ic,txt,cls='')=>`<li><button type="button" class="navbtn ${cls}" data-nav="${key}">${ico(ic,'ic')}<span>${txt}</span></button></li>`;
   $('#nav').innerHTML=NAV.map(([label,items,cls])=>`<div class="navgroup"><div class="navlabel">${label}</div><ul>${items.map(n=>li(n[0],n[1],n[2],cls||'')).join('')}</ul></div>`).join('');
@@ -1188,6 +1215,7 @@ async function render(focus=false){
       case 'bill':view.p.vid?await renderBill(m,view.p.vid):await renderPicker(m,'bill');break;
       case 'closeout':await renderCloseout(m);break;
       case 'remind':await renderRemind(m);break;
+      case 'manual':renderManual(m);break;
       case 'table':renderTableView(m,view.p.t);break;
       case 'settings':renderSettingsHub(m);break;
       case 'setclinic':renderSettings(m);break;
@@ -1198,6 +1226,73 @@ async function render(focus=false){
     }
   }catch(e){m.innerHTML=`<h1 tabindex="-1">เกิดข้อผิดพลาด</h1>${errHTML(e.message)}<p><button class="btn" onclick="render()">ลองใหม่อีกครั้ง</button></p>`}
   if(focus){const h=m.querySelector('h1');if(h)h.focus({preventScroll:true})}
+}
+
+/* ---------- user manual (screens in assets/manual/, taken from demo mode) ---------- */
+const MANUAL=[
+ {id:'start',t:'เริ่มใช้งาน: หน้าหลัก',img:'01-home',cap:'หน้าหลัก แสดงภาพรวมของวันนี้และผู้ป่วยที่ยังรอดำเนินการ',body:`
+  <p>เมนูด้านซ้ายเรียงตามลำดับงานในหนึ่งวัน เริ่มจาก <b>งานประจำวัน</b> (ค้นเวชระเบียน ห้องตรวจ จ่ายยา คิดเงิน) ต่อด้วย <b>นัดหมาย</b> แล้วจึงเป็น <b>สรุปและข้อมูล</b> กับ <b>ระบบ</b></p>
+  <ul><li>ตัวเลขด้านบนบอกว่าวันนี้มีผู้ป่วยรอตรวจ รอจ่ายยาหรือชำระเงิน นัดวันนี้ และออกใบเสร็จไปแล้วกี่ราย</li>
+  <li>ตารางด้านล่างคือคิวที่ยังไม่เสร็จ กดปุ่ม <b>ฉลากยา</b> หรือ <b>คิดเงิน</b> ในแถวของผู้ป่วยเพื่อไปทำต่อได้ทันที</li>
+  <li><b>เปิดจอเรียกคิว</b> เปิดหน้าจอสำหรับให้ผู้ป่วยในห้องรอดู</li>
+  <li>ตัวหนังสือเล็กหรือใหญ่ไป กดปุ่ม <b>ก-</b> หรือ <b>ก+</b> มุมขวาบน</li>
+  <li>ทุกหน้าเริ่มที่ข้อมูลของวันนี้ ถ้าต้องการดูวันอื่น เปลี่ยนที่ช่อง <b>ช่วงวันที่</b></li></ul>`},
+ {id:'card',t:'ผู้ป่วยมาถึง: อ่านบัตรประชาชน',img:'03-card-new',cap:'ผู้ป่วยใหม่: ระบบกรอกข้อมูลจากบัตรให้ (ช่องสีฟ้า)',img2:'04-card-found',cap2:'หลังอ่านบัตร เลือกเพิ่มการตรวจเพื่อส่งผู้ป่วยเข้าคิว',body:`
+  <p>ปุ่ม <b>อ่านบัตรประชาชน</b> อยู่ที่แถบด้านบนของทุกหน้า เสียบบัตรที่เครื่องอ่าน แล้วกดปุ่มนี้ได้เลยไม่ว่าจะอยู่หน้าไหน</p>
+  <ol><li><b>ผู้ป่วยใหม่</b> ระบบเปิดฟอร์มลงทะเบียนที่กรอกชื่อ เพศ วันเกิด ที่อยู่ และเลขบัตรไว้แล้ว ตรวจความถูกต้อง เพิ่มเบอร์โทร ประวัติแพ้ยา และโรคประจำตัว แล้วกด <b>บันทึก</b></li>
+  <li><b>ผู้ป่วยเก่า</b> ระบบหาทะเบียนจากเลขบัตรให้เอง ถ้าทะเบียนเก่ายังไม่มีเลขบัตรแต่ชื่อและวันเกิดตรงกัน ระบบจะถามก่อนว่าเป็นคนเดียวกันไหม</li>
+  <li>หน้าต่างถัดมาแสดงชื่อ HN และประวัติแพ้ยา กด <b>+ เพิ่มการตรวจ (ส่งเข้าคิว)</b> เพื่อเปิดใบตรวจ ใส่สัญญาณชีพและอาการ แล้วบันทึก ผู้ป่วยจะได้เลขคิวทันที</li></ol>
+  <p class="mnote">ถ้าวันนี้ผู้ป่วยมีการตรวจอยู่แล้ว หน้าต่างจะขึ้นแถบสีเหลืองบอกเลขคิวเดิม กันการส่งเข้าคิวซ้ำ ให้กด <b>เปิดเวชระเบียน</b> แทน</p>
+  <p>ถ้าอ่านบัตรไม่ได้ ข้อความสีแดงมุมขวาล่างจะบอกสาเหตุ เช่น ไม่พบเครื่องอ่าน หรือยังไม่ได้เสียบบัตร เครื่องอ่านต้องเสียบไว้ที่เครื่องที่เปิดโปรแกรมคลินิก (เครื่องหลัก) แต่กดอ่านจากเครื่องไหนในคลินิกก็ได้</p>`},
+ {id:'search',t:'ค้นหาผู้ป่วยและเวชระเบียน',img:'02-search',cap:'ค้นเวชระเบียน: พิมพ์บางส่วนของชื่อก็พบ',img2:'05-patient',cap2:'เวชระเบียน: ข้อมูลผู้ป่วยด้านซ้าย ประวัติการตรวจด้านขวา',body:`
+  <p>เมนู <b>ค้นเวชระเบียน</b> พิมพ์ชื่อ นามสกุล เบอร์โทร เลข HN หรือเลขบัตรประชาชน (มีขีดหรือไม่มีก็ได้) แล้วกด <b>ค้นหา</b> กดที่ชื่อเพื่อเปิดเวชระเบียน</p>
+  <ul><li>ผู้ป่วยที่ไม่มีบัตรมาด้วย กด <b>+ ลงทะเบียนผู้ป่วยใหม่</b> แล้วกรอกเอง เลข HN ระบบออกให้</li>
+  <li>ในเวชระเบียน กด <b>+ บันทึกการตรวจครั้งใหม่</b> เพื่อส่งเข้าคิว หรือกด <b>แก้ไขข้อมูลผู้ป่วย</b></li>
+  <li>ผู้ป่วยที่แพ้ยาจะมีป้ายสีแดงกำกับชื่อ</li></ul>`},
+ {id:'exam',t:'ห้องตรวจ: บันทึกการตรวจและสั่งยา',img:'06-visits',cap:'ห้องตรวจ: คิวของวันนี้ กดปุ่ม "การตรวจ" เพื่อเปิดใบตรวจ',img2:'07-exam',cap2:'ใบตรวจ: เลือกจำนวนวันแล้วเลือกชุดยา ระบบคำนวณจำนวนยาให้',body:`
+  <p>เมนู <b>ห้องตรวจ</b> แสดงคิวของวันนี้ กดปุ่ม <b>การตรวจ</b> ท้ายแถว เพื่อเปิดใบตรวจ</p>
+  <ol><li><b>ส่วนที่ 1</b> ซักประวัติและสัญญาณชีพ BMI คำนวณเอง กด <b>ใช้ข้อมูลครั้งก่อน</b> เพื่อดึงข้อมูลเดิมมาแก้</li>
+  <li><b>ส่วนที่ 2</b> แพทย์ใส่การวินิจฉัยและค่าแพทย์</li>
+  <li><b>ส่วนที่ 3</b> ใส่ <b>จำนวนวัน</b> ก่อน แล้วเลือก <b>ชุดยา</b> ตามโรค ระบบใส่ยาพร้อมจำนวนให้ (ขนาดยาต่อวัน × จำนวนวัน) หรือพิมพ์ชื่อยาในช่องค้นหาแล้วกด <b>เพิ่ม</b></li>
+  <li>ถ้าจะนัดครั้งหน้า ใส่ที่ <b>นัดครั้งถัดไป</b> เช่น 7 วัน ระบบลงทะเบียนนัดให้</li></ol>
+  <p class="mnote">ถ้าสั่งยาที่ผู้ป่วยแพ้ ระบบจะเตือนและให้ยืนยันก่อนทุกครั้ง</p>`},
+ {id:'rx',t:'จ่ายยาและพิมพ์ฉลาก',img:'08-dispense',cap:'จ่ายยา: ตัวอย่างฉลากอยู่ด้านขวา',body:`
+  <p>เมนู <b>จ่ายยา</b> เลือกผู้ป่วยจากรายการ แล้วตรวจรายการยาก่อนจ่าย</p>
+  <ul><li>ติ๊กยาที่ต้องการแล้วกด <b>พิมพ์ฉลากที่เลือก</b></li>
+  <li>ใช้เครื่องยิงบาร์โค้ดที่ช่อง <b>สแกนยา</b> ได้ ระบบเพิ่มยา คิดเงิน และพิมพ์ฉลากให้ สแกนยาเดิมซ้ำเท่ากับเพิ่มจำนวน</li>
+  <li>พิมพ์ฉลากครบทุกรายการแล้ว ระบบเปลี่ยนสถานะเป็น "ตรวจแล้ว จ่ายยาแล้ว" และตัดสต็อกยาให้เอง</li></ul>`},
+ {id:'bill',t:'คิดเงินและออกใบเสร็จ',img:'09-bill',cap:'คิดเงิน: รายการด้านซ้าย ยอดรวมและปุ่มรับเงินด้านขวา',body:`
+  <p>เมนู <b>คิดเงิน</b> เลือกผู้ป่วย ระบบรวมค่ายา ค่าใช้จ่ายอื่น และค่าแพทย์ให้</p>
+  <ul><li>ค่าบริการบางอย่าง เช่น ค่าพ่นยา ระบบเพิ่มให้เองตามคำในใบตรวจ (ตั้งคำได้ที่ ตั้งค่า &gt; รายการค่าใช้จ่าย) ถ้าไม่ต้องการ กด <b>ลบ</b></li>
+  <li>ใส่ส่วนลด เลือกวิธีชำระ แล้วกด <b>รับเงินและพิมพ์ใบเสร็จ</b></li>
+  <li>หลังออกใบเสร็จแล้ว แก้ไข เพิ่ม หรือลบค่าใช้จ่ายของการตรวจนั้นไม่ได้ เพื่อให้ยอดตรงกับใบเสร็จ</li></ul>`},
+ {id:'remind',t:'เตือนนัดล่วงหน้า',img:'10-remind',cap:'เตือนนัด: รายชื่อผู้ป่วยที่มีนัดพรุ่งนี้',body:`
+  <p>เมนู <b>เตือนนัด</b> เปิดรายชื่อผู้ป่วยที่มีนัดพรุ่งนี้ให้เอง (เปลี่ยนวันได้ที่ช่อง <b>วันที่นัด</b>)</p>
+  <ul><li>กดเบอร์โทรเพื่อโทรจากมือถือ หรือกด <b>คัดลอกข้อความ</b> แล้ววางส่งทาง LINE หรือ SMS</li>
+  <li>โทรหรือส่งแล้ว ติ๊ก <b>โทรแล้ว</b> ระบบจำเวลาไว้ คนอื่นในคลินิกจะเห็นว่าเตือนไปแล้ว</li>
+  <li><b>พิมพ์รายชื่อ</b> ใช้เมื่อต้องการรายชื่อเป็นกระดาษ</li></ul>`},
+ {id:'close',t:'ปิดยอดประจำวัน',img:'11-closeout',cap:'ปิดยอดประจำวัน: ยอดรับเงินแยกตามวิธีชำระ',body:`
+  <p>ก่อนปิดคลินิก เปิดเมนู <b>ปิดยอดประจำวัน</b> เพื่อดูเงินที่รับวันนี้แยกเป็นเงินสด โอน และบัตร พร้อมยอดค่ายา ค่าแพทย์ และค่าใช้จ่ายอื่น</p>
+  <ul><li>ช่อง <b>ยังไม่ชำระเงิน</b> บอกจำนวนผู้ป่วยที่ตรวจแล้วแต่ยังไม่ได้ออกใบเสร็จ เลื่อนลงไปดูรายชื่อได้</li>
+  <li>กด <b>พิมพ์สรุป</b> เพื่อพิมพ์เก็บไว้กับเงินสดของวัน</li></ul>`},
+ {id:'settings',t:'ตั้งค่า',img:'12-settings',cap:'ตั้งค่า: กดการ์ดเพื่อเปิดแต่ละหัวข้อ',body:`
+  <ul><li><b>ข้อมูลคลินิก</b> ชื่อคลินิก ที่อยู่ เบอร์โทร แพทย์ผู้ตรวจ และค่าแพทย์เริ่มต้น</li>
+  <li><b>รายการยา</b> ชื่อยา ความแรง หน่วย ราคา วิธีใช้ และจำนวนคงเหลือ</li>
+  <li><b>รายการค่าใช้จ่าย</b> ค่าบริการอื่น และคำที่ทำให้ระบบเพิ่มค่าบริการให้เอง</li>
+  <li><b>ชุดยาตามโรค</b> และ <b>ข้อความสำเร็จรูป</b> ช่วยให้กรอกใบตรวจเร็วขึ้น</li>
+  <li><b>ฐานข้อมูล</b> และ <b>สำรองข้อมูล</b> ระบบสำรองข้อมูลให้เองวันละครั้ง และกดสำรองเพิ่มเองได้</li></ul>
+  <p class="mnote">ภาพในคู่มือนี้ถ่ายจากโหมดตัวอย่าง ข้อมูลผู้ป่วยในภาพเป็นข้อมูลสมมุติ</p>`},
+];
+function renderManual(m){
+  const fig=(img,cap)=>`<figure class="mfig"><a href="assets/manual/${img}.jpg" target="_blank" rel="noopener" title="เปิดภาพขนาดเต็ม"><img src="assets/manual/${img}.jpg" alt="${esc(cap)}" loading="lazy" width="1280" height="800"></a><figcaption>${esc(cap)}</figcaption></figure>`;
+  m.innerHTML=`<h1 tabindex="-1">คู่มือการใช้งาน</h1>
+  <p class="mlead">งานในหนึ่งวันของคลินิก เรียงตามลำดับที่ผู้ป่วยผ่าน กดหัวข้อเพื่อไปยังส่วนนั้น กดที่ภาพเพื่อดูขนาดเต็ม</p>
+  <nav class="mtoc card" aria-label="สารบัญคู่มือ"><ol>${MANUAL.map(x=>`<li><button type="button" class="linkbtn" data-go="${x.id}">${esc(x.t)}</button></li>`).join('')}</ol></nav>
+  ${MANUAL.map((x,i)=>`<section class="msec card" id="man-${x.id}" aria-labelledby="mh-${x.id}"><h2 id="mh-${x.id}"><span class="mnum">${i+1}</span>${esc(x.t)}</h2>
+    <div class="mgrid"><div class="mtext">${x.body}</div><div class="mshots">${fig(x.img,x.cap)}${x.img2?fig(x.img2,x.cap2):''}</div></div>
+    <p class="mtop"><button type="button" class="linkbtn" data-top="1">กลับไปสารบัญ ↑</button></p></section>`).join('')}`;
+  m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=$('#man-'+b.dataset.go);t.scrollIntoView({behavior:'instant',block:'start'});t.querySelector('h2').setAttribute('tabindex','-1');t.querySelector('h2').focus({preventScroll:true})});
+  m.querySelectorAll('[data-top]').forEach(b=>b.onclick=()=>m.querySelector('.mtoc').scrollIntoView({behavior:'instant',block:'start'}));
 }
 
 /* ---------- appointment reminders (เตือนนัด; rules in appt-rules.js) ---------- */
@@ -1420,18 +1515,37 @@ async function cardOwner(card){
   return null;
 }
 const CARD_FIELDS=['full_name','gender','birth_date','address','citizen_id'];
-// The search page's button: open the card's owner, or a new-patient form filled from the card.
-async function registerFromCard(btn){
+// Any screen (top bar) and the search page: read the card, find its owner or register them,
+// then add today's visit or open the record.
+async function cardDesk(btn){
   const card=await readIdCard(btn);if(!card)return;
   let own;try{own=await cardOwner(card)}catch(e){toast(e.message,'err');return}
-  if(own&&own.by==='id'){toast(`บัตรนี้มีทะเบียนแล้ว: ${own.p.full_name} (HN ${own.p.hn})`);go('patient',{id:own.p.id});return}
-  if(own&&await confirmBox(`${own.p.full_name} (HN ${own.p.hn}) ชื่อและวันเกิดตรงกับบัตร แต่ทะเบียนยังไม่มีเลขบัตร จะเปิดทะเบียนนี้และบันทึกเลขบัตรเพิ่มให้ไหม?`,
-      {title:'พบทะเบียนที่น่าจะเป็นคนเดียวกัน',yes:'ใช่ คนเดียวกัน',no:'ไม่ใช่ ลงทะเบียนใหม่',danger:false})){
-    try{await api('api/patients/'+own.p.id,{method:'PUT',body:{citizen_id:card.citizen_id}});toast('บันทึกเลขบัตรประชาชนในทะเบียนเดิมแล้ว')}catch(e){toast(e.message,'err')}
-    go('patient',{id:own.p.id});return;
+  if(own&&own.by==='name'){
+    if(await confirmBox(`${own.p.full_name} (HN ${own.p.hn}) ชื่อและวันเกิดตรงกับบัตร แต่ทะเบียนยังไม่มีเลขบัตร จะใช้ทะเบียนนี้และบันทึกเลขบัตรเพิ่มให้ไหม?`,
+        {title:'พบทะเบียนที่น่าจะเป็นคนเดียวกัน',yes:'ใช่ คนเดียวกัน',no:'ไม่ใช่ ลงทะเบียนใหม่',danger:false})){
+      try{await api('api/patients/'+own.p.id,{method:'PUT',body:{citizen_id:card.citizen_id}});own.p.citizen_id=card.citizen_id;toast('บันทึกเลขบัตรประชาชนในทะเบียนเดิมแล้ว')}catch(e){toast(e.message,'err')}
+    }else own=null;
   }
-  await openForm('patients',null,Object.fromEntries(CARD_FIELDS.map(k=>[k,card[k]??''])),row=>{if(row&&row.id)go('patient',{id:row.id})});
+  if(own){cardChoice(own.p);return}
+  await openForm('patients',null,Object.fromEntries(CARD_FIELDS.map(k=>[k,card[k]??''])),row=>{if(row&&row.id)cardChoice(row,true)});
   cardFilledNote(CARD_FIELDS);
+}
+// What to do with the card's patient. A visit already made today is shown, so nobody queues them twice by mistake.
+async function cardChoice(p,isNew){
+  let today=null;
+  try{const d=todaySQL();today=(await api('api/visits?'+qs({patient_id:p.id,visit_date_from:d+' 00:00:00',visit_date_to:d+' 23:59:59',sort:'visit_date',order:'desc',limit:1}))).rows[0]||null}catch(e){}
+  const dlg=$('#kdlg'),vb=$('#kVisit'),ob=$('#kOpen');
+  $('#kdlgTitle').textContent=isNew?'ลงทะเบียนผู้ป่วยใหม่แล้ว':'พบทะเบียนผู้ป่วย';
+  $('#kdlgBody').innerHTML=`<p class="kname">${esc(p.full_name)}</p>
+    <p class="pmeta">HN ${esc(p.hn)} · ${esc(p.gender||'')}${p.birth_date?' · อายุ '+ageOf(p.birth_date):''}${p.phone?' · โทร '+esc(p.phone):''}</p>${allergyBox(p)}
+    ${today?`<p class="knote">${ico('alert')} วันนี้มีการตรวจแล้ว${today.queue_no?' คิว '+esc(today.queue_no):''} · ${esc(today.status||'')}</p>`:''}`;
+  vb.textContent=today?'+ เพิ่มการตรวจอีกครั้ง':'+ เพิ่มการตรวจ (ส่งเข้าคิว)';
+  vb.className='btn big '+(today?'':'solid success');ob.className='btn big'+(today?' solid primary':'');
+  const done=()=>{dlg.close();vb.onclick=ob.onclick=$('#kClose').onclick=null};
+  $('#kClose').onclick=done;dlg.oncancel=done;
+  ob.onclick=()=>{done();go('patient',{id:p.id})};
+  vb.onclick=()=>{done();openForm('visits',null,newVisitDefaults({patient_id:p.id}),v=>{toast(`ส่ง ${p.full_name} เข้าคิวแล้ว${v&&v.queue_no?' คิว '+v.queue_no:''}`);render()})};
+  dlg.showModal();(today?ob:vb).focus();
 }
 function cardFilledNote(keys){
   const f=$('#fform');if(!f)return;
@@ -1474,7 +1588,7 @@ function renderSearch(m){
   <div id="sr" class="frame" aria-live="polite"></div>`;
   $('#sf').onsubmit=e=>{e.preventDefault();lastQ=$('#sq').value.trim();searchOff=0;doSearch()};
   $('#newp').onclick=()=>openForm('patients',null,{},row=>{if(row&&row.id)go('patient',{id:row.id});else doSearch()});
-  $('#readcard').onclick=e=>registerFromCard(e.currentTarget);
+  $('#readcard').onclick=e=>cardDesk(e.currentTarget);
   if(lastQ)doSearch();else $('#sr').innerHTML=emptyHTML('พิมพ์คำค้นด้านบน แล้วกดปุ่ม “ค้นหา”');
   $('#sq').focus();
 }
@@ -3541,6 +3655,7 @@ window.addEventListener('scroll',e=>{if(!e.target.closest?.('.ssellist'))documen
 /* ---------- font size + init ---------- */
 let fs=20;
 function setFs(n){fs=Math.min(28,Math.max(16,n));document.documentElement.style.fontSize=fs+'px';if(typeof fitCols==='function')fitCols()}
+$('#hdrCard').onclick=e=>cardDesk(e.currentTarget);
 $('#fsUp').onclick=()=>setFs(fs+2);$('#fsDown').onclick=()=>setFs(fs-2);
 $('#today').textContent='วันที่ '+thDate(todaySQL());
 if(QD_MODE){document.body.classList.add('qdmode');loadSettings().finally(qdStart)}
